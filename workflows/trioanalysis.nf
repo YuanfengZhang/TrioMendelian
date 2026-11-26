@@ -1,0 +1,65 @@
+include { RUN_INFO           } from '../modules/local/run_info'
+include { BATCH_PREFLIGHT    } from '../modules/local/batch_preflight'
+include { PREPARE_TRIO       } from '../subworkflows/local/prepare_trio'
+include { SM_MENDELIAN       } from '../subworkflows/local/sm_mendelian'
+include { SV_HARMONIZE_MERGE } from '../subworkflows/local/sv_harmonize_merge'
+include { EVALUATE_TRIO      } from '../subworkflows/local/evaluate_trio'
+
+workflow TRIOANALYSIS {
+    take:
+    analyses
+    fasta
+    tools
+    mergers
+    parBeds
+    csvGate
+
+    main:
+    BATCH_PREFLIGHT(analyses, analyses.collectMany { row -> ['mother', 'father', 'child'].collect { file(row[it]) } }.unique(), csvGate)
+    rows = Channel.fromList(analyses).combine(BATCH_PREFLIGHT.out.ready.first()).map { meta, ready -> meta }
+    samples = rows.flatMap { meta ->
+        ['mother', 'father', 'child'].collect { role -> tuple(meta + [role: role], file(meta[role]), '') }
+    }
+    gatedReference = BATCH_PREFLIGHT.out.ready.map { ready -> fasta }.first()
+    PREPARE_TRIO(samples, gatedReference)
+    modes = PREPARE_TRIO.out.trios.branch { meta, vcfs, indices ->
+        sm: meta.type == 'sm'
+        sv: meta.type == 'sv'
+    }
+    results = Channel.empty()
+    originals = Channel.empty()
+    branchVersions = Channel.empty()
+    sharedSmVersions = Channel.empty()
+    if (analyses.any { it.type == 'sm' }) {
+        SM_MENDELIAN(modes.sm, PREPARE_TRIO.out.reference, tools)
+        results = results.mix(SM_MENDELIAN.out.results)
+        originals = originals.mix(SM_MENDELIAN.out.original)
+        branchVersions = branchVersions.mix(SM_MENDELIAN.out.versions)
+        sharedSmVersions = SM_MENDELIAN.out.shared_versions
+    }
+    if (analyses.any { it.type == 'sv' }) {
+        SV_HARMONIZE_MERGE(modes.sv, PREPARE_TRIO.out.reference, mergers)
+        results = results.mix(SV_HARMONIZE_MERGE.out.results)
+        originals = originals.mix(SV_HARMONIZE_MERGE.out.original)
+        branchVersions = branchVersions.mix(SV_HARMONIZE_MERGE.out.versions)
+    }
+    EVALUATE_TRIO(results, originals, Channel.value(parBeds), tools, mergers)
+    shared = PREPARE_TRIO.out.reference_versions.toList().map { [files: it] }
+    sdf = sharedSmVersions.toList().map { [files: it] }
+    versions = PREPARE_TRIO.out.versions.mix(branchVersions, EVALUATE_TRIO.out.versions)
+        .map { meta, version -> tuple(meta.id, meta, version) }
+        .groupTuple()
+        .combine(shared)
+        .combine(sdf)
+        .map { id, metas, files, refFiles, sdfFiles ->
+            def meta = metas[0].findAll { k, v -> !(k in ['role', 'tool']) }
+            tuple(meta, files + refFiles.files + (meta.type == 'sm' ? sdfFiles.files : []))
+        }
+    RUN_INFO(versions, tools, mergers, parBeds)
+
+    emit:
+    annotated = EVALUATE_TRIO.out.annotated
+    metrics   = EVALUATE_TRIO.out.metrics
+    summary   = EVALUATE_TRIO.out.summary
+    report    = EVALUATE_TRIO.out.report
+}

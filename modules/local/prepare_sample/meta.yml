@@ -1,0 +1,72 @@
+name: prepare_sample
+description: Select a sample, restrict contigs, validate REF, normalize, sort and index a VCF.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcf:
+      type: file
+      description: Input VCF, using the role or tool indicated by metadata where present.
+  - sample:
+      type: string
+      description: Requested sample name; empty means require exactly one sample.
+- - fasta:
+      type: file
+      description: Reference FASTA; indexing is performed on a private task-local copy.
+  - fai:
+      type: file
+      description: FASTA index matching the reference.
+output:
+  vcf:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - ${meta.role}.input.vcf.gz:
+        type: file
+        description: Vcf output.
+        pattern: ${meta.role}.input.vcf.gz
+    - ${meta.role}.input.vcf.gz.tbi:
+        type: file
+        description: Vcf output.
+        pattern: ${meta.role}.input.vcf.gz.tbi
+  mapping:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - '*.mapping.tsv':
+        type: file
+        description: Mapping output.
+        pattern: '*.mapping.tsv'
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- bcftools:
+    description: Select a sample, restrict contigs, validate REF, normalize, sort and index a VCF.
+    homepage: https://samtools.github.io/bcftools/
+    license: MIT OR GPL-3.0-or-later
+    license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE
+arguments:
+  prepare_view_args:
+    extension: task.ext.args
+    command: bcftools view -s
+    protected_options: -s,--samples,-S,--samples-file,-o,--output,-O,--output-type,-t,--targets,-T,--targets-file,--threads,--force-samples
+  prepare_norm_args:
+    extension: task.ext.args_norm
+    command: bcftools norm -c
+    protected_options: -c,--check-ref,-f,--fasta-ref,-o,--output,-O,--output-type,--threads,-m,--multiallelics
+  prepare_sort_args:
+    extension: task.ext.args_sort
+    command: bcftools sort -T
+    protected_options: -T,--temp-dir,-o,--output,-O,--output-type

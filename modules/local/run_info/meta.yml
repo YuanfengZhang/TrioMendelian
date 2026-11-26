@@ -1,0 +1,43 @@
+name: run_info
+description: Record effective run parameters and execution provenance.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - versionFiles:
+      type: file
+      description: One or more generated single-task YAML files; duplicate keys must have identical content.
+- - tools:
+      type: list
+      description: Selected SM tools.
+- - mergers:
+      type: list
+      description: Selected SV mergers.
+- - parBeds:
+      type: list
+      description: Four X/Y PAR/nonPAR BEDs, or an empty collection.
+output:
+  parameters:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - run_parameters.json:
+        type: file
+        description: Parameters output.
+        pattern: run_parameters.json
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - versions.yml:
+        type: file
+        description: Versions output.
+        pattern: versions.yml
+notes:
+- Uses bin/collect_versions.py to sort and deduplicate generated task records.

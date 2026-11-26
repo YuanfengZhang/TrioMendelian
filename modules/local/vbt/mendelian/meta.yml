@@ -1,0 +1,62 @@
+name: vbt_mendel
+description: Run haplotype-aware VBT Mendelian analysis on three separate role-named VCFs.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcfs:
+      type: file
+      description: VCFs in mother, father, child order with explicit role filenames.
+  - indices:
+      type: file
+      description: Indexes for the accompanying VCFs.
+- - fasta:
+      type: file
+      description: Reference FASTA; indexing is performed on a private task-local copy.
+  - fai:
+      type: file
+      description: FASTA index matching the reference.
+output:
+  result:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - native/*trio.vcf:
+        type: file
+        description: Result output.
+        pattern: native/*trio.vcf
+  native_files:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - native:
+        type: file
+        description: Native files output.
+        pattern: native
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+notes:
+- 'Container-only: the accepted VBT_MENDEL build has no verified equivalent Conda environment.'
+tools:
+- vbt:
+    description: Run haplotype-aware VBT Mendelian analysis on three separate role-named VCFs.
+    homepage: https://github.com/sbg/VBT-TrioAnalysis
+    license: GPL-3.0-only
+    license_source: https://github.com/sbg/VBT-TrioAnalysis/blob/master/LICENSE
+arguments:
+  vbt_args:
+    extension: task.ext.args
+    command: /home/varbenchtools/vbt mendelian
+    protected_options: -mother,-father,-child,-ref,-outDir,-filter,-no-call,-thread-count

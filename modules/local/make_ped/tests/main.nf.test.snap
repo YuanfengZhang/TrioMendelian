@@ -1,0 +1,84 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "pedigree": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "trio.ped",
+                            "lines": [
+                                "trio\tchild\tfather\tmother\t2\t0",
+                                "trio\tfather\t0\t0\t1\t0",
+                                "trio\tmother\t0\t0\t2\t0"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "pedigree": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "trio.ped",
+                            "lines": [
+                                "trio\tchild\tfather\tmother\t2\t0",
+                                "trio\tfather\t0\t0\t1\t0",
+                                "trio\tmother\t0\t0\t2\t0"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

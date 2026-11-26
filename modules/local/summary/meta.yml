@@ -1,0 +1,48 @@
+name: summary
+description: Aggregate per-tool metrics into stable TSV and Markdown summaries.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - metrics:
+      type: file
+      description: Per-tool metrics JSON files, staged into separate directories.
+output:
+  table:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - summary.tsv:
+        type: file
+        description: Table output.
+        pattern: summary.tsv
+  report:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - summary.md:
+        type: file
+        description: Report output.
+        pattern: summary.md
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+notes:
+- 'Local helpers: bin/summarize.py'
+- Helper content digests are included in the task script for cache invalidation.
+tools:
+- python:
+    description: Aggregate per-tool metrics into stable TSV and Markdown summaries.
+    homepage: https://www.python.org/

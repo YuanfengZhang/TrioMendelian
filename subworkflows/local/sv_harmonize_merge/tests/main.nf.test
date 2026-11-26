@@ -1,0 +1,30 @@
+nextflow_workflow {
+    name 'Subworkflow SV_HARMONIZE_MERGE'
+    script '../main.nf'
+    workflow 'SV_HARMONIZE_MERGE'
+    tag 'subworkflows'
+    tag 'subworkflows_local'
+    tag 'sv_harmonize_merge'
+
+    test('synthetic trio') {
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            workflow {
+                """
+                input[0] = Channel.of([[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir],
+                    ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.vcf.gz") },
+                    ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.vcf.gz.tbi") }])
+                input[1] = Channel.value([file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")])
+                input[2] = ["survivor", "jasmine"]
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            TrioSnapshot.assertVersions(workflow.out)
+            assert snapshot(TrioSnapshot.project(workflow.out)).match()
+        }
+    }
+}

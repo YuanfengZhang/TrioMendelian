@@ -1,0 +1,49 @@
+nextflow_process {
+    name 'Module NORMALIZE_SM'
+    script '../main.nf'
+    process 'NORMALIZE_SM'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'normalize_sm'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "mother", role: "mother", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/mother.vcf.gz"), file("$projectDir/tests/data/modules/sm/mother.vcf.gz.tbi")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "mother", role: "mother", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/mother.vcf.gz"), file("$projectDir/tests/data/modules/sm/mother.vcf.gz.tbi")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+}

@@ -1,0 +1,14 @@
+##fileformat=VCFv4.2
+##FILTER=<ID=PASS,Description="All filters passed">
+##source= VBT Mendelian Violation Tool v1.1 (2018)
+##INFO=<ID=MD,Number=1,Type=Integer,Description="Mendelian Violation Decision. (0)-complex, (1)-compliant, (2)-violation (3)-NoCall Parent (4)-NoCall Child">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##contig=<ID=chr1,length=12000>
+##INFO=<ID=AC,Number=A,Type=Integer,Description="Allele count in genotypes">
+##INFO=<ID=AN,Number=1,Type=Integer,Description="Total number of alleles in called genotypes">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	MOTHER	FATHER	CHILD
+chr1	500	.	G	A	60	.	MD=1	GT	0/1	0/0	0/1
+chr1	1000	.	G	A	60	.	MD=2	GT	0/0	0/0	0/1
+chr1	1500	.	T	A	60	.	MD=1	GT	1/1	0/1	0/1
+chr1	2000	.	G	A	60	.	MD=4	GT	0/1	0/1	./.
+chr1	2500	.	C	A	60	.	MD=2	GT	1/1	1/1	0/1

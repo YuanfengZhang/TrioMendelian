@@ -1,0 +1,89 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "result": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "survivor.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother\tfather\tchild",
+                                "chr1\t10000\tfather_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\tPASS\tSUPP=3;SUPP_VEC=111;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=10080;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t1|1:NA:80:0,0:+-:.:INS:mother_4:T:TTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG:chr1_10000-chr1_10080\t1|1:NA:80:0,0:+-:.:INS:father_4:T:TTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG:chr1_10000-chr1_10080\t0|1:NA:80:0,0:+-:.:INS:child_4:T:TTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG:chr1_10000-chr1_10080",
+                                "chr1\t4000\tchild_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\tPASS\tSUPP=2;SUPP_VEC=101;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=4080;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t0|1:NA:80:0,0:+-:.:INS:mother_0:C:CACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG:chr1_4000-chr1_4080\t./.:NaN:0:0,0:--:NaN:NaN:NaN:NAN:NAN:NAN\t0|1:NA:80:0,0:+-:.:INS:child_0:C:CACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG:chr1_4000-chr1_4080",
+                                "chr1\t5499\tchild_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t.\tPASS\tSUPP=1;SUPP_VEC=001;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=5579;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t./.:NaN:0:0,0:--:NaN:NaN:NaN:NAN:NAN:NAN\t./.:NaN:0:0,0:--:NaN:NaN:NaN:NAN:NAN:NAN\t0|1:NA:80:0,0:+-:.:INS:child_1:C:CTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT:chr1_5499-chr1_5579",
+                                "chr1\t7000\tfather_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\tPASS\tSUPP=3;SUPP_VEC=111;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=7080;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t1|1:NA:80:0,0:+-:.:INS:mother_2:A:AAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC:chr1_7000-chr1_7080\t0|1:NA:80:0,0:+-:.:INS:father_2:A:AAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC:chr1_7000-chr1_7080\t0|1:NA:80:0,0:+-:.:INS:child_2:A:AAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC:chr1_7000-chr1_7080",
+                                "chr1\t8500\tfather_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\tPASS\tSUPP=2;SUPP_VEC=110;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=8580;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t0|1:NA:80:0,0:+-:.:INS:mother_3:T:TTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC:chr1_8500-chr1_8580\t0|1:NA:80:0,0:+-:.:INS:father_3:T:TTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC:chr1_8500-chr1_8580\t./.:NaN:0:0,0:--:NaN:NaN:NaN:NAN:NAN:NAN"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "result": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "survivor.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t0_mother\t1_father\t2_child"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

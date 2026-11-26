@@ -1,0 +1,49 @@
+nextflow_process {
+    name 'Module PREPARE_REFERENCE'
+    script '../main.nf'
+    process 'PREPARE_REFERENCE'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'prepare_reference'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = file("$projectDir/tests/data/modules/reference.fa")
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = file("$projectDir/tests/data/modules/reference.fa")
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+}

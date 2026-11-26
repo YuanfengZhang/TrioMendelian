@@ -1,0 +1,74 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "parameters": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "run_parameters.json"
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "parameters": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "run_parameters.json"
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

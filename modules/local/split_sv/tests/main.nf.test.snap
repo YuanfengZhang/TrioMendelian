@@ -1,0 +1,262 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "jasmine": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "mother.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother",
+                                "chr1\t10000\tmother_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t4000\tmother_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t7000\tmother_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t8500\tmother_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "father.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather",
+                                "chr1\t10000\tfather_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t7000\tfather_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t8500\tfather_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "child.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild",
+                                "chr1\t10000\tchild_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t4000\tchild_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t5499\tchild_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t7000\tchild_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "jasmine.empty.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t0_mother\t1_father\t2_child"
+                            ]
+                        }
+                    ]
+                ],
+                "metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "phab.split.metrics.json",
+                            "content": {
+                                "mother": {
+                                    "phab_records": 5,
+                                    "sent_to_merger": 4,
+                                    "no_alternate_GT": 1
+                                },
+                                "father": {
+                                    "phab_records": 5,
+                                    "no_alternate_GT": 2,
+                                    "sent_to_merger": 3
+                                },
+                                "child": {
+                                    "phab_records": 5,
+                                    "sent_to_merger": 4,
+                                    "no_alternate_GT": 1
+                                }
+                            }
+                        }
+                    ]
+                ],
+                "vcfs": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "mother.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother",
+                                "chr1\t10000\tmother_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t4000\tmother_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t7000\tmother_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t8500\tmother_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "father.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather",
+                                "chr1\t10000\tfather_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t7000\tfather_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t8500\tfather_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "child.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild",
+                                "chr1\t10000\tchild_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t4000\tchild_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t5499\tchild_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t7000\tchild_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "jasmine": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "mother.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother",
+                                "chr1\t10000\tmother_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t4000\tmother_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t7000\tmother_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t8500\tmother_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "father.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather",
+                                "chr1\t10000\tfather_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t7000\tfather_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t8500\tfather_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "child.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild",
+                                "chr1\t10000\tchild_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t4000\tchild_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t5499\tchild_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t7000\tchild_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "jasmine.empty.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t0_mother\t1_father\t2_child"
+                            ]
+                        }
+                    ]
+                ],
+                "metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "phab.split.metrics.json",
+                            "content": {
+
+                            }
+                        }
+                    ]
+                ],
+                "vcfs": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "mother.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother",
+                                "chr1\t10000\tmother_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t4000\tmother_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t7000\tmother_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t8500\tmother_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "father.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather",
+                                "chr1\t10000\tfather_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t1|1",
+                                "chr1\t7000\tfather_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t8500\tfather_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        },
+                        {
+                            "name": "child.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild",
+                                "chr1\t10000\tchild_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t4000\tchild_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t5499\tchild_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1",
+                                "chr1\t7000\tchild_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80\tGT\t0|1"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

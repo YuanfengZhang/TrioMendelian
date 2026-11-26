@@ -1,0 +1,221 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "original": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "phab.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild\tfather\tmother",
+                                "chr1\t10000\t.\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\t.\tGT\t0|1\t1|1\t1|1",
+                                "chr1\t4000\t.\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\t.\tGT\t0|1\t0|0\t0|1",
+                                "chr1\t5499\t.\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t.\t.\t.\tGT\t0|1\t0|0\t0|0",
+                                "chr1\t7000\t.\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\t.\tGT\t0|1\t0|1\t1|1",
+                                "chr1\t8500\t.\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\t.\tGT\t0|0\t0|1\t0|1"
+                            ]
+                        }
+                    ]
+                ],
+                "results": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "jasmine"
+                        },
+                        {
+                            "name": "jasmine.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t0_mother\t1_father\t2_child",
+                                "chr1\t10000\t0_mother_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\t.\tSVTYPE=INS;SVLEN=80;END=10000;STARTVARIANCE=0.000000;ENDVARIANCE=0.000000;AVG_LEN=80.000000;AVG_START=10000.000000;AVG_END=10000.000000;SUPP_VEC_EXT=111;IDLIST_EXT=mother_4,father_4,child_4;SUPP_EXT=3;SUPP_VEC=111;SUPP=3;SVMETHOD=JASMINE;IDLIST=mother_4,father_4,child_4\tGT:IS:OT:DV:DR:PS:GQ:PL:CN\t1|1:.:INS:0:.:.:.:.:.\t1|1:.:INS:0:.:.:.:.:.\t0|1:.:INS:0:.:.:.:.:.",
+                                "chr1\t4000\t0_mother_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\t.\tSVTYPE=INS;SVLEN=80;END=4000;STARTVARIANCE=0.000000;ENDVARIANCE=0.000000;AVG_LEN=80.000000;AVG_START=4000.000000;AVG_END=4000.000000;SUPP_VEC_EXT=101;IDLIST_EXT=mother_0,child_0;SUPP_EXT=2;SUPP_VEC=101;SUPP=2;SVMETHOD=JASMINE;IDLIST=mother_0,child_0\tGT:IS:OT:DV:DR:PS:GQ:PL:CN\t0|1:.:INS:0:.:.:.:.:.\t./.:.:.:.:.:.:.:.:.\t0|1:.:INS:0:.:.:.:.:.",
+                                "chr1\t5499\t2_child_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t.\t.\tSVTYPE=INS;SVLEN=80;END=5499;STARTVARIANCE=0.000000;ENDVARIANCE=0.000000;AVG_LEN=80.000000;AVG_START=5499.000000;AVG_END=5499.000000;SUPP_VEC_EXT=001;IDLIST_EXT=child_1;SUPP_EXT=1;SUPP_VEC=001;SUPP=1;SVMETHOD=JASMINE;IDLIST=child_1\tGT:IS:OT:DV:DR:PS:GQ:PL:CN\t./.:.:.:.:.:.:.:.:.\t./.:.:.:.:.:.:.:.:.\t0|1:.:INS:0:.:.:.:.:.",
+                                "chr1\t7000\t0_mother_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\t.\tSVTYPE=INS;SVLEN=80;END=7000;STARTVARIANCE=0.000000;ENDVARIANCE=0.000000;AVG_LEN=80.000000;AVG_START=7000.000000;AVG_END=7000.000000;SUPP_VEC_EXT=111;IDLIST_EXT=mother_2,father_2,child_2;SUPP_EXT=3;SUPP_VEC=111;SUPP=3;SVMETHOD=JASMINE;IDLIST=mother_2,father_2,child_2\tGT:IS:OT:DV:DR:PS:GQ:PL:CN\t1|1:.:INS:0:.:.:.:.:.\t0|1:.:INS:0:.:.:.:.:.\t0|1:.:INS:0:.:.:.:.:.",
+                                "chr1\t8500\t0_mother_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\t.\tSVTYPE=INS;SVLEN=80;END=8500;STARTVARIANCE=0.000000;ENDVARIANCE=0.000000;AVG_LEN=80.000000;AVG_START=8500.000000;AVG_END=8500.000000;SUPP_VEC_EXT=110;IDLIST_EXT=mother_3,father_3;SUPP_EXT=2;SUPP_VEC=110;SUPP=2;SVMETHOD=JASMINE;IDLIST=mother_3,father_3\tGT:IS:OT:DV:DR:PS:GQ:PL:CN\t0|1:.:INS:0:.:.:.:.:.\t0|1:.:INS:0:.:.:.:.:.\t./.:.:.:.:.:.:.:.:."
+                            ]
+                        }
+                    ],
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "survivor.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother\tfather\tchild",
+                                "chr1\t10000\tfather_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t.\tPASS\tSUPP=3;SUPP_VEC=111;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=10080;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t1|1:NA:80:0,0:+-:.:INS:mother_4:T:TTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG:chr1_10000-chr1_10080\t1|1:NA:80:0,0:+-:.:INS:father_4:T:TTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG:chr1_10000-chr1_10080\t0|1:NA:80:0,0:+-:.:INS:child_4:T:TTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG:chr1_10000-chr1_10080",
+                                "chr1\t4000\tchild_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t.\tPASS\tSUPP=2;SUPP_VEC=101;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=4080;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t0|1:NA:80:0,0:+-:.:INS:mother_0:C:CACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG:chr1_4000-chr1_4080\t./.:NaN:0:0,0:--:NaN:NaN:NaN:NAN:NAN:NAN\t0|1:NA:80:0,0:+-:.:INS:child_0:C:CACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG:chr1_4000-chr1_4080",
+                                "chr1\t5499\tchild_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t.\tPASS\tSUPP=1;SUPP_VEC=001;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=5579;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t./.:NaN:0:0,0:--:NaN:NaN:NaN:NAN:NAN:NAN\t./.:NaN:0:0,0:--:NaN:NaN:NaN:NAN:NAN:NAN\t0|1:NA:80:0,0:+-:.:INS:child_1:C:CTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT:chr1_5499-chr1_5579",
+                                "chr1\t7000\tfather_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t.\tPASS\tSUPP=3;SUPP_VEC=111;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=7080;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t1|1:NA:80:0,0:+-:.:INS:mother_2:A:AAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC:chr1_7000-chr1_7080\t0|1:NA:80:0,0:+-:.:INS:father_2:A:AAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC:chr1_7000-chr1_7080\t0|1:NA:80:0,0:+-:.:INS:child_2:A:AAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC:chr1_7000-chr1_7080",
+                                "chr1\t8500\tfather_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t.\tPASS\tSUPP=2;SUPP_VEC=110;SVLEN=80;SVTYPE=INS;SVMETHOD=SURVIVOR1.0.7;CHR2=chr1;END=8580;CIPOS=0,0;CIEND=0,0;STRANDS=+-\tGT:PSV:LN:DR:ST:QV:TY:ID:RAL:AAL:CO\t0|1:NA:80:0,0:+-:.:INS:mother_3:T:TTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC:chr1_8500-chr1_8580\t0|1:NA:80:0,0:+-:.:INS:father_3:T:TTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC:chr1_8500-chr1_8580\t./.:NaN:0:0,0:--:NaN:NaN:NaN:NAN:NAN:NAN"
+                            ]
+                        }
+                    ]
+                ],
+                "split_metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "phab.split.metrics.json",
+                            "content": {
+                                "mother": {
+                                    "phab_records": 5,
+                                    "sent_to_merger": 4,
+                                    "no_alternate_GT": 1
+                                },
+                                "father": {
+                                    "phab_records": 5,
+                                    "no_alternate_GT": 2,
+                                    "sent_to_merger": 3
+                                },
+                                "child": {
+                                    "phab_records": 5,
+                                    "sent_to_merger": 4,
+                                    "no_alternate_GT": 1
+                                }
+                            }
+                        }
+                    ]
+                ],
+                "unsupported": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        [
+                            {
+                                "name": "child.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild"
+                                ]
+                            },
+                            {
+                                "name": "child.unsupported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "father.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather"
+                                ]
+                            },
+                            {
+                                "name": "father.unsupported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "mother.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother"
+                                ]
+                            },
+                            {
+                                "name": "mother.unsupported.vcf.gz.tbi"
+                            }
+                        ]
+                    ]
+                ],
+                "unsupported_metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "unsupported.metrics.json",
+                            "content": {
+                                "mother": 0,
+                                "father": 0,
+                                "child": 0
+                            }
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "jasmine"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ],
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ],
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ],
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ],
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

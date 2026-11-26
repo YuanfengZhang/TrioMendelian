@@ -1,0 +1,38 @@
+name: sm_mendelian
+description: Evaluate small variants with independent VBT, bcftools and RTG routes.
+keywords:
+- trio
+- mendelian
+components:
+- merge_sm
+- make_ped
+- bcftools/mendelian2
+- vbt/mendelian
+- rtg/format
+- rtg/mendelian
+input:
+- trios:
+    type: channel
+    description: Keyed [analysis metadata, mother/father/child VCF list, matching index list] tuples.
+- reference:
+    type: channel
+    description: Reusable value channel containing [reference FASTA, FAI].
+- tools:
+    type: channel
+    description: Shared selected SM tool names.
+output:
+- versions:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Per-task version YAML files for
+      final provenance aggregation.
+- results:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Channel of [metadata(id, tool),
+      native VCF].
+- original:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Original joint VCF keyed by analysis
+      identity.
+- shared_versions:
+    type: channel
+    description: Shared RTG reference-format version paths.

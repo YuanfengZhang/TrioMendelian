@@ -1,0 +1,45 @@
+name: survivor_merge
+description: Merge trio SVs with SURVIVOR while retaining native sample support fields.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - mother:
+      type: file
+      description: Mother VCF.
+  - father:
+      type: file
+      description: Father VCF.
+  - child:
+      type: file
+      description: Child VCF.
+output:
+  result:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - survivor.vcf:
+        type: file
+        description: Result output.
+        pattern: survivor.vcf
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- survivor:
+    description: Merge trio SVs with SURVIVOR while retaining native sample support fields.
+    homepage: https://github.com/fritzsedlazeck/SURVIVOR
+    license: MIT
+    license_source: https://github.com/fritzsedlazeck/SURVIVOR/blob/master/LICENSE
+notes:
+- SURVIVOR merge uses fixed positional arguments. Configure sv_distance and sv_min_size; ext.args is rejected.

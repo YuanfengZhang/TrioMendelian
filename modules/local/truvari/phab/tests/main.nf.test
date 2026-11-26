@@ -1,0 +1,208 @@
+nextflow_process {
+    name 'Module PHAB'
+    script '../main.nf'
+    process 'PHAB'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'truvari/phab'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/modules/sv/phab.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert new File(process.out.versions[0][1].toString()).text.contains('alignment_backend: mafft')
+            assert new File(process.out.versions[0][1].toString()).text.contains('mafft_version: "7.526"')
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/modules/sv/phab.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('multiple BED chunks') {
+        config './chunks.config'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/edges/phab.chunks.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('explicit poa backend') {
+
+        when {
+            params {
+                phab_align = 'poa'; outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/modules/sv/phab.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            def versions = new File(process.out.versions[0][1].toString()).text
+            assert versions.contains('alignment_backend: poa')
+            assert versions.contains('mafft_version: "7.526"')
+            assert TrioSnapshot.stable(process.out.vcf[0][1]).records.size() == 6
+        }
+    }
+
+    test('explicit wfa backend') {
+
+        when {
+            params {
+                phab_align = 'wfa'; outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/modules/sv/phab.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            def versions = new File(process.out.versions[0][1].toString()).text
+            assert versions.contains('alignment_backend: wfa')
+            assert versions.contains('mafft_version: "7.526"')
+            // The pinned WFA backend decomposes this fixture into 153 records.
+            // Backend success does not imply scientific equivalence to MAFFT/POA.
+            def records = TrioSnapshot.stable(process.out.vcf[0][1]).records
+            assert records.size() == 154
+            assert records[0].endsWith('child\tfather\tmother')
+            assert records.drop(1).every { it.split('\t').size() == 12 }
+        }
+    }
+
+    test('extra args observed in phab execution') {
+
+        when {
+            params {
+                phab_args = '--buffer 50 --debug'; outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/modules/sv/phab.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            def taskDir = new File(process.out.vcf[0][1].toString()).parentFile
+            assert new File(taskDir, '.command.sh').text.contains('truvari phab --buffer 50 --debug')
+            assert new File(taskDir, '.command.err').text.contains('phab --buffer 50 --debug')
+            assert new File(process.out.versions[0][1].toString()).text.contains('alignment_backend: mafft')
+        }
+    }
+
+    test('reject reserved phab alignment in args') {
+
+        when {
+            params {
+                phab_args = '--align poa'; outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/modules/sv/phab.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert !process.success
+            assert process.stdout.join('\n').contains('Reserved option in phab_args')
+        }
+    }
+
+    test('process selector ext.args remains supported') {
+        config './args.config'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/modules/sv/phab.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            def taskDir = new File(process.out.vcf[0][1].toString()).parentFile
+            assert new File(taskDir, '.command.sh').text.contains('truvari phab --buffer 25 --debug')
+            assert new File(taskDir, '.command.err').text.contains('phab --buffer 25 --debug')
+            assert new File(process.out.versions[0][1].toString()).text.contains('alignment_backend: mafft')
+        }
+    }
+
+    test('reject attached short output override') {
+
+        when {
+            params {
+                phab_args = '-ooverride.vcf.gz'; outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/father.supported.vcf.gz"), file("$projectDir/tests/data/modules/sv/child.supported.vcf.gz"), ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.supported.vcf.gz.tbi") }, file("$projectDir/tests/data/modules/sv/phab.bed")]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert !process.success
+            assert process.stdout.join('\n').contains('Reserved option in phab_args')
+        }
+    }
+}

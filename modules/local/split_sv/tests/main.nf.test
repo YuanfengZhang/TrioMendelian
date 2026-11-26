@@ -1,0 +1,47 @@
+nextflow_process {
+    name 'Module SPLIT_SV'
+    script '../main.nf'
+    process 'SPLIT_SV'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'split_sv'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/phab.vcf.gz")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/phab.vcf.gz")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+}

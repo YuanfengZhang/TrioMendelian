@@ -1,0 +1,30 @@
+nextflow_workflow {
+    name 'Subworkflow EVALUATE_TRIO'
+    script '../main.nf'
+    workflow 'EVALUATE_TRIO'
+    tag 'subworkflows'
+    tag 'subworkflows_local'
+    tag 'evaluate_trio'
+
+    test('synthetic trio') {
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            workflow {
+                """
+                input[0] = Channel.of([[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir, tool: "bcftools"], file("$projectDir/tests/data/modules/sm/bcftools.vcf.gz")])
+                input[1] = Channel.of([[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/merged.vcf.gz")])
+                input[2] = []
+                input[3] = ["bcftools"]
+                input[4] = []
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            TrioSnapshot.assertVersions(workflow.out)
+            assert snapshot(TrioSnapshot.project(workflow.out)).match()
+        }
+    }
+}

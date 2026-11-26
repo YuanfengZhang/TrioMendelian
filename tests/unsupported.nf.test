@@ -1,0 +1,33 @@
+nextflow_pipeline {
+    tag 'pipeline'
+    config '../conf/test.config'
+    name 'Unsupported SV isolation'
+    script '../main.nf'
+
+    test('No sequence-resolved SV emits valid empty trio') {
+        when {
+            params {
+                type = 'sv'
+                mother = "$projectDir/tests/data/mother.unsupported.vcf"
+                father = "$projectDir/tests/data/father.unsupported.vcf"
+                child = "$projectDir/tests/data/child.unsupported.vcf"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def stableMetrics = ['survivor', 'jasmine'].collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
+            }
+            assert snapshot(stableMetrics.sort { it.tool }).match()
+            assert new File("$outputDir/results/sv/preprocess/unsupported.metrics.json").exists()
+            ['jasmine', 'survivor'].each { tool ->
+                assert new File("$outputDir/results/sv/$tool/python/trio.annotated.vcf.gz").exists()
+                def metrics = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
+                assert metrics.total == 0
+                assert metrics.evaluable == 0
+                assert metrics.consistency_rate == null
+            }
+        }
+    }
+}

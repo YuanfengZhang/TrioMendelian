@@ -1,0 +1,55 @@
+name: merge_sm
+description: Merge role-named VCFs without converting missing genotypes to reference calls.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcfs:
+      type: file
+      description: VCFs in mother, father, child order with explicit role filenames.
+  - indices:
+      type: file
+      description: Indexes for the accompanying VCFs.
+output:
+  vcf:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - merged.vcf.gz:
+        type: file
+        description: Vcf output.
+        pattern: merged.vcf.gz
+  index:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - merged.vcf.gz.tbi:
+        type: file
+        description: Index output.
+        pattern: merged.vcf.gz.tbi
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- bcftools:
+    description: Merge role-named VCFs without converting missing genotypes to reference calls.
+    homepage: https://samtools.github.io/bcftools/
+    license: MIT OR GPL-3.0-or-later
+    license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE
+arguments:
+  bcftools_merge_args:
+    extension: task.ext.args
+    command: bcftools merge mother
+    protected_options: -o,--output,-O,--output-type,-l,--file-list,-0,--missing-to-ref,--force-samples,--threads

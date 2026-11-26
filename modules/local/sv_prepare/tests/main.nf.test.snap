@@ -1,0 +1,288 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "unsupported.metrics.json",
+                            "content": {
+                                "mother": 0,
+                                "father": 0,
+                                "child": 0
+                            }
+                        }
+                    ]
+                ],
+                "supported": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "mother.supported.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother",
+                                "chr1\t10000\tmother_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t60\tPASS\tAC=2;AN=2;SVTYPE=INS;SVLEN=80\tGT\t1/1",
+                                "chr1\t4000\tmother_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t5499\tmother_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t60\tPASS\tAC=0;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/0",
+                                "chr1\t7000\tmother_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t60\tPASS\tAC=2;AN=2;SVTYPE=INS;SVLEN=80\tGT\t1/1",
+                                "chr1\t8500\tmother_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1"
+                            ]
+                        },
+                        {
+                            "name": "father.supported.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather",
+                                "chr1\t10000\tfather_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t60\tPASS\tAC=2;AN=2;SVTYPE=INS;SVLEN=80\tGT\t1/1",
+                                "chr1\t4000\tfather_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t60\tPASS\tAC=0;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/0",
+                                "chr1\t5499\tfather_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t60\tPASS\tAC=0;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/0",
+                                "chr1\t7000\tfather_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t8500\tfather_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1"
+                            ]
+                        },
+                        {
+                            "name": "child.supported.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild",
+                                "chr1\t10000\tchild_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t4000\tchild_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t5499\tchild_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t7000\tchild_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t8500\tchild_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t60\tPASS\tAC=0;AN=0;SVTYPE=INS;SVLEN=80\tGT\t./."
+                            ]
+                        },
+                        [
+                            {
+                                "name": "child.supported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "father.supported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "mother.supported.vcf.gz.tbi"
+                            }
+                        ],
+                        {
+                            "name": "phab.bed",
+                            "lines": [
+                                "chr1\t3899\t4100",
+                                "chr1\t5398\t5599",
+                                "chr1\t6899\t7100",
+                                "chr1\t8399\t8600",
+                                "chr1\t9899\t10100"
+                            ]
+                        }
+                    ]
+                ],
+                "unsupported": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        [
+                            {
+                                "name": "child.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild"
+                                ]
+                            },
+                            {
+                                "name": "child.unsupported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "father.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather"
+                                ]
+                            },
+                            {
+                                "name": "father.unsupported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "mother.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother"
+                                ]
+                            },
+                            {
+                                "name": "mother.unsupported.vcf.gz.tbi"
+                            }
+                        ]
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "unsupported.metrics.json",
+                            "content": {
+
+                            }
+                        }
+                    ]
+                ],
+                "supported": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "mother.supported.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother",
+                                "chr1\t10000\tmother_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t60\tPASS\tAC=2;AN=2;SVTYPE=INS;SVLEN=80\tGT\t1/1",
+                                "chr1\t4000\tmother_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t5499\tmother_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t60\tPASS\tAC=0;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/0",
+                                "chr1\t7000\tmother_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t60\tPASS\tAC=2;AN=2;SVTYPE=INS;SVLEN=80\tGT\t1/1",
+                                "chr1\t8500\tmother_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1"
+                            ]
+                        },
+                        {
+                            "name": "father.supported.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather",
+                                "chr1\t10000\tfather_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t60\tPASS\tAC=2;AN=2;SVTYPE=INS;SVLEN=80\tGT\t1/1",
+                                "chr1\t4000\tfather_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t60\tPASS\tAC=0;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/0",
+                                "chr1\t5499\tfather_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t60\tPASS\tAC=0;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/0",
+                                "chr1\t7000\tfather_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t8500\tfather_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1"
+                            ]
+                        },
+                        {
+                            "name": "child.supported.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild",
+                                "chr1\t10000\tchild_4\tT\tTTTGACGTAATAGCGTGCCGGCCGCAGAGTTCCTCTATAGTGGTTAGACAAGAAATAAGGGGGGCTGTTTGGGGATACCAG\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t4000\tchild_0\tC\tCACTGGCTGACATTCCTAAACGTATGTTAGAACTGATTACGTAGTGGTGCGGCTCCTTTGCTTGTGCGAGTATGAAGACGG\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t5499\tchild_1\tC\tCTGATTCGAACGATAAATCCCGCACCATGGTCCCCGACGCAGAGAAAAAGGCGCCTCTGGAAACTTTAGTTTAATGTCTAT\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t7000\tchild_2\tA\tAAGAGGCGGAGGGTGCAATGGCGAGAGGGAACGGGCCTAAGGCGCGTTGCTCGTGCGGTGGTGCTTAATTCCGTACGACAC\t60\tPASS\tAC=1;AN=2;SVTYPE=INS;SVLEN=80\tGT\t0/1",
+                                "chr1\t8500\tchild_3\tT\tTTCGGAAGACTTAAATAAAAGACGGCTGTACGTGCCCATTTGGCCACCATATGACTTGTGCGGCTCGACAGTGGGACGGCC\t60\tPASS\tAC=0;AN=0;SVTYPE=INS;SVLEN=80\tGT\t./."
+                            ]
+                        },
+                        [
+                            {
+                                "name": "child.supported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "father.supported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "mother.supported.vcf.gz.tbi"
+                            }
+                        ],
+                        {
+                            "name": "phab.bed",
+                            "lines": [
+                                "chr1\t3899\t4100",
+                                "chr1\t5398\t5599",
+                                "chr1\t6899\t7100",
+                                "chr1\t8399\t8600",
+                                "chr1\t9899\t10100"
+                            ]
+                        }
+                    ]
+                ],
+                "unsupported": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        [
+                            {
+                                "name": "child.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tchild"
+                                ]
+                            },
+                            {
+                                "name": "child.unsupported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "father.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfather"
+                                ]
+                            },
+                            {
+                                "name": "father.unsupported.vcf.gz.tbi"
+                            },
+                            {
+                                "name": "mother.unsupported.vcf.gz",
+                                "records": [
+                                    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother"
+                                ]
+                            },
+                            {
+                                "name": "mother.unsupported.vcf.gz.tbi"
+                            }
+                        ]
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

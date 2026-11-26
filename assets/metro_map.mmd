@@ -1,0 +1,99 @@
+%%metro title: TrioAnalysis
+%%metro style: light
+%%metro diamond_style: symmetric
+%%metro line: sm_vbt | SM: VBT | #0570b0
+%%metro line: sm_bcf | SM: bcftools mendelian2 | #7b3294
+%%metro line: sm_rtg | SM: RTG mendelian | #d95f02
+%%metro line: sv | Structural variants | #2db572
+%%metro legend: bl
+%%metro file: inputs | VCF, FASTA
+%%metro file: report | TSV, MD
+
+%% Process mappings for live-progress mode (nf-metro serve).
+%%metro process: run_info          | TRIOANALYSIS:RUN_INFO
+%%metro process: prepare_reference | TRIOANALYSIS:PREPARE_TRIO:PREPARE_REFERENCE
+%%metro process: prepare_sample    | TRIOANALYSIS:PREPARE_TRIO:PREPARE_SAMPLE
+%%metro process: normalize         | TRIOANALYSIS:PREPARE_TRIO:NORMALIZE_SM
+%%metro process: rename            | TRIOANALYSIS:PREPARE_TRIO:RENAME_SAMPLE
+%%metro process: merge             | TRIOANALYSIS:SM_MENDELIAN:MERGE_SM
+%%metro process: ped               | TRIOANALYSIS:SM_MENDELIAN:MAKE_PED
+%%metro process: bcf               | TRIOANALYSIS:SM_MENDELIAN:BCF_MENDEL
+%%metro process: vbt               | TRIOANALYSIS:SM_MENDELIAN:VBT_MENDEL
+%%metro process: rtg               | TRIOANALYSIS:SM_MENDELIAN:RTG_MENDEL
+%%metro process: sv_prepare        | TRIOANALYSIS:SV_HARMONIZE_MERGE:SV_PREPARE
+%%metro process: phab              | TRIOANALYSIS:SV_HARMONIZE_MERGE:PHAB
+%%metro process: split             | TRIOANALYSIS:SV_HARMONIZE_MERGE:SPLIT_SV
+%%metro process: survivor          | TRIOANALYSIS:SV_HARMONIZE_MERGE:SURVIVOR_MERGE
+%%metro process: jasmine           | TRIOANALYSIS:SV_HARMONIZE_MERGE:JASMINE_MERGE
+%%metro process: annotate          | TRIOANALYSIS:EVALUATE_TRIO:ANNOTATE
+%%metro process: summary           | TRIOANALYSIS:EVALUATE_TRIO:SUMMARY
+
+graph LR
+    subgraph prep [Preparation]
+        %%metro exit: right | sm_vbt, sm_bcf, sm_rtg, sv
+        inputs[ ]
+        prepare_reference[Prepare reference]
+        prepare_sample[Select & normalize samples]
+
+        inputs -->|sm_vbt,sm_bcf,sm_rtg,sv| prepare_reference
+        prepare_reference -->|sm_vbt,sm_bcf,sm_rtg,sv| prepare_sample
+    end
+
+    %% Each SM tool has its own independent route; tools may be selected together.
+    subgraph sm [Small variants: select one or more tools]
+        %%metro entry: left | sm_vbt, sm_bcf, sm_rtg
+        %%metro exit: right | sm_vbt, sm_bcf, sm_rtg
+        normalize[Decompose & left-align SM]
+        rename[Rename samples]
+        merge[Merge trio]
+        ped[Pedigree]
+        _vbt_input[hidden]
+        vbt[VBT]
+        bcf[bcftools mendelian2]
+        rtg[RTG mendelian]
+
+        normalize -->|sm_vbt,sm_bcf,sm_rtg| rename
+        rename -->|sm_bcf,sm_rtg| merge
+        rename -->|sm_vbt| _vbt_input
+        _vbt_input -->|sm_vbt| vbt
+        merge -->|sm_bcf| bcf
+        ped -->|sm_bcf| bcf
+        merge -->|sm_rtg| rtg
+        ped -->|sm_rtg| rtg
+    end
+
+    subgraph sv [Structural variants]
+        %%metro entry: left | sv
+        %%metro exit: right | sv
+        sv_prepare[Filter SV size & sequence]
+        phab[Truvari phab]
+        split[Split samples]
+        survivor[SURVIVOR]
+        jasmine[Jasmine]
+
+        sv_prepare -->|sv| phab
+        phab -->|sv| split
+        split -->|sv| survivor
+        split -->|sv| jasmine
+    end
+
+    subgraph final [Evaluation]
+        %%metro entry: left | sm_vbt, sm_bcf, sm_rtg, sv
+        annotate[Annotate & evaluate]
+        summary[Summary]
+        run_info[Run provenance]
+        report[ ]
+
+        annotate -->|sm_vbt,sm_bcf,sm_rtg,sv| summary
+        summary -->|sm_vbt,sm_bcf,sm_rtg,sv| run_info
+        run_info -->|sm_vbt,sm_bcf,sm_rtg,sv| report
+    end
+
+    %% Inter-section edges
+    prepare_sample -->|sm_vbt,sm_bcf,sm_rtg| normalize
+    prepare_sample -->|sv| sv_prepare
+    vbt -->|sm_vbt| annotate
+    bcf -->|sm_bcf| annotate
+    rtg -->|sm_rtg| annotate
+    survivor -->|sv| annotate
+    jasmine -->|sv| annotate

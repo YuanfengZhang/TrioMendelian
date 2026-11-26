@@ -1,0 +1,328 @@
+{
+    "sm: vbt,rtgtools": {
+        "content": [
+            [
+                {
+                    "tool": "rtgtools",
+                    "total": 5,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
+                    "unsupported": 0,
+                    "evaluable": 4,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.8,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        },
+                        "type:SNV": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        }
+                    }
+                },
+                {
+                    "tool": "vbt",
+                    "total": 5,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
+                    "unsupported": 0,
+                    "evaluable": 4,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.8,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        },
+                        "type:SNV": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        }
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "sm: vbt": {
+        "content": [
+            [
+                {
+                    "tool": "vbt",
+                    "total": 5,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
+                    "unsupported": 0,
+                    "evaluable": 4,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.8,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        },
+                        "type:SNV": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        }
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "sm: rtgtools": {
+        "content": [
+            [
+                {
+                    "tool": "rtgtools",
+                    "total": 5,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
+                    "unsupported": 0,
+                    "evaluable": 4,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.8,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        },
+                        "type:SNV": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        }
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "sm: vbt,bcftools": {
+        "content": [
+            [
+                {
+                    "tool": "bcftools",
+                    "total": 5,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
+                    "unsupported": 0,
+                    "evaluable": 4,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.8,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        },
+                        "type:SNV": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        }
+                    }
+                },
+                {
+                    "tool": "vbt",
+                    "total": 5,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
+                    "unsupported": 0,
+                    "evaluable": 4,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.8,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        },
+                        "type:SNV": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        }
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "sv: jasmine": {
+        "content": [
+            [
+                {
+                    "tool": "jasmine",
+                    "total": 5,
+                    "consistent": 1,
+                    "violation": 1,
+                    "not_evaluable": 3,
+                    "unsupported": 0,
+                    "evaluable": 2,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.4,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "not_evaluable": 3,
+                            "consistent": 1,
+                            "violation": 1
+                        },
+                        "type:INS": {
+                            "not_evaluable": 3,
+                            "consistent": 1,
+                            "violation": 1
+                        }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "gender": "female",
+                        "beds": [
+
+                        ],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "sm: bcftools,rtgtools": {
+        "content": [
+            [
+                {
+                    "tool": "bcftools",
+                    "total": 5,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
+                    "unsupported": 0,
+                    "evaluable": 4,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.8,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        },
+                        "type:SNV": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        }
+                    }
+                },
+                {
+                    "tool": "rtgtools",
+                    "total": 5,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
+                    "unsupported": 0,
+                    "evaluable": 4,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.8,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        },
+                        "type:SNV": {
+                            "consistent": 2,
+                            "violation": 2,
+                            "not_evaluable": 1
+                        }
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "sv: survivor": {
+        "content": [
+            [
+                {
+                    "tool": "survivor",
+                    "total": 5,
+                    "consistent": 1,
+                    "violation": 1,
+                    "not_evaluable": 3,
+                    "unsupported": 0,
+                    "evaluable": 2,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.4,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "not_evaluable": 3,
+                            "consistent": 1,
+                            "violation": 1
+                        },
+                        "type:INS": {
+                            "not_evaluable": 3,
+                            "consistent": 1,
+                            "violation": 1
+                        }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "gender": "female",
+                        "beds": [
+
+                        ],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

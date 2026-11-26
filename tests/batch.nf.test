@@ -1,0 +1,432 @@
+nextflow_pipeline {
+    name 'Batch CSV validation and isolation'
+    script '../main.nf'
+    tag 'pipeline'
+    tag 'batch'
+
+    test('empty') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'empty')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('no analysis rows')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('missing-header') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'missing-header')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('CSV header')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('duplicate-header') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'duplicate-header')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('CSV header')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('unknown-header') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'unknown-header')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('CSV header')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('blank') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'blank')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('empty value')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('bad-type') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'bad-type')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('expected sm or sv')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('bad-sex') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'bad-sex')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('child_gender: invalid')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('missing-file') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'missing-file')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('not a readable regular file')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('nested-output') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'nested-output')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('overlaps row')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('report-output') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'report-output')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('overlaps batch reports')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('source-output') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'source-output')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('overlaps source/work')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('last-bad-row') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'last-bad-row')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('expected sm or sv')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('last-multisample') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'last-multisample')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('must contain exactly one sample')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('malformed') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'malformed')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Unterminated CSV quote')
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+        }
+    }
+
+    test('quoted valid batch') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'quoted')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert workflow.success
+            assert new File("$outputDir/row-a/pipeline_info/run_parameters.json").exists()
+        }
+    }
+
+    test('mixed valid batch') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'mixed')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+                sv_merge = 'survivor'
+            }
+        }
+        then {
+            assert workflow.success
+            assert new File("$outputDir/row-a/pipeline_info/run_parameters.json").exists()
+            assert new File("$outputDir/row-b/pipeline_info/run_parameters.json").exists()
+            assert new File("$outputDir/row-c/pipeline_info/run_parameters.json").exists()
+            def parse = { name -> new groovy.json.JsonSlurper().parse(new File("$outputDir/$name/pipeline_info/run_parameters.json")) }
+            assert parse('row-a').effective_child_sex == 'female'
+            assert parse('row-b').effective_child_sex == 'male'
+            assert parse('row-c').type == 'sv'
+        }
+    }
+
+    test('direct VCF conflict') {
+        options ''
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'valid')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                mother = "$projectDir/tests/data/mother.vcf"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('--input cannot be combined with --mother')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test('explicit type conflict') {
+        options '--type sm'
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'valid')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('--input cannot be combined with explicit')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test('explicit gender conflict') {
+        options '--gender male'
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'valid')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('--input cannot be combined with explicit')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test('explicit child sex conflict') {
+        options '--child-sex male'
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'valid')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('--input cannot be combined with explicit')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test('retired kebab selector') {
+        options '--mother-sample mother'
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'valid')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Sample selectors are no longer supported')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test('symlink output aliases fail') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'symlink-output')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('overlaps row')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test('equal basenames retain distinct family genotypes') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'equal-basenames')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                sm_tools = 'bcftools'
+            }
+        }
+        then {
+            assert workflow.success
+            def a = TrioSnapshot.stable(new File("$outputDir/row-a/sm/bcftools/trio.annotated.vcf.gz"))
+            def b = TrioSnapshot.stable(new File("$outputDir/row-b/sm/bcftools/trio.annotated.vcf.gz"))
+            assert a.records != b.records
+            assert new groovy.json.JsonSlurper().parse(new File("$outputDir/row-b/pipeline_info/run_parameters.json")).effective_child_sex == 'male'
+        }
+    }
+
+    test('params file rejects type row override') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'valid')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                type = 'sm'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('type/sex/gender keys in a params file')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test('params file rejects child_sex row override') {
+        when {
+            params {
+                input = BatchFixtures.sheet(outputDir, projectDir, 'valid')
+                fasta = "$projectDir/tests/data/reference.fa"
+                outdir = "$outputDir/reports"
+                child_sex = 'female'
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('type/sex/gender keys in a params file')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+}

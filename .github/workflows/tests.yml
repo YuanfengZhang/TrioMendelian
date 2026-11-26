@@ -1,0 +1,15 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    env:
+      GIAB_XY_DIR: ${{ github.workspace }}/tests/data/giab_xy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pysam==0.24.0 pyyaml
+      - run: python tests/local/test_giab_fixtures.py
+      - run: python -m unittest discover -s tests/local -v

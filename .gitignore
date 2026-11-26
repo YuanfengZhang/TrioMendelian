@@ -1,0 +1,12 @@
+/.local/
+/work/
+/.work/
+/.nextflow/
+/.nextflow.log*
+/.nf-test/
+/.nf-test.log
+/results/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

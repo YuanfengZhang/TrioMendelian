@@ -1,0 +1,55 @@
+name: normalize_sm
+description: Decompose multiallelic small variants and left-align against the reference.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcf:
+      type: file
+      description: Input VCF, using the role or tool indicated by metadata where present.
+  - tbi:
+      type: file
+      description: Tabix index matching the input VCF.
+- - fasta:
+      type: file
+      description: Reference FASTA; indexing is performed on a private task-local copy.
+  - fai:
+      type: file
+      description: FASTA index matching the reference.
+output:
+  vcf:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - ${meta.role}.pre.vcf.gz:
+        type: file
+        description: Vcf output.
+        pattern: ${meta.role}.pre.vcf.gz
+    - ${meta.role}.pre.vcf.gz.tbi:
+        type: file
+        description: Vcf output.
+        pattern: ${meta.role}.pre.vcf.gz.tbi
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- bcftools:
+    description: Decompose multiallelic small variants and left-align against the reference.
+    homepage: https://samtools.github.io/bcftools/
+    license: MIT OR GPL-3.0-or-later
+    license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE
+arguments:
+  bcftools_norm_args:
+    extension: task.ext.args
+    command: bcftools norm -m
+    protected_options: -m,--multiallelics,-f,--fasta-ref,-c,--check-ref,-o,--output,-O,--output-type,--threads

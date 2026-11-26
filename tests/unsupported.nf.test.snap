@@ -1,0 +1,58 @@
+{
+    "No sequence-resolved SV emits valid empty trio": {
+        "content": [
+            [
+                {
+                    "tool": "jasmine",
+                    "total": 0,
+                    "consistent": 0,
+                    "violation": 0,
+                    "not_evaluable": 0,
+                    "unsupported": 0,
+                    "evaluable": 0,
+                    "consistency_rate": null,
+                    "evaluable_fraction": null,
+                    "missing_policy": "preserve",
+                    "strata": {
+
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "gender": "female",
+                        "beds": [
+
+                        ],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                    }
+                },
+                {
+                    "tool": "survivor",
+                    "total": 0,
+                    "consistent": 0,
+                    "violation": 0,
+                    "not_evaluable": 0,
+                    "unsupported": 0,
+                    "evaluable": 0,
+                    "consistency_rate": null,
+                    "evaluable_fraction": null,
+                    "missing_policy": "preserve",
+                    "strata": {
+
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "gender": "female",
+                        "beds": [
+
+                        ],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

@@ -1,0 +1,64 @@
+name: bcf_mendel
+description: Annotate and count Mendelian inconsistencies with bcftools mendelian2 using GRCh38 rules.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcf:
+      type: file
+      description: Input VCF, using the role or tool indicated by metadata where present.
+  - tbi:
+      type: file
+      description: Tabix index matching the input VCF.
+  - ped:
+      type: file
+      description: Trio PED file.
+output:
+  result:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - bcftools.vcf.gz:
+        type: file
+        description: Result output.
+        pattern: bcftools.vcf.gz
+  native_files:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - native.txt:
+        type: file
+        description: Native files output.
+        pattern: native.txt
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- bcftools:
+    description: Annotate and count Mendelian inconsistencies with bcftools mendelian2 using GRCh38 rules.
+    homepage: https://samtools.github.io/bcftools/
+    license: MIT OR GPL-3.0-or-later
+    license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE
+arguments:
+  bcftools_mendelian_args:
+    extension: task.ext.args
+    command: bcftools +mendelian2
+    protected_options: -o,--output,-O,--output-type,--threads,-P,--ped,-p,--pfm,--rules,--rules-file,-m,--mode,--
+  bcftools_mendelian_plugin_args:
+    extension: task.ext.args_plugin
+    command: mendelian2 custom run() parser (no -- separator)
+    protected_options: -P,--ped,-p,--pfm,--rules,--rules-file,-m,--mode,--
+notes:
+- mendelian2 implements a custom run parser; both option slots share its native parser without a generic
+  plugin -- separator.

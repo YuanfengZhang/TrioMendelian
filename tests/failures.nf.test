@@ -1,0 +1,177 @@
+nextflow_pipeline {
+    tag 'pipeline'
+    config '../conf/test.config'
+    name 'Input validation failures'
+    script '../main.nf'
+
+    test('Reject invalid variant type') {
+        when {
+            params {
+                type = 'invalid'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('--type must be sm or sv')
+        }
+    }
+
+    test('Reject unknown tool') {
+        when {
+            params {
+                sm_tools = 'unknown'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Invalid --sm-tools')
+        }
+    }
+
+    test('Reject conflicting gender and child sex') {
+        options '--gender male --child-sex female'
+        when {
+            params {
+                gender = 'male'
+                child_sex = 'female'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Conflicting --gender and --child-sex')
+        }
+    }
+
+    test('Reject unknown SV merger') {
+        when {
+            params {
+                sv_merge = 'unknown'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Invalid --sv-merge')
+        }
+    }
+
+    test('Require multisample selector') {
+        when {
+            params {
+                mother = "$projectDir/tests/data/modules/sm/merged.vcf.gz"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('must contain exactly one sample')
+        }
+    }
+
+    test('Reject duplicate kebab parameter') {
+        options '--sm-tools bcftools --sm-tools vbt'
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Duplicate option --sm-tools')
+        }
+    }
+
+    test('Reject reference mismatch') {
+        when {
+            params {
+                fasta = "$projectDir/tests/data/edges/mismatch.fa"
+                sm_tools = 'bcftools'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').toLowerCase().contains('reference allele mismatch')
+        }
+    }
+
+    test('Reject invalid PHAB backend before task submission') {
+        when {
+            params {
+                phab_align = 'invalid'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('--phab-align must be mafft, poa or wfa')
+        }
+    }
+
+    test('Reject Java memory cap below two GB before submission') {
+        when {
+            params {
+                type = 'sm'
+                sm_tools = 'rtgtools'
+                max_memory = '1 GB'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('--max-memory must be at least 2 GB')
+        }
+    }
+
+    test('Reject Jasmine memory cap expressed in MB') {
+        when {
+            params {
+                type = 'sv'
+                sv_merge = 'jasmine'
+                max_memory = '1024 MB'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('--max-memory must be at least 2 GB')
+        }
+    }
+
+    test('Two GB cap reaches input file validation') {
+        when {
+            params {
+                type = 'sm'
+                sm_tools = 'rtgtools'
+                max_memory = '2048 MB'
+                mother = '/nonexistent/trio-memory-test.vcf'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert !workflow.stdout.join('\n').contains('--max-memory must be at least 2 GB')
+            assert workflow.stdout.join('\n').contains('trio-memory-test.vcf')
+        }
+    }
+
+    test('Non Java tool does not inherit Java memory floor') {
+        when {
+            params {
+                type = 'sm'
+                sm_tools = 'bcftools'
+                max_memory = '1 GB'
+                mother = '/nonexistent/trio-nojava-test.vcf'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert !workflow.stdout.join('\n').contains('--max-memory must be at least 2 GB')
+            assert workflow.stdout.join('\n').contains('trio-nojava-test.vcf')
+        }
+    }
+}

@@ -1,0 +1,46 @@
+name: sv_harmonize_merge
+description: Prepare and harmonize SVs, then run independently selected mergers.
+keywords:
+- trio
+- mendelian
+components:
+- sv_prepare
+- truvari/phab
+- split_sv
+- survivor/merge
+- jasmine/merge
+input:
+- trios:
+    type: channel
+    description: Keyed [analysis metadata, mother/father/child VCF list, matching index list] tuples.
+- reference:
+    type: channel
+    description: Reusable value channel containing [reference FASTA, FAI].
+- mergers:
+    type: channel
+    description: Shared selected SV merger names.
+output:
+- versions:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Per-task version YAML files for
+      final provenance aggregation.
+- results:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Channel of [metadata(id, tool),
+      native VCF].
+- original:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Original joint VCF keyed by analysis
+      identity.
+- unsupported:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Channel emitting a list of the
+      three role-specific unsupported VCFs and their tabix indexes.
+- unsupported_metrics:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. SV preparation metrics JSON with
+      unsupported counts by role and reason.
+- split_metrics:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. PHAB split metrics JSON with kept
+      and discarded record counts.

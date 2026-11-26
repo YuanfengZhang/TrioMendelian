@@ -1,0 +1,47 @@
+nextflow_process {
+    name 'Module SURVIVOR_MERGE'
+    script '../main.nf'
+    process 'SURVIVOR_MERGE'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'survivor/merge'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.vcf"), file("$projectDir/tests/data/modules/sv/father.vcf"), file("$projectDir/tests/data/modules/sv/child.vcf")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.vcf"), file("$projectDir/tests/data/modules/sv/father.vcf"), file("$projectDir/tests/data/modules/sv/child.vcf")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+}

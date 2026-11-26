@@ -1,0 +1,47 @@
+nextflow_process {
+    name 'Module MAKE_PED'
+    script '../main.nf'
+    process 'MAKE_PED'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'make_ped'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [id: "trio", type: "sm", child_sex: "female", outdir: params.outdir]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [id: "trio", type: "sm", child_sex: "female", outdir: params.outdir]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+}

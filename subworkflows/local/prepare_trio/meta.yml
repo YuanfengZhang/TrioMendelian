@@ -1,0 +1,41 @@
+name: prepare_trio
+description: Prepare a reference and three role-keyed sample VCFs.
+keywords:
+- trio
+- mendelian
+components:
+- prepare_reference
+- prepare_sample
+- normalize_sm
+- rename_sample
+input:
+- samples:
+    type: channel
+    description: Channel of [metadata(id, role), VCF, selected sample] inputs, or prepared [metadata,
+      VCF, index] outputs.
+- fasta:
+    type: channel
+    description: Reference FASTA path; copied before indexing.
+output:
+- versions:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Per-task version YAML files for
+      final provenance aggregation.
+- reference:
+    type: channel
+    description: Reusable value channel containing [reference FASTA, FAI].
+- samples:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Channel of [metadata(id, role),
+      VCF, selected sample] inputs, or prepared [metadata, VCF, index] outputs.
+- mappings:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Channel of role.mapping.tsv files
+      recording selected original sample names.
+- trios:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Keyed [analysis metadata, mother/father/child
+      VCF list, matching index list] tuples.
+- reference_versions:
+    type: channel
+    description: Shared reference version paths, attached once to each row provenance.

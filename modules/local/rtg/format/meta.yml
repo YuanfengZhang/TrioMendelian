@@ -1,0 +1,35 @@
+name: rtg_format
+description: Build the RTG reference SDF with task-local Java scratch space.
+keywords:
+- trio
+- mendelian
+input:
+- - fasta:
+      type: file
+      description: Reference FASTA; indexing is performed on a private task-local copy.
+  - fai:
+      type: file
+      description: FASTA index matching the reference.
+output:
+  sdf:
+  - - reference.sdf:
+        type: file
+        description: Sdf output.
+        pattern: reference.sdf
+  versions:
+  - - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- rtg-tools:
+    description: Build the RTG reference SDF with task-local Java scratch space.
+    homepage: https://github.com/RealTimeGenomics/rtg-tools
+    license: "BSD-2-Clause"
+    license_source: https://github.com/RealTimeGenomics/rtg-tools/blob/master/LICENSE.txt
+
+arguments:
+  rtg_format_args:
+    extension: task.ext.args
+    command: "rtg format -o"
+    protected_options: "-o,--output,-i,--input,-f,--format,--sex,--pedigree"

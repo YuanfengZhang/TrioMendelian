@@ -1,0 +1,53 @@
+name: jasmine_merge
+description: Merge trio SVs with one Jasmine thread, check exception logs and support empty inputs.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - mother:
+      type: file
+      description: Mother VCF.
+  - father:
+      type: file
+      description: Father VCF.
+  - child:
+      type: file
+      description: Child VCF.
+  - empty:
+      type: file
+      description: Legal empty Jasmine-named trio VCF prepared in the Python environment.
+output:
+  result:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - jasmine.vcf:
+        type: file
+        description: Result output.
+        pattern: jasmine.vcf
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+notes:
+- 'Container-only: the accepted JASMINE_MERGE build has no verified equivalent Conda environment.'
+tools:
+- jasmine:
+    description: Merge trio SVs with one Jasmine thread, check exception logs and support empty inputs.
+    homepage: https://github.com/mkirsche/Jasmine
+    license: MIT
+    license_source: https://github.com/SACGF/Jasmine/blob/master/LICENSE
+arguments:
+  jasmine_args:
+    extension: task.ext.args
+    command: jasmine file_list=
+    protected_options: file_list,out_file,max_dist,min_support,threads,--output_genotypes,--ignore_genotypes,--default_zero_genotype,--preprocess_only,--postprocess_only

@@ -1,0 +1,6 @@
+work/**
+.work/**
+resources/**
+.nextflow/**
+.nf-test/**
+results/**

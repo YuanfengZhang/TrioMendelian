@@ -1,0 +1,210 @@
+nextflow_pipeline {
+    tag 'pipeline'
+    tag 'interface'
+    config '../conf/test.config'
+    name 'Tool argument interface'
+    script '../main.nf'
+
+    test('SM command-specific args affect the executed commands') {
+        when {
+            params {
+                sm_tools = 'bcftools'
+                prepare_view_args = '--min-ac 1'
+                prepare_norm_args = '--no-version'
+                prepare_sort_args = '--max-mem 32M'
+                bcftools_norm_args = '--no-version'
+                bcftools_merge_args = '--no-version'
+                annotate_sort_args = '--max-mem 32M'
+                bcftools_mendelian_args = '--targets chr1'
+                bcftools_mendelian_plugin_args = '--verbosity 3'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def provenance = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/pipeline_info/run_parameters.json"))
+            def commands = []
+            new File(outputDir.toString()).parentFile.eachFileRecurse { candidate ->
+                if (candidate.name == '.command.sh') commands.add(candidate.text.replaceAll(/[ \t]*\\\r?\n[ \t]*/, ' '))
+            }
+            assert commands.any { it.contains('bcftools view --min-ac 1 -s') }
+            assert commands.any { it.contains('bcftools norm --no-version -c e') }
+            assert commands.any { it.contains('bcftools sort --max-mem 32M -T') }
+            assert commands.any { it.contains('bcftools +mendelian2 --targets chr1') && it.contains('-m a --verbosity 3') && it.contains('-m c --verbosity 3') }
+            assert provenance.prepare_view_args == '--min-ac 1'
+            assert provenance.bcftools_mendelian_plugin_args == '--verbosity 3'
+            def prepared = TrioSnapshot.stable(new File("$outputDir/results/preprocess/mother.input.vcf.gz"))
+            assert prepared.records.size() == 5
+            def merged = TrioSnapshot.stable(new File("$outputDir/results/sm/merged/merged.vcf.gz"))
+            assert merged.records[0].endsWith('mother\tfather\tchild')
+        }
+    }
+
+    test('Hyphenated PHAB backend alias is effective') {
+        config './interface_backend.config'
+        options '--phab-align wfa'
+        when {
+            params {
+                type = 'sv'
+                sv_merge = 'survivor'
+                mother = "$projectDir/tests/data/mother.sv.vcf"
+                father = "$projectDir/tests/data/father.sv.vcf"
+                child = "$projectDir/tests/data/child.sv.vcf"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def provenance = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/pipeline_info/run_parameters.json"))
+            def commands = []
+            new File(outputDir.toString()).parentFile.eachFileRecurse { candidate ->
+                if (candidate.name == '.command.sh' && candidate.text.contains('timeout 1800 truvari phab')) commands.add(candidate.text.replaceAll(/[ \t]*\\\r?\n[ \t]*/, ' '))
+            }
+            assert commands.size() == 1
+            assert commands[0].contains('--align wfa --threads')
+            assert provenance.phab_align == 'wfa'
+            assert provenance.effective_phab_align == 'wfa'
+            assert new File("$outputDir/results/pipeline_info/versions.yml").text.contains('alignment_backend: wfa')
+        }
+    }
+
+    test('Reject changing missing genotypes with merge args') {
+        when {
+            params {
+                sm_tools = 'bcftools'
+                bcftools_merge_args = '--missing-to-ref'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Reserved option in bcftools_merge_args')
+        }
+    }
+
+    test('Reject changing preprocessing sample order') {
+        when {
+            params {
+                sm_tools = 'bcftools'
+                prepare_view_args = '-s child'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Reserved option in prepare_view_args')
+        }
+    }
+
+    test('Reject changing plugin mode') {
+        when {
+            params {
+                sm_tools = 'bcftools'
+                bcftools_mendelian_plugin_args = '--mode d'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Reserved option in bcftools_mendelian_plugin_args')
+        }
+    }
+
+    test('Reject RTG treating missing genotypes as reference') {
+        when {
+            params {
+                sm_tools = 'rtgtools'
+                rtg_mendelian_args = '--lenient'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Reserved option in rtg_mendelian_args')
+        }
+    }
+
+    test('Explicit --phab-align poa reaches command and provenance') {
+        config './interface_backend.config'
+        options '--phab-align poa'
+        when {
+            params {
+                type = 'sv'
+                sv_merge = 'survivor'
+                mother = "$projectDir/tests/data/mother.sv.vcf"
+                father = "$projectDir/tests/data/father.sv.vcf"
+                child = "$projectDir/tests/data/child.sv.vcf"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def provenance = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/pipeline_info/run_parameters.json"))
+            def commands = []
+            new File(outputDir.toString()).parentFile.eachFileRecurse { candidate ->
+                if (candidate.name == '.command.sh' && candidate.text.contains('timeout 1800 truvari phab')) commands.add(candidate.text.replaceAll(/[ \t]*\\\r?\n[ \t]*/, ' '))
+            }
+            assert commands.size() == 1
+            assert commands[0].contains('--align poa --threads')
+            assert provenance.phab_align == 'poa'
+            assert provenance.effective_phab_align == 'poa'
+            assert new File("$outputDir/results/pipeline_info/versions.yml").text.contains('alignment_backend: poa')
+        }
+    }
+
+    test('CLI poa overrides layered configuration') {
+        config './interface_backend.config'
+        options '--phab-align poa'
+        when {
+            params {
+                type = 'sv'
+                sv_merge = 'survivor'
+                mother = "$projectDir/tests/data/mother.sv.vcf"
+                father = "$projectDir/tests/data/father.sv.vcf"
+                child = "$projectDir/tests/data/child.sv.vcf"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def provenance = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/pipeline_info/run_parameters.json"))
+            def commands = []
+            new File(outputDir.toString()).parentFile.eachFileRecurse { candidate ->
+                if (candidate.name == '.command.sh' && candidate.text.contains('timeout 1800 truvari phab')) commands.add(candidate.text.replaceAll(/[ \t]*\\\r?\n[ \t]*/, ' '))
+            }
+            assert commands.size() == 1
+            assert commands[0].contains('--align poa --threads')
+            assert provenance.phab_align == 'poa'
+            assert provenance.effective_phab_align == 'poa'
+            assert new File("$outputDir/results/pipeline_info/versions.yml").text.contains('alignment_backend: poa')
+        }
+    }
+
+    test('CLI wfa overrides layered configuration') {
+        config './interface_backend.config'
+        options '--phab-align wfa'
+        when {
+            params {
+                type = 'sv'
+                sv_merge = 'survivor'
+                mother = "$projectDir/tests/data/mother.sv.vcf"
+                father = "$projectDir/tests/data/father.sv.vcf"
+                child = "$projectDir/tests/data/child.sv.vcf"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def provenance = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/pipeline_info/run_parameters.json"))
+            def commands = []
+            new File(outputDir.toString()).parentFile.eachFileRecurse { candidate ->
+                if (candidate.name == '.command.sh' && candidate.text.contains('timeout 1800 truvari phab')) commands.add(candidate.text.replaceAll(/[ \t]*\\\r?\n[ \t]*/, ' '))
+            }
+            assert commands.size() == 1
+            assert commands[0].contains('--align wfa --threads')
+            assert provenance.phab_align == 'wfa'
+            assert provenance.effective_phab_align == 'wfa'
+            assert new File("$outputDir/results/pipeline_info/versions.yml").text.contains('alignment_backend: wfa')
+        }
+    }
+}

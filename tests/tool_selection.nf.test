@@ -1,0 +1,188 @@
+nextflow_pipeline {
+    name 'Independent tool selection'
+    script '../main.nf'
+    config '../conf/test.config'
+    tag 'pipeline'
+    tag 'selection'
+
+    test('sm: vbt') {
+        when {
+            params {
+                type = 'sm'
+                sm_tools = 'vbt'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def selected = ['vbt']
+            ['vbt', 'bcftools', 'rtgtools'].each { tool ->
+                assert new File("$outputDir/results/sm/$tool").exists() == (tool in selected)
+            }
+            def metrics = selected.collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
+            }
+            assert metrics.every { it.total == 5 }
+            assert snapshot(metrics.sort { it.tool }).match()
+            def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
+            assert !provenance.contains('VERSION_PLACEHOLDER')
+            assert !provenance.contains('1.1.5-standalone')
+        }
+    }
+
+    test('sm: rtgtools') {
+        when {
+            params {
+                type = 'sm'
+                sm_tools = 'rtgtools'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def selected = ['rtgtools']
+            ['vbt', 'bcftools', 'rtgtools'].each { tool ->
+                assert new File("$outputDir/results/sm/$tool").exists() == (tool in selected)
+            }
+            def metrics = selected.collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
+            }
+            assert metrics.every { it.total == 5 }
+            assert snapshot(metrics.sort { it.tool }).match()
+            def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
+            assert !provenance.contains('VERSION_PLACEHOLDER')
+            assert !provenance.contains('1.1.5-standalone')
+        }
+    }
+
+    test('sm: vbt,bcftools') {
+        when {
+            params {
+                type = 'sm'
+                sm_tools = 'vbt,bcftools'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def selected = ['vbt', 'bcftools']
+            ['vbt', 'bcftools', 'rtgtools'].each { tool ->
+                assert new File("$outputDir/results/sm/$tool").exists() == (tool in selected)
+            }
+            def metrics = selected.collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
+            }
+            assert metrics.every { it.total == 5 }
+            assert snapshot(metrics.sort { it.tool }).match()
+            def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
+            assert !provenance.contains('VERSION_PLACEHOLDER')
+            assert !provenance.contains('1.1.5-standalone')
+        }
+    }
+
+    test('sm: vbt,rtgtools') {
+        when {
+            params {
+                type = 'sm'
+                sm_tools = 'vbt,rtgtools'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def selected = ['vbt', 'rtgtools']
+            ['vbt', 'bcftools', 'rtgtools'].each { tool ->
+                assert new File("$outputDir/results/sm/$tool").exists() == (tool in selected)
+            }
+            def metrics = selected.collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
+            }
+            assert metrics.every { it.total == 5 }
+            assert snapshot(metrics.sort { it.tool }).match()
+            def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
+            assert !provenance.contains('VERSION_PLACEHOLDER')
+            assert !provenance.contains('1.1.5-standalone')
+        }
+    }
+
+    test('sm: bcftools,rtgtools') {
+        when {
+            params {
+                type = 'sm'
+                sm_tools = 'bcftools,rtgtools'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def selected = ['bcftools', 'rtgtools']
+            ['vbt', 'bcftools', 'rtgtools'].each { tool ->
+                assert new File("$outputDir/results/sm/$tool").exists() == (tool in selected)
+            }
+            def metrics = selected.collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
+            }
+            assert metrics.every { it.total == 5 }
+            assert snapshot(metrics.sort { it.tool }).match()
+            def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
+            assert !provenance.contains('VERSION_PLACEHOLDER')
+            assert !provenance.contains('1.1.5-standalone')
+        }
+    }
+
+    test('sv: survivor') {
+        when {
+            params {
+                type = 'sv'
+                sv_merge = 'survivor'
+                outdir = "$outputDir/results"
+                mother = "$projectDir/tests/data/mother.sv.vcf"
+                father = "$projectDir/tests/data/father.sv.vcf"
+                child = "$projectDir/tests/data/child.sv.vcf"
+            }
+        }
+        then {
+            assert workflow.success
+            def selected = ['survivor']
+            ['survivor', 'jasmine'].each { tool ->
+                assert new File("$outputDir/results/sv/$tool").exists() == (tool in selected)
+            }
+            def metrics = selected.collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
+            }
+            assert metrics.every { it.total == 5 }
+            assert snapshot(metrics.sort { it.tool }).match()
+            def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
+            assert !provenance.contains('VERSION_PLACEHOLDER')
+            assert !provenance.contains('1.1.5-standalone')
+        }
+    }
+
+    test('sv: jasmine') {
+        when {
+            params {
+                type = 'sv'
+                sv_merge = 'jasmine'
+                outdir = "$outputDir/results"
+                mother = "$projectDir/tests/data/mother.sv.vcf"
+                father = "$projectDir/tests/data/father.sv.vcf"
+                child = "$projectDir/tests/data/child.sv.vcf"
+            }
+        }
+        then {
+            assert workflow.success
+            def selected = ['jasmine']
+            ['survivor', 'jasmine'].each { tool ->
+                assert new File("$outputDir/results/sv/$tool").exists() == (tool in selected)
+            }
+            def metrics = selected.collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
+            }
+            assert metrics.every { it.total == 5 }
+            assert snapshot(metrics.sort { it.tool }).match()
+            def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
+            assert !provenance.contains('VERSION_PLACEHOLDER')
+            assert !provenance.contains('1.1.5-standalone')
+        }
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "Both mergers produce annotated trio": {
+        "content": [
+            [
+                {
+                    "tool": "jasmine",
+                    "total": 5,
+                    "consistent": 1,
+                    "violation": 1,
+                    "not_evaluable": 3,
+                    "unsupported": 0,
+                    "evaluable": 2,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.4,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "not_evaluable": 3,
+                            "consistent": 1,
+                            "violation": 1
+                        },
+                        "type:INS": {
+                            "not_evaluable": 3,
+                            "consistent": 1,
+                            "violation": 1
+                        }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "gender": "female",
+                        "beds": [
+
+                        ],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                    }
+                },
+                {
+                    "tool": "survivor",
+                    "total": 5,
+                    "consistent": 1,
+                    "violation": 1,
+                    "not_evaluable": 3,
+                    "unsupported": 0,
+                    "evaluable": 2,
+                    "consistency_rate": 0.5,
+                    "evaluable_fraction": 0.4,
+                    "missing_policy": "preserve",
+                    "strata": {
+                        "chr1": {
+                            "not_evaluable": 3,
+                            "consistent": 1,
+                            "violation": 1
+                        },
+                        "type:INS": {
+                            "not_evaluable": 3,
+                            "consistent": 1,
+                            "violation": 1
+                        }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "gender": "female",
+                        "beds": [
+
+                        ],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                    }
+                }
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

@@ -1,0 +1,132 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "native_files": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "vbt"
+                        },
+                        {
+                            "name": "native",
+                            "entries": [
+                                "out_BestPathLogs.txt",
+                                "out_ChildReportLog.txt",
+                                "out_DetailedLogs.txt",
+                                "out_tab_delim_detailed_log.tsv",
+                                "out_trio.vcf"
+                            ]
+                        }
+                    ]
+                ],
+                "result": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "vbt"
+                        },
+                        {
+                            "name": "out_trio.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tMOTHER\tFATHER\tCHILD",
+                                "chr1\t1000\t.\tG\tA\t60\t.\tMD=2\tGT\t0/0\t0/0\t0/1",
+                                "chr1\t1500\t.\tT\tA\t60\t.\tMD=1\tGT\t1/1\t0/1\t0/1",
+                                "chr1\t2000\t.\tG\tA\t60\t.\tMD=4\tGT\t0/1\t0/1\t./.",
+                                "chr1\t2500\t.\tC\tA\t60\t.\tMD=2\tGT\t1/1\t1/1\t0/1",
+                                "chr1\t500\t.\tG\tA\t60\t.\tMD=1\tGT\t0/1\t0/0\t0/1"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "vbt"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "native_files": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "vbt"
+                        },
+                        {
+                            "name": "native",
+                            "entries": [
+                                "stub.trio.vcf"
+                            ]
+                        }
+                    ]
+                ],
+                "result": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "vbt"
+                        },
+                        {
+                            "name": "stub.trio.vcf",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tMOTHER\tFATHER\tCHILD",
+                                "chr1\t1000\t.\tG\tA\t60\t.\tMD=2\tGT\t0/0\t0/0\t0/1",
+                                "chr1\t1500\t.\tT\tA\t60\t.\tMD=1\tGT\t1/1\t0/1\t0/1",
+                                "chr1\t2000\t.\tG\tA\t60\t.\tMD=4\tGT\t0/1\t0/1\t./.",
+                                "chr1\t2500\t.\tC\tA\t60\t.\tMD=2\tGT\t1/1\t1/1\t0/1",
+                                "chr1\t500\t.\tG\tA\t60\t.\tMD=1\tGT\t0/1\t0/0\t0/1"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "vbt"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

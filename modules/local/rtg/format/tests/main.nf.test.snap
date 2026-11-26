@@ -1,0 +1,58 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "sdf": [
+                    {
+                        "name": "reference.sdf",
+                        "entries": [
+                            "done",
+                            "format.log",
+                            "mainIndex",
+                            "nameIndex0",
+                            "namedata0",
+                            "namepointer0",
+                            "progress",
+                            "seqdata0",
+                            "seqpointer0",
+                            "sequenceIndex0",
+                            "summary.txt"
+                        ]
+                    }
+                ],
+                "versions": [
+                    {
+                        "name": "task_versions.yml"
+                    }
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "sdf": [
+                    {
+                        "name": "reference.sdf",
+                        "entries": [
+                            "README.txt"
+                        ]
+                    }
+                ],
+                "versions": [
+                    {
+                        "name": "task_versions.yml"
+                    }
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

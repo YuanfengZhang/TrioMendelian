@@ -1,0 +1,118 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "report": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "summary.md",
+                            "lines": [
+                                "",
+                                "",
+                                "# TrioAnalysis",
+                                "- bcftools: consistent=2, violation=2, not_evaluable=1, unsupported=0, rate=0.5",
+                                "Missing calls stay missing; the consistency rate denominator only includes evaluable records. The native tools use different semantics, so values across tools are not directly comparable."
+                            ]
+                        }
+                    ]
+                ],
+                "table": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "summary.tsv",
+                            "lines": [
+                                "bcftools\t5\t2\t2\t1\t0\t4\t0.5\t0.8\tpreserve",
+                                "tool\ttotal\tconsistent\tviolation\tnot_evaluable\tunsupported\tevaluable\tconsistency_rate\tevaluable_fraction\tmissing_policy"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "report": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "summary.md",
+                            "lines": [
+                                "# Stub summary"
+                            ]
+                        }
+                    ]
+                ],
+                "table": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "summary.tsv",
+                            "lines": [
+                                "fixture\t5",
+                                "tool\ttotal"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

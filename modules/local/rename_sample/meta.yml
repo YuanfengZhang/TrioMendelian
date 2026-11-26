@@ -1,0 +1,52 @@
+name: rename_sample
+description: Rename the single sample to its trio role and index the VCF.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcf:
+      type: file
+      description: Input VCF, using the role or tool indicated by metadata where present.
+  - tbi:
+      type: file
+      description: Tabix index matching the input VCF.
+output:
+  vcf:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - ${meta.role}.vcf.gz:
+        type: file
+        description: Vcf output.
+        pattern: ${meta.role}.vcf.gz
+    - ${meta.role}.vcf.gz.tbi:
+        type: file
+        description: Vcf output.
+        pattern: ${meta.role}.vcf.gz.tbi
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- bcftools:
+    description: Rename the single sample to its trio role and index the VCF.
+    homepage: https://samtools.github.io/bcftools/
+    license: MIT OR GPL-3.0-or-later
+    license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE
+notes:
+- Input VCF and index are staged as source.vcf.gz and source.vcf.gz.tbi to keep output names separate
+  from input symlinks.
+arguments:
+  bcftools_reheader_args:
+    extension: task.ext.args
+    command: bcftools reheader -s
+    protected_options: -s,--samples,-o,--output,-h,--header,-f,--fai,-T,--temp-prefix,--threads

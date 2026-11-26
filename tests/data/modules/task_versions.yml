@@ -1,0 +1,4 @@
+"fixture":
+  tool: bcftools
+  version: "1.24"
+  container: "synthetic-test-input"

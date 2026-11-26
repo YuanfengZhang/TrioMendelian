@@ -1,0 +1,84 @@
+name: split_sv
+description: Split PHAB calls by sample name, filter small events and write an empty Jasmine template.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcf:
+      type: file
+      description: Input VCF, using the role or tool indicated by metadata where present.
+output:
+  vcfs:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - mother.vcf:
+        type: file
+        description: Vcfs output.
+        pattern: mother.vcf
+    - father.vcf:
+        type: file
+        description: Vcfs output.
+        pattern: father.vcf
+    - child.vcf:
+        type: file
+        description: Vcfs output.
+        pattern: child.vcf
+  metrics:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - phab.split.metrics.json:
+        type: file
+        description: Metrics output.
+        pattern: phab.split.metrics.json
+  jasmine:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - mother.vcf:
+        type: file
+        description: Jasmine output.
+        pattern: mother.vcf
+    - father.vcf:
+        type: file
+        description: Jasmine output.
+        pattern: father.vcf
+    - child.vcf:
+        type: file
+        description: Jasmine output.
+        pattern: child.vcf
+    - jasmine.empty.vcf:
+        type: file
+        description: Jasmine output.
+        pattern: jasmine.empty.vcf
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+notes:
+- 'Local helpers: bin/empty_trio.py, bin/trio_utils.py'
+- Helper content digests are included in the task script for cache invalidation.
+tools:
+- bcftools:
+    description: Split PHAB calls by sample name, filter small events and write an empty Jasmine template.
+    homepage: https://samtools.github.io/bcftools/
+    license: MIT OR GPL-3.0-or-later
+    license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE
+arguments:
+  split_norm_args:
+    extension: task.ext.args
+    command: bcftools norm -m
+    protected_options: -m,--multiallelics,-o,--output,-O,--output-type,--threads

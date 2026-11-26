@@ -1,0 +1,49 @@
+nextflow_process {
+    name 'Module SV_PREPARE'
+    script '../main.nf'
+    process 'SV_PREPARE'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'sv_prepare'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.vcf.gz") }, ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.vcf.gz.tbi") }]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.vcf.gz") }, ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sv/\${role}.vcf.gz.tbi") }]
+                input[1] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+}

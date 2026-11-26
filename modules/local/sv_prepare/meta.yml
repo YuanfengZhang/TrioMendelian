@@ -1,0 +1,82 @@
+name: sv_prepare
+description: Select sequence-resolved SVs, retain unsupported records and generate PHAB intervals.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcfs:
+      type: file
+      description: VCFs in mother, father, child order with explicit role filenames.
+  - indices:
+      type: file
+      description: Indexes for the accompanying VCFs.
+- - fasta:
+      type: file
+      description: Reference FASTA; indexing is performed on a private task-local copy.
+  - fai:
+      type: file
+      description: FASTA index matching the reference.
+output:
+  supported:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - mother.supported.vcf.gz:
+        type: file
+        description: Supported output.
+        pattern: mother.supported.vcf.gz
+    - father.supported.vcf.gz:
+        type: file
+        description: Supported output.
+        pattern: father.supported.vcf.gz
+    - child.supported.vcf.gz:
+        type: file
+        description: Supported output.
+        pattern: child.supported.vcf.gz
+    - '*.supported.vcf.gz.tbi':
+        type: file
+        description: Supported output.
+        pattern: '*.supported.vcf.gz.tbi'
+    - phab.bed:
+        type: file
+        description: Supported output.
+        pattern: phab.bed
+  unsupported:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - '*.unsupported.vcf.gz*':
+        type: file
+        description: Unsupported output.
+        pattern: '*.unsupported.vcf.gz*'
+  metrics:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - unsupported.metrics.json:
+        type: file
+        description: Metrics output.
+        pattern: unsupported.metrics.json
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+notes:
+- 'Local helpers: bin/trio_utils.py'
+- Helper content digests are included in the task script for cache invalidation.
+tools:
+- pysam:
+    description: Select sequence-resolved SVs, retain unsupported records and generate PHAB intervals.
+    homepage: https://pysam.readthedocs.io/

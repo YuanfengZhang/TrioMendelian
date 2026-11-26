@@ -1,0 +1,47 @@
+nextflow_workflow {
+    name 'Subworkflow PREPARE_TRIO'
+    script '../main.nf'
+    workflow 'PREPARE_TRIO'
+    tag 'subworkflows'
+    tag 'subworkflows_local'
+    tag 'prepare_trio'
+
+    test('synthetic trio') {
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            workflow {
+                """
+                input[0] = Channel.of(*['mother', 'father', 'child'].collect { role -> [[id: "trio", role: role, type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/\${role}.vcf"), ''] })
+                input[1] = file("$projectDir/tests/data/modules/reference.fa")
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            TrioSnapshot.assertVersions(workflow.out)
+            assert snapshot(TrioSnapshot.project(workflow.out)).match()
+        }
+    }
+
+    test('SV role ordering from reversed arrivals') {
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            workflow {
+                """
+                input[0] = Channel.of(*['child', 'father', 'mother'].collect { role -> [[id: "trio", role: role, type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/\${role}.sv.vcf"), ''] })
+                input[1] = file("$projectDir/tests/data/modules/reference.fa")
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.trios[0][1].collect { new File(it.toString()).name } == ['mother.vcf.gz', 'father.vcf.gz', 'child.vcf.gz']
+            TrioSnapshot.assertVersions(workflow.out)
+            assert snapshot(TrioSnapshot.project(workflow.out)).match()
+        }
+    }
+}

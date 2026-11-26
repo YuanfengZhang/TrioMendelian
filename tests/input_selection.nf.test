@@ -1,0 +1,36 @@
+nextflow_pipeline {
+    name 'Input selection and effective parameters'
+    script '../main.nf'
+    config '../conf/test.config'
+    tag 'pipeline'
+
+    test('Reject removed sample selector') {
+        when {
+            params {
+                motherSample = 'mother'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join('\n').contains('Sample selectors are no longer supported')
+        }
+    }
+
+    test('Explicit gender overrides configured child sex') {
+        when {
+            params {
+                gender = 'male'
+                sm_tools = 'bcftools'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def info = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/pipeline_info/run_parameters.json"))
+            assert info.effective_child_sex == 'male'
+            assert info.effective_gender == 'male'
+            assert info.child_sex == 'male'
+        }
+    }
+}

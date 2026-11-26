@@ -1,0 +1,69 @@
+nextflow_process {
+    name 'Module RTG_MENDEL'
+    script '../main.nf'
+    process 'RTG_MENDEL'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'rtg/mendelian'
+
+    test('synthetic trio') {
+        setup {
+            run("RTG_FORMAT") {
+                script "../../format/main.nf"
+                process {
+                    """
+                    input[0] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/merged.vcf.gz"), file("$projectDir/tests/data/modules/sm/merged.vcf.gz.tbi"), file("$projectDir/tests/data/modules/trio.ped")]
+                input[1] = RTG_FORMAT.out.sdf                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+        setup {
+            run("RTG_FORMAT") {
+                script "../../format/main.nf"
+                process {
+                    """
+                    input[0] = [file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/merged.vcf.gz"), file("$projectDir/tests/data/modules/sm/merged.vcf.gz.tbi"), file("$projectDir/tests/data/modules/trio.ped")]
+                input[1] = RTG_FORMAT.out.sdf                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+}

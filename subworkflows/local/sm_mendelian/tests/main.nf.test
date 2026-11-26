@@ -1,0 +1,30 @@
+nextflow_workflow {
+    name 'Subworkflow SM_MENDELIAN'
+    script '../main.nf'
+    workflow 'SM_MENDELIAN'
+    tag 'subworkflows'
+    tag 'subworkflows_local'
+    tag 'sm_mendelian'
+
+    test('synthetic trio') {
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            workflow {
+                """
+                input[0] = Channel.of([[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir],
+                    ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sm/\${role}.vcf.gz") },
+                    ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sm/\${role}.vcf.gz.tbi") }])
+                input[1] = Channel.value([file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")])
+                input[2] = ["vbt", "bcftools", "rtgtools"]
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            TrioSnapshot.assertVersions(workflow.out)
+            assert snapshot(TrioSnapshot.project(workflow.out)).match()
+        }
+    }
+}

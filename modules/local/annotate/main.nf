@@ -1,0 +1,75 @@
+process ANNOTATE {
+    conda "${moduleDir}/environment.yml"
+    label 'process_single'
+    tag { "${meta.id}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
+    memory { (meta.tool == 'vbt' ? 12.GB : 4.GB) * task.attempt }
+
+    input:
+    tuple val(meta), path(vcf), path(original)
+    path parBeds
+
+    output:
+    tuple val(meta), path('trio.annotated.vcf.gz'), path('trio.annotated.vcf.gz.tbi'), emit: annotated
+    tuple val(meta), path('metrics.json'),                                             emit: metrics
+    tuple val(meta), path('metrics.tsv'),                                                                emit: table
+    tuple val(meta), path('task_versions.yml'),                                                          emit: versions
+
+    script:
+    def args = task.ext.args ?: ''
+    if (args.toString().split(/[\s'"]+/).any { token ->
+        [
+            '-T', '--temp-dir', '-o', '--output', '-O', '--output-type'
+        ].any { option ->
+            token == option ||
+                token.startsWith(option + '=') ||
+                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
+        }
+    }) error 'Reserved option in annotate_sort_args; use the pipeline parameter instead'
+    def childSex   = meta.child_sex
+    def mode       = meta.type
+    def tool       = meta.tool
+    def helperHash = (
+        file("${projectDir}/bin/trio_utils.py").text +
+        file("${projectDir}/bin/evaluate_mendelian.py").text +
+        file("${projectDir}/bin/prepare_native.py").text +
+        file("${projectDir}/bin/xy_inheritance.py").text
+    ).hashCode()
+    def bedArgs    = parBeds ? '--par-beds ' + parBeds.collect { "'${it}'" }.join(' ') : ''
+    def orig       = tool == 'vbt' ? "--original ${original}" : ''
+    def entry      = mode == 'sv' ? "${projectDir}/bin/evaluate_mendelian.py" : "${projectDir}/bin/trio_utils.py evaluate"
+
+    """
+    # helper-content: ${helperHash}
+    if [ '${tool}' = 'vbt' ] || [ '${tool}' = 'jasmine' ]; then
+        python3 ${projectDir}/bin/prepare_native.py --input ${vcf} --tool ${tool} --output renamed.vcf
+        bcftools sort ${args} renamed.vcf -T .tmp/sort -Oz -o sorted.vcf.gz
+    else
+        bcftools sort ${args} ${vcf} -T .tmp/sort -Oz -o sorted.vcf.gz
+    fi
+    tabix -f -p vcf sorted.vcf.gz
+    python3 ${entry} --input sorted.vcf.gz --tool ${tool} --sex ${childSex} ${orig} ${bedArgs}
+    detected=\$(bcftools --version | sed -n '1s/.* //p' || true)
+    [ -n "\$detected" ] || detected=unavailable
+    cat > task_versions.yml <<'END_VERSIONS'
+"${task.process}:${meta.tool}":
+  tool: bcftools
+  version: "VERSION_PLACEHOLDER"
+  container: "${task.container ?: 'none'}"
+END_VERSIONS
+    sed -i "s/VERSION_PLACEHOLDER/\$detected/" task_versions.yml
+    """
+
+    stub:
+    """
+    cp ${projectDir}/tests/data/modules/sm/annotated.vcf.gz trio.annotated.vcf.gz
+    cp ${projectDir}/tests/data/modules/sm/annotated.vcf.gz.tbi trio.annotated.vcf.gz.tbi
+    cp ${projectDir}/tests/data/modules/sm/metrics.json metrics.json
+    printf 'tool\\ttotal\\n${meta.tool}\\t5\\n' > metrics.tsv
+    cat > task_versions.yml <<'END_VERSIONS'
+    "${task.process}:${meta.tool}":
+      tool: stub
+      version: stub
+      container: "${task.container ?: "none"}"
+    END_VERSIONS
+    """
+}

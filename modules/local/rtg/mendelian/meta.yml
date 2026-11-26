@@ -1,0 +1,60 @@
+name: rtg_mendel
+description: Run RTG Mendelian analysis with a trio pedigree and keep all records.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcf:
+      type: file
+      description: Input VCF, using the role or tool indicated by metadata where present.
+  - tbi:
+      type: file
+      description: Tabix index matching the input VCF.
+  - ped:
+      type: file
+      description: Trio PED file.
+- - sdf:
+      type: file
+      description: RTG reference SDF directory.
+output:
+  result:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - rtgtools.vcf.gz:
+        type: file
+        description: Result output.
+        pattern: rtgtools.vcf.gz
+  native_files:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - native.txt:
+        type: file
+        description: Native files output.
+        pattern: native.txt
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- rtg-tools:
+    description: Run RTG Mendelian analysis with a trio pedigree and keep all records.
+    homepage: https://github.com/RealTimeGenomics/rtg-tools
+    license: BSD-2-Clause
+    license_source: https://github.com/RealTimeGenomics/rtg-tools/blob/master/LICENSE.txt
+arguments:
+  rtg_mendelian_args:
+    extension: task.ext.args
+    command: rtg mendelian -i
+    protected_options: -i,--input,-o,--output,-t,--template,--pedigree,--all-records,--remove,--output-consistent,--output-inconsistent,-l,--lenient,-Z,--no-gzip

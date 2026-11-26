@@ -1,0 +1,33 @@
+nextflow_pipeline {
+    tag 'pipeline'
+    config '../conf/test.config'
+    name 'SV trio: phab and both mergers'
+    script '../main.nf'
+
+    test('Both mergers produce annotated trio') {
+        when {
+            params {
+                type = 'sv'
+                mother = "$projectDir/tests/data/mother.sv.vcf"
+                father = "$projectDir/tests/data/father.sv.vcf"
+                child = "$projectDir/tests/data/child.sv.vcf"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def stableMetrics = ['survivor', 'jasmine'].collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
+            }
+            assert snapshot(stableMetrics.sort { it.tool }).match()
+            ['survivor', 'jasmine'].each { tool ->
+                assert new File("$outputDir/results/sv/$tool/python/trio.annotated.vcf.gz").exists()
+                def metrics = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
+                assert metrics.total == 5
+                assert metrics.consistent == 1
+                assert metrics.violation == 1
+                assert metrics.not_evaluable == 3
+            }
+        }
+    }
+}

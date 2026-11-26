@@ -1,0 +1,60 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "reference": [
+                    [
+                        {
+                            "name": "reference.fa",
+                            "sha256": "f1eac6bebf80b70b27f1206b8406356c8ee25d53cc58d69ada1745bd1fbb21d2"
+                        },
+                        {
+                            "name": "reference.fa.fai",
+                            "lines": [
+                                "chr1\t12000\t6\t60\t61"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    {
+                        "name": "task_versions.yml"
+                    }
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "reference": [
+                    [
+                        {
+                            "name": "reference.fa",
+                            "sha256": "f1eac6bebf80b70b27f1206b8406356c8ee25d53cc58d69ada1745bd1fbb21d2"
+                        },
+                        {
+                            "name": "reference.fa.fai",
+                            "lines": [
+                                "chr1\t12000\t6\t60\t61"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    {
+                        "name": "task_versions.yml"
+                    }
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        }
+    }
+}

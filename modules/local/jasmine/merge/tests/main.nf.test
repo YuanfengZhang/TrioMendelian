@@ -1,0 +1,120 @@
+nextflow_process {
+    name 'Module JASMINE_MERGE'
+    script '../main.nf'
+    process 'JASMINE_MERGE'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'jasmine/merge'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.vcf"), file("$projectDir/tests/data/modules/sv/father.vcf"), file("$projectDir/tests/data/modules/sv/child.vcf"), file("$projectDir/tests/data/modules/sv/jasmine.empty.vcf")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.vcf"), file("$projectDir/tests/data/modules/sv/father.vcf"), file("$projectDir/tests/data/modules/sv/child.vcf"), file("$projectDir/tests/data/modules/sv/jasmine.empty.vcf")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('empty trio without Python') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/edges/mother.empty.vcf"), file("$projectDir/tests/data/edges/father.empty.vcf"), file("$projectDir/tests/data/edges/child.empty.vcf"), file("$projectDir/tests/data/modules/sv/jasmine.empty.vcf")]                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('reject unsafe thread override') {
+
+        when {
+            params {
+                jasmine_args = 'threads=4'; outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.vcf"), file("$projectDir/tests/data/modules/sv/father.vcf"), file("$projectDir/tests/data/modules/sv/child.vcf"), file("$projectDir/tests/data/modules/sv/jasmine.empty.vcf")]                """
+            }
+        }
+
+        then {
+            assert !process.success
+            assert process.stdout.join('\n').contains('Reserved option in jasmine_args')
+        }
+    }
+
+    test('reject dashed thread alias') {
+
+        when {
+            params {
+                jasmine_args = '--threads=4'; outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.vcf"), file("$projectDir/tests/data/modules/sv/father.vcf"), file("$projectDir/tests/data/modules/sv/child.vcf"), file("$projectDir/tests/data/modules/sv/jasmine.empty.vcf")]                """
+            }
+        }
+
+        then {
+            assert !process.success
+            assert process.stdout.join('\n').contains('Reserved option in jasmine_args')
+        }
+    }
+
+    test('reject missing to reference') {
+
+        when {
+            params {
+                jasmine_args = '--default_zero_genotype'; outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/mother.vcf"), file("$projectDir/tests/data/modules/sv/father.vcf"), file("$projectDir/tests/data/modules/sv/child.vcf"), file("$projectDir/tests/data/modules/sv/jasmine.empty.vcf")]                """
+            }
+        }
+
+        then {
+            assert !process.success
+            assert process.stdout.join('\n').contains('Reserved option in jasmine_args')
+        }
+    }
+}

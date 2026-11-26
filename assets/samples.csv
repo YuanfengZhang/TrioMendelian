@@ -1,0 +1,3 @@
+child,mother,father,child_gender,type,outdir
+../tests/data/child.vcf,../tests/data/mother.vcf,../tests/data/father.vcf,female,sm,../results/example-sm
+../tests/data/child.sv.vcf,../tests/data/mother.sv.vcf,../tests/data/father.sv.vcf,male,sv,../results/example-sv

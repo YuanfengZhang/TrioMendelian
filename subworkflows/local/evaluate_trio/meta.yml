@@ -1,0 +1,49 @@
+name: evaluate_trio
+description: Adapt native outputs, annotate Mendelian status and summarize metrics.
+keywords:
+- trio
+- mendelian
+components:
+- annotate
+- summary
+input:
+- results:
+    type: channel
+    description: Channel of [metadata(id, tool), native VCF].
+- original:
+    type: channel
+    description: Original joint VCF as a reusable value channel.
+- parBeds:
+    type: channel
+    description: Value channel emitting four X/Y PAR/nonPAR BED paths, or an empty list.
+- tools:
+    type: channel
+    description: Shared selected SM tool names.
+- mergers:
+    type: channel
+    description: Shared selected SV merger names.
+output:
+- versions:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Per-task version YAML files for
+      final provenance aggregation.
+- annotated:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Channel of [metadata(id, tool),
+      annotated VCF, tabix index].
+- metrics:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Channel of [metadata(id, tool),
+      metrics JSON].
+- tables:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Channel of per-tool metrics TSV
+      paths.
+- summary:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Per-analysis summary.tsv path
+      with one row per selected tool, sorted by tool name.
+- report:
+    type: channel
+    description: Analysis-keyed output carrying immutable row metadata. Per-analysis summary.md path with
+      per-tool metric counts.

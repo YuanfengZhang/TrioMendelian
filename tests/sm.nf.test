@@ -1,0 +1,30 @@
+nextflow_pipeline {
+    tag 'pipeline'
+    config '../conf/test.config'
+    name 'SM trio: all native tools'
+    script '../main.nf'
+
+    test('All tools produce annotated trio and metrics') {
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def stableMetrics = ['vbt', 'bcftools', 'rtgtools'].collect { tool ->
+                new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
+            }
+            assert snapshot(stableMetrics.sort { it.tool }).match()
+            assert new File("$outputDir/results/summary.tsv").text.contains('bcftools')
+            ['vbt', 'bcftools', 'rtgtools'].each { tool ->
+                assert new File("$outputDir/results/sm/$tool/trio.annotated.vcf.gz").exists()
+                def metrics = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
+                assert metrics.total == 5
+                assert metrics.consistent == 2
+                assert metrics.violation == 2
+                assert metrics.not_evaluable == 1
+            }
+        }
+    }
+}

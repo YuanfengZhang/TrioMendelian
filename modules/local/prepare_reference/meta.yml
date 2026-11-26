@@ -1,0 +1,34 @@
+name: prepare_reference
+description: Copy and index the reference without modifying the input FASTA.
+keywords:
+- trio
+- mendelian
+input:
+- - fasta:
+      type: file
+      description: Reference FASTA; indexing is performed on a private task-local copy.
+output:
+  reference:
+  - - reference.fa:
+        type: file
+        description: Reference output.
+        pattern: reference.fa
+    - reference.fa.fai:
+        type: file
+        description: Reference output.
+        pattern: reference.fa.fai
+  versions:
+  - - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+tools:
+- samtools:
+    description: Copy and index the reference without modifying the input FASTA.
+    homepage: https://www.htslib.org/
+
+arguments:
+  samtools_faidx_args:
+    extension: task.ext.args
+    command: "samtools faidx"
+    protected_options: "-o,--output,-r,--region-file,-n,--length,-i,--reverse-complement,-f,--fastq,--fai-idx,--gzi-idx,-@,--threads"

@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrioAnalysis parameters",
+  "type": "object",
+  "required": [
+    "fasta"
+  ],
+  "properties": {
+    "mother": {
+      "type": "string",
+      "description": "Path to the mother VCF or VCF.gz file."
+    },
+    "father": {
+      "type": "string",
+      "description": "Path to the father VCF or VCF.gz file."
+    },
+    "child": {
+      "type": "string",
+      "description": "Path to the child VCF or VCF.gz file."
+    },
+    "fasta": {
+      "type": "string",
+      "description": "Reference genome FASTA. All inputs must use this reference coordinate system; a mismatch fails immediately."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "sm",
+        "sv"
+      ],
+      "default": "sm",
+      "description": "Analysis type: sm for small variants, sv for structural variants."
+    },
+    "sm-tools": {
+      "type": "string",
+      "default": "vbt,bcftools,rtgtools",
+      "description": "Comma-separated list of SM tools to run. Any subset of vbt, bcftools, rtgtools."
+    },
+    "sv-merge": {
+      "type": "string",
+      "default": "survivor,jasmine",
+      "description": "Comma-separated list of SV mergers to run. Any subset of survivor, jasmine."
+    },
+    "child-sex": {
+      "type": "string",
+      "enum": [
+        "female",
+        "male",
+        "unknown"
+      ],
+      "default": "unknown",
+      "description": "Sex of the child. Used for the SM pedigree file and for SV sex chromosome evaluation."
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "male",
+        "female",
+        "unknown"
+      ],
+      "description": "Alias for child-sex. Takes precedence over config defaults; conflicting explicit values fail."
+    },
+    "par-dir": {
+      "type": "string",
+      "description": "Directory containing four X/Y PAR and nonPAR BED definitions for the evaluation adapters in both modes."
+    },
+    "regions": {
+      "type": "string",
+      "description": "Regions to restrict analysis to, given as a bcftools target expression such as chr1:10000-20000. Not a BED path."
+    },
+    "outdir": {
+      "type": "string",
+      "default": "results",
+      "description": "Direct mode: complete analysis result root. CSV mode: batch Nextflow report root only, containing pipeline_info/trace.tsv, report.html and timeline.html; does not prefix or override row outdir values. Relative to launchDir; defaults to results."
+    },
+    "max-cpus": {
+      "type": "integer",
+      "default": 14,
+      "description": "Shared local-executor CPU budget and hard per-task CPU upper bound.",
+      "minimum": 1
+    },
+    "max-memory": {
+      "type": "string",
+      "default": "55410065408 B",
+      "description": "Shared local-executor memory budget and hard per-task memory upper bound. RTG or Jasmine requires at least 2 GB for heap and non-heap headroom."
+    },
+    "sv-min-size": {
+      "type": "integer",
+      "default": 50,
+      "description": "Minimum SV size in bp for records sent to SV mergers."
+    },
+    "sv-max-size": {
+      "type": "integer",
+      "default": 50000,
+      "description": "Maximum SV size in bp for records sent to SV mergers."
+    },
+    "sv-distance": {
+      "type": "integer",
+      "default": 1000,
+      "description": "Maximum merge distance in bp for SV merging."
+    },
+    "help": {
+      "type": "boolean",
+      "default": false,
+      "description": "Print the usage message and exit."
+    },
+    "phab-align": {
+      "type": "string",
+      "enum": [
+        "mafft",
+        "poa",
+        "wfa"
+      ],
+      "default": "mafft",
+      "description": "PHAB alignment backend: mafft, poa or wfa."
+    },
+    "samtools-faidx-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for samtools_faidx. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "prepare-view-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for prepare_view. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "prepare-norm-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for prepare_norm. Mapped to task.ext.args_norm; managed input, output and scientific options are rejected."
+    },
+    "prepare-sort-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for prepare_sort. Mapped to task.ext.args_sort; managed input, output and scientific options are rejected."
+    },
+    "bcftools-norm-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for bcftools_norm. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "bcftools-reheader-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for bcftools_reheader. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "bcftools-merge-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for bcftools_merge. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "split-norm-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for split_norm. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "annotate-sort-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for annotate_sort. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "rtg-format-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for rtg_format. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "rtg-mendelian-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for rtg_mendelian. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "vbt-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for vbt. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "jasmine-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for jasmine. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "phab-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for phab. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+    },
+    "bcftools-mendelian-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional tool options for bcftools_mendelian. Mapped to task.ext.args; managed input, output and scientific options are rejected. mendelian2 uses a custom run parser; do not insert the generic plugin -- separator."
+    },
+    "bcftools-mendelian-plugin-args": {
+      "type": "string",
+      "default": "",
+      "description": "Optional mendelian2 plugin options (custom run parser, no -- separator). Mapped to task.ext.args_plugin; managed input, output and scientific options are rejected. mendelian2 uses a custom run parser; do not insert the generic plugin -- separator."
+    },
+    "input": {
+      "type": "string",
+      "description": "CSV with exactly child,mother,father,child_gender,type,outdir columns; each VCF contains one sample. Paths are relative to the CSV parent."
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "input"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "mother"
+            ]
+          },
+          {
+            "required": [
+              "father"
+            ]
+          },
+          {
+            "required": [
+              "child"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "mother",
+        "father",
+        "child"
+      ],
+      "not": {
+        "required": [
+          "input"
+        ]
+      }
+    }
+  ]
+}
