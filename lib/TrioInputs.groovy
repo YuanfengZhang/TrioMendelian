@@ -104,7 +104,15 @@ class TrioInputs {
         Path output = Paths.get(values.outdir.toString())
         meta.outdir = canonical(output.isAbsolute() ? output : base.resolve(output)).toString()
         def identity = [meta.mother, meta.father, meta.child, meta.type, meta.child_sex, meta.outdir]
-        meta.id = MessageDigest.getInstance('SHA-256').digest(groovy.json.JsonOutput.toJson(identity).bytes).encodeHex().toString()
+        def digest = MessageDigest.getInstance('MD5')
+        identity.each { String value ->
+            byte[] bytes = value.getBytes('UTF-8')
+            digest.update("${bytes.length}:".getBytes('UTF-8'))
+            digest.update(bytes)
+        }
+        meta.id = digest.digest().encodeHex().toString()
+        String childName = Paths.get(values.child.toString()).fileName.toString().replaceFirst(/(?i)\.vcf(?:\.gz)?$/, '')
+        meta.label = "${row == 1 ? 'direct' : 'row' + row}:${childName}"
         meta
     }
 

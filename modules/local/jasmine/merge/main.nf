@@ -1,7 +1,7 @@
 process JASMINE_MERGE {
     label 'process_medium'
 
-    tag { "${meta.id}:${meta.type}" }
+    tag { "${meta.label ?: 'analysis'}:${meta.type}" }
 
     input:
     tuple val(meta), path(mother), path(father), path(child), path(empty)

@@ -2,7 +2,7 @@ process PHAB {
     conda "${moduleDir}/environment.yml"
     label 'process_high'
 
-    tag { "${meta.id}:${meta.type}" }
+    tag { "${meta.label ?: 'analysis'}:${meta.type}" }
 
     input:
     tuple val(meta), path(mother), path(father), path(child), path(indices), path(bed)

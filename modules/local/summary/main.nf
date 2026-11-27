@@ -1,7 +1,7 @@
 process SUMMARY {
     conda "${moduleDir}/environment.yml"
     label 'process_single'
-    tag { "${meta.id}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
+    tag { "${meta.label ?: 'analysis'}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
 
     input:
     tuple val(meta), path(metrics, stageAs: 'metrics??/*')

@@ -1,7 +1,7 @@
 process RUN_INFO {
     conda "${moduleDir}/environment.yml"
     label 'process_single'
-    tag { "${meta.id}:${meta.type}" }
+    tag { "${meta.label ?: 'analysis'}:${meta.type}" }
 
     input:
     tuple val(meta), path(versionFiles, stageAs: 'versions??/*')

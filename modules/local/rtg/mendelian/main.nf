@@ -2,7 +2,7 @@ process RTG_MENDEL {
     conda "${moduleDir}/environment.yml"
     label 'process_medium'
 
-    tag { "${meta.id}:${meta.type}" }
+    tag { "${meta.label ?: 'analysis'}:${meta.type}" }
 
     input:
     tuple val(meta), path(vcf), path(tbi), path(ped)

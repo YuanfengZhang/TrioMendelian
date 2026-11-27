@@ -1,7 +1,7 @@
 process ANNOTATE {
     conda "${moduleDir}/environment.yml"
     label 'process_single'
-    tag { "${meta.id}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
+    tag { "${meta.label ?: 'analysis'}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
     memory { (meta.tool == 'vbt' ? 12.GB : 4.GB) * task.attempt }
 
     input:

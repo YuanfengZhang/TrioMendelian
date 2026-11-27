@@ -1,6 +1,6 @@
 process MAKE_PED {
     label 'process_single'
-    tag { "${meta.id}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
+    tag { "${meta.label ?: 'analysis'}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
 
     input:
     val meta

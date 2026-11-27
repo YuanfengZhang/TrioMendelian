@@ -1,6 +1,6 @@
 process NORMALIZE_SM {
     conda "${moduleDir}/environment.yml"
-    tag { "${meta.id}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
+    tag { "${meta.label ?: 'analysis'}:${meta.type}${meta.role ? ':' + meta.role : ''}" }
     label 'process_medium'
 
     input:
