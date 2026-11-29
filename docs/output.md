@@ -34,3 +34,11 @@ Read the evaluable fraction alongside the consistency rate. The fraction measure
 - `sv/preprocess/`: joint phab output, `*.unsupported.vcf.gz` files, and per-sample exclusion counts. Consult these counts for variants excluded before merging.
 - `pipeline_info/run_parameters.json` and `pipeline_info/versions.yml`: analysis settings and software versions for the trio.
 - `pipeline_info/trace.tsv`, `report.html`, and `timeline.html`: Nextflow execution reports under the command-line `--outdir`. A batch produces one set of execution reports for the session.
+
+### Optional `stratification.tsv`
+
+Each tool publishes its report beside `metrics.json` (including the `python/` subdirectory for SV). Labels retain manifest order, including zero-hit labels. A record contributes once to each matching label, regardless of overlapping intervals or how many alternate alleles match. Counts across labels are not necessarily additive. VBT includes native **child** XY records as well as annotated autosomal records, but not parental XY records.
+
+Sequence alleles use the affected reference span after trimming shared suffix and prefix. A pure insertion requires the same label to cover both reference bases flanking the breakpoint: insertions outside the first or last reference base cannot match. Symbolic alleles use the local REF/END span; breakends use their local REF span, not the remote mate. A covering BED recovers whole-analysis counts when every record has an eligible span.
+
+`total` sums `consistent`, `violation`, `not_evaluable` and `unsupported`. `evaluable` is `consistent + violation`; `evaluable_fraction` is `evaluable / total`, and `consistency_rate` is `consistent / evaluable`. A zero denominator produces `NA`.

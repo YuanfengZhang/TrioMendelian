@@ -206,6 +206,15 @@
     "input": {
       "type": "string",
       "description": "CSV with exactly child,mother,father,child_gender,type,outdir columns; each VCF contains one sample. Paths are relative to the CSV parent."
+    },
+    "stratification": {
+      "type": "string",
+      "description": "Manifest of label and BED path pairs."
+    },
+    "stratification-workers": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
     }
   },
   "oneOf": [

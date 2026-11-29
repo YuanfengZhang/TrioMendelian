@@ -1,4 +1,5 @@
 include { ANNOTATE } from '../../../modules/local/annotate'
+include { STRATIFY_COUNT } from '../../../modules/local/stratify_count'
 include { SUMMARY  } from '../../../modules/local/summary'
 
 workflow EVALUATE_TRIO {
@@ -8,6 +9,7 @@ workflow EVALUATE_TRIO {
     parBeds
     tools
     mergers
+    index
 
     main:
     // Each analysis has one original and multiple tool results: keyed one-to-many.
@@ -15,6 +17,16 @@ workflow EVALUATE_TRIO {
         .combine(original.map { meta, vcf -> tuple(meta.id, vcf) }, by: 0)
         .map { id, meta, vcf, originalVcf -> tuple(meta, vcf, originalVcf) }
     ANNOTATE(contexts, parBeds)
+    if (params.stratification != null) {
+        def sources = results.map { meta, nativeResult ->
+            def children = meta.tool == 'vbt' ? nativeResult.listFiles().findAll { it.name.endsWith('_child_xy.vcf') } : []
+            if (meta.tool == 'vbt' && children.size() != 1) error "Expected one native child XY file for ${meta.id}"
+            tuple([meta.id, meta.tool], children)
+        }
+        def inputs = ANNOTATE.out.annotated.map { meta, vcf, tbi -> tuple([meta.id, meta.tool], meta, vcf, tbi) }
+            .join(sources).map { key, meta, vcf, tbi, children -> tuple(meta, vcf, tbi, children) }
+        STRATIFY_COUNT(inputs, index)
+    }
     grouped = ANNOTATE.out.metrics
         .map { meta, metrics ->
             def expected = meta.type == 'sm' ? tools : mergers

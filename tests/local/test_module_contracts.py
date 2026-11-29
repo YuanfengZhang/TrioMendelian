@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class ModuleContractTests(unittest.TestCase):
     def test_one_process_per_module(self) -> None:
         modules = list((ROOT / 'modules/local').rglob('main.nf'))
-        self.assertEqual(len(modules), 19)
+        self.assertEqual(len(modules), 21)
         for module in modules:
             with self.subTest(module=module):
                 self.assertEqual(len(re.findall(r'^process \w+ \{', module.read_text(), re.M)), 1)

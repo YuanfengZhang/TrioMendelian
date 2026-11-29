@@ -43,3 +43,16 @@ VCF paths and result directories in the CSV are relative to the samplesheet. Giv
 Set `--child-sex male` or `--child-sex female` (`child_gender` in the samplesheet) and supply `--par-dir` with assembly-matched BED files for X-PAR, X-nonPAR, Y-PAR, and Y-nonPAR. Without a known child sex or region definitions, X/Y calls are not evaluable. Use `unknown` when child sex is unavailable.
 
 Set `--ypar-masked true` only if calls were made with Y-PAR masking and diploid X-PAR calling. This declaration enables X-PAR evaluation; it does not mask the reference. Y-PAR is always excluded. Without the declaration, eligible nonPAR calls can still be evaluated. In batch mode the declaration applies to every row.
+
+### Count variants by BED region
+
+Pass `--stratification strata.tsv` to add one region report per selected tool and trio. Omit this option to skip index preparation and counting. `--stratification-workers N` defaults to 1; parallel counting cannot exceed the task CPU allocation or the number of available contigs.
+
+The manifest is UTF-8 text with no header: one unique, nonempty label, a literal tab, and a plain or gzip-compressed BED path per line. Relative paths resolve against the manifest directory, not the launch directory. Absolute paths are also accepted. For example:
+
+```text
+coding	beds/coding.bed.gz
+benchmark	beds/benchmark.bed
+```
+
+BED coordinates are zero-based, half-open; contig names must match the VCF exactly. BEDs can be unsorted, have extra columns or contain no intervals. Blank lines and `#` comments in BEDs are ignored. Intervals must have a nonnegative start and an end greater than the start. The pipeline validates and merges intervals separately for each label before analysis starts. With `-resume`, changes to BED contents invalidate preparation even if file size and timestamp are unchanged.
