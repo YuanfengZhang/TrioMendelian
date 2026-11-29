@@ -61,7 +61,7 @@ process PREPARE_SAMPLE {
     cut -f1,2 ${fai} | python3 -c 'import sys
 for line in sys.stdin:
     c, n = line.split()[:2]
-    print(c + "\t1\t" + n)' > keep.bed
+    print(c + "\t0\t" + n)' > keep.bed
     bcftools view ${args} \\
         -s "\$selected" ${region} ${vcf} \\
         -Ou \\
