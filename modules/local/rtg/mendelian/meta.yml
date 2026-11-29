@@ -20,6 +20,9 @@ input:
 - - sdf:
       type: file
       description: RTG reference SDF directory.
+- - parBeds:
+      type: file
+      description: Four XY BEDs and optional canonical PAR manifest, staged as xy_resources.
 output:
   result:
   - - meta:
@@ -57,4 +60,4 @@ arguments:
   rtg_mendelian_args:
     extension: task.ext.args
     command: rtg mendelian -i
-    protected_options: -i,--input,-o,--output,-t,--template,--pedigree,--all-records,--remove,--output-consistent,--output-inconsistent,-l,--lenient,-Z,--no-gzip
+    protected_options: -i,--input,-o,--output,-t,--template,--pedigree,--all-records,--remove,--output-consistent,--output-inconsistent,-l,--lenient,-Z,--no-gzip,--child-sex,--par-dir,--ypar-masked

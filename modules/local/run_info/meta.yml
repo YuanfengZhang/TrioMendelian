@@ -19,7 +19,7 @@ input:
       description: Selected SV mergers.
 - - parBeds:
       type: list
-      description: Four X/Y PAR/nonPAR BEDs, or an empty collection.
+      description: Four X/Y BEDs and optional manifest, staged for byte hashing.
 output:
   parameters:
   - - meta:

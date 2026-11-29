@@ -2,7 +2,7 @@
 
 These files derive from the small synthetic trios in `tests/data/`. They contain no human sequencing data. Modules use prepared inputs so a test can run without executing the entire upstream workflow.
 
-Regenerate with `scripts/prepare_module_test_data.sh`. The script uses the accepted, locally available Docker images, runs both modes in `.work/module-fixtures/`, and copies the required inputs here. It does not pull images or touch historical analysis results. Existing fixture files are replaced during regeneration; review resulting changes before accepting new snapshots.
+Regenerate with `scripts/prepare_module_test_data.sh`. The script uses the configured Docker images, runs both modes in `.work/module-fixtures/`, and copies the required inputs here. Existing fixture files are replaced during regeneration; review resulting changes before accepting new snapshots.
 
 Compressed VCFs and indexes are input fixtures, not golden scientific results. nf-test snapshots compare decompressed records, sample columns and metrics. Execution-dependent VCF header lines and raw compressed checksums are excluded.
 

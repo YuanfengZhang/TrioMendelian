@@ -20,7 +20,7 @@ GIAB = Path(os.environ.get('GIAB_XY_DIR', str(ROOT / 'tests/data/giab_xy')))
 
 class XYTests(unittest.TestCase):
     def setUp(self) -> None:
-        scratch = ROOT / '.work/unit'
+        scratch = ROOT / '.local/validation/unit'
         scratch.mkdir(parents=True, exist_ok=True)
         self.tmp = tempfile.TemporaryDirectory(dir=scratch)
         self.addCleanup(self.tmp.cleanup)
@@ -56,18 +56,17 @@ class XYTests(unittest.TestCase):
         self.assertEqual(self.status('X', [(1, 1), (1,), (0, 1)], 'female')[0], 'violation')
 
     def test_PAR(self) -> None:
-        for chrom in ('X', 'Y'):
-            self.assertEqual(
-                self.status(chrom, [(0, 1), (0, 1), (1, 1)], start=20, stop=21)[0], 'consistent'
-            )
-            self.assertEqual(
-                self.status(chrom, [(0, 0), (0, 0), (1, 1)], start=20, stop=21)[0], 'violation'
-            )
+        rec = SimpleNamespace(contig='X', start=20, stop=21, ref='A', alts=('C',))
+        gts = [(0, 1), (0, 1), (1, 1)]
+        self.assertEqual(xy_status(rec, gts, 'male', self.regions)[1], 'par_requires_ypar_masked')
+        self.assertEqual(xy_status(rec, gts, 'male', self.regions, True)[0], 'consistent')
+        rec.contig = 'Y'
+        self.assertEqual(xy_status(rec, gts, 'male', self.regions, True)[1], 'y_par_excluded')
 
     def test_gender_and_female_Y(self) -> None:
-        self.assertEqual(self.status('Y', [(None,), (1,), (1,)], 'female')[1], 'female_Y_nonPAR')
+        self.assertEqual(self.status('Y', [(None,), (1,), (1,)], 'female')[1], 'female_y_nonpar')
         self.assertEqual(
-            self.status('X', [(0, 1), (1,), (1,)], 'unknown')[1], 'child_gender_unknown'
+            self.status('X', [(0, 1), (1,), (1,)], 'unknown')[1], 'unknown_child_sex'
         )
 
     def test_required_missing(self) -> None:
@@ -76,23 +75,23 @@ class XYTests(unittest.TestCase):
 
     def test_pseudodiploid(self) -> None:
         self.assertEqual(self.status('Y', [(None,), (1, 1), (1, 1)])[0], 'consistent')
-        self.assertEqual(self.status('Y', [(None,), (0, 1), (1, 1)])[1], 'xy_ploidy_mismatch')
+        self.assertEqual(self.status('Y', [(None,), (0, 1), (1, 1)])[1], 'haploid_heterozygous')
         self.assertEqual(self.status('Y', [(None,), (1, None), (1, 1)])[0], 'not_evaluable')
 
     def test_boundaries(self) -> None:
         gt = [(0, 1), (0, 1), (0, 1)]
-        self.assertEqual(self.status('X', gt, start=99, stop=100)[2], 'PAR')
-        self.assertEqual(self.status('X', gt, start=100, stop=101)[2], 'nonPAR')
-        self.assertEqual(self.status('X', gt, start=99, stop=101)[1], 'xy_boundary_or_gap')
-        self.assertEqual(self.status('X', gt, start=1, stop=2)[1], 'xy_uncovered')
+        self.assertEqual(self.status('X', gt, start=99, stop=100)[2], 'X_PAR')
+        self.assertEqual(self.status('X', gt, start=100, stop=101)[2], 'X_nonPAR')
+        self.assertEqual(self.status('X', gt, start=99, stop=101)[1], 'boundary_crossing')
+        self.assertEqual(self.status('X', gt, start=1, stop=2)[1], 'unclassified_region')
 
     def test_insertion_anchor(self) -> None:
         rec = SimpleNamespace(contig='X', start=99, stop=101, ref='AA', alts=('AAAA',))
-        self.assertEqual(self.regions.classify(rec), 'PAR')
+        self.assertEqual(self.regions.classify(rec), 'X_PAR')
 
     def test_missing_regions(self) -> None:
         rec = SimpleNamespace(contig='X')
-        self.assertEqual(xy_status(rec, [], 'male', XYRegions([]))[1], 'xy_regions_unavailable')
+        self.assertEqual(xy_status(rec, [], 'male', XYRegions([]))[1], 'missing_region_resources')
         with self.assertRaises(ValueError):
             XYRegions(self.files[:3])
 
@@ -114,9 +113,9 @@ class XYTests(unittest.TestCase):
         Path(self.files[1]).write_text('chrX\t100\t200\nchrX\t210\t1000\n')
         regions = XYRegions(self.files)
         rec = SimpleNamespace(contig='X', start=190, stop=220, ref='A' * 30, alts=('A',))
-        self.assertEqual(regions.classify(rec), 'boundary_or_gap')
+        self.assertEqual(regions.classify(rec), 'boundary_crossing')
         rec.start, rec.stop = 200, 210
-        self.assertEqual(regions.classify(rec), 'uncovered')
+        self.assertEqual(regions.classify(rec), 'unclassified')
 
     def test_real_GIAB(self) -> None:
         self.assertTrue(GIAB.is_dir(), f'GIAB fixture directory missing: {GIAB}')
@@ -124,11 +123,11 @@ class XYTests(unittest.TestCase):
             [str(GIAB / f'GRCh38_chr{c}_{r}.bed.gz') for c in ('X', 'Y') for r in ('PAR', 'nonPAR')]
         )
         for start, expected in [
-            (10000, 'PAR'),
-            (50000, 'uncovered'),
-            (3000000, 'nonPAR'),
-            (2781478, 'PAR'),
-            (2781479, 'nonPAR'),
+            (10000, 'X_PAR'),
+            (50000, 'unclassified'),
+            (3000000, 'X_nonPAR'),
+            (2781478, 'X_PAR'),
+            (2781479, 'X_nonPAR'),
         ]:
             self.assertEqual(
                 regions.classify(

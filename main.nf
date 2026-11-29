@@ -1,13 +1,13 @@
 #!/usr/bin/env nextflow
 
-include { TRIOANALYSIS } from './workflows/trioanalysis'
+include { TRIOMENDELIAN } from './workflows/triomendelian'
 
 workflow {
     if (params.help) {
-        log.info 'TrioAnalysis [--input samples.csv | --mother VCF --father VCF --child VCF --type sm|sv] --fasta FASTA [--sm-tools vbt,bcftools,rtgtools] [--sv-merge survivor,jasmine] [--gender female|male|unknown] [--par-dir DIR] [--phab-align mafft|poa|wfa] [--phab-args OPTIONS] (tool-specific extra arguments also accept process selector ext.args)'
+        log.info 'TrioMendelian [--input samples.csv | --mother VCF --father VCF --child VCF --type sm|sv] --fasta FASTA [--sm-tools vbt,bcftools,rtgtools] [--sv-merge survivor,jasmine] [--gender female|male|unknown] [--par-dir DIR] [--ypar-masked true|false] [--xy-tools-image LOCAL_IMAGE] [--phab-align mafft|poa|wfa] [--phab-args OPTIONS] (tool-specific extra arguments also accept process selector ext.args)'
         log.info 'Tool options: --samtools-faidx-args, --prepare-view-args, --prepare-norm-args, --prepare-sort-args, --bcftools-norm-args, --bcftools-reheader-args, --bcftools-merge-args, --split-norm-args, --annotate-sort-args, --rtg-format-args, --rtg-mendelian-args, --vbt-args, --jasmine-args, --phab-args, --bcftools-mendelian-args, --bcftools-mendelian-plugin-args. Quote each option string. Managed inputs, outputs, sample order, GT rules, threads and PHAB backend cannot be overridden.'
     } else {
-        def aliases = ['sm-tools': 'sm_tools', 'sv-merge': 'sv_merge', 'child-sex': 'child_sex', 'par-dir': 'par_dir', 'max-cpus': 'max_cpus', 'max-memory': 'max_memory', 'sv-min-size': 'sv_min_size', 'sv-max-size': 'sv_max_size', 'sv-distance': 'sv_distance', 'phab-align': 'phab_align', 'samtools-faidx-args': 'samtools_faidx_args', 'prepare-view-args': 'prepare_view_args', 'prepare-norm-args': 'prepare_norm_args', 'prepare-sort-args': 'prepare_sort_args', 'bcftools-norm-args': 'bcftools_norm_args', 'bcftools-reheader-args': 'bcftools_reheader_args', 'bcftools-merge-args': 'bcftools_merge_args', 'split-norm-args': 'split_norm_args', 'annotate-sort-args': 'annotate_sort_args', 'rtg-format-args': 'rtg_format_args', 'rtg-mendelian-args': 'rtg_mendelian_args', 'vbt-args': 'vbt_args', 'jasmine-args': 'jasmine_args', 'phab-args': 'phab_args', 'bcftools-mendelian-args': 'bcftools_mendelian_args', 'bcftools-mendelian-plugin-args': 'bcftools_mendelian_plugin_args']
+        def aliases = ['sm-tools': 'sm_tools', 'sv-merge': 'sv_merge', 'child-sex': 'child_sex', 'par-dir': 'par_dir', 'ypar-masked': 'ypar_masked', 'xy-tools-image': 'xy_tools_image', 'max-cpus': 'max_cpus', 'max-memory': 'max_memory', 'sv-min-size': 'sv_min_size', 'sv-max-size': 'sv_max_size', 'sv-distance': 'sv_distance', 'phab-align': 'phab_align', 'samtools-faidx-args': 'samtools_faidx_args', 'prepare-view-args': 'prepare_view_args', 'prepare-norm-args': 'prepare_norm_args', 'prepare-sort-args': 'prepare_sort_args', 'bcftools-norm-args': 'bcftools_norm_args', 'bcftools-reheader-args': 'bcftools_reheader_args', 'bcftools-merge-args': 'bcftools_merge_args', 'split-norm-args': 'split_norm_args', 'annotate-sort-args': 'annotate_sort_args', 'rtg-format-args': 'rtg_format_args', 'rtg-mendelian-args': 'rtg_mendelian_args', 'vbt-args': 'vbt_args', 'jasmine-args': 'jasmine_args', 'phab-args': 'phab_args', 'bcftools-mendelian-args': 'bcftools_mendelian_args', 'bcftools-mendelian-plugin-args': 'bcftools_mendelian_plugin_args']
         // Nextflow normalizes parameter names; conflict checks must read the CLI before normalization.
         def rawCommand = workflow.commandLine ?: System.getenv('NXF_CLI')
         def cliTokens = TrioInputs.commandTokens(rawCommand)
@@ -21,6 +21,7 @@ workflow {
             sv_merge:   params.sv_merge,
             child_sex:  params.child_sex,
             par_dir:    params.par_dir,
+            ypar_masked: params.ypar_masked,
             phab_align: params.phab_align
         ]
         aliases.each { hyphen, underscore ->
@@ -46,6 +47,10 @@ workflow {
             }
             effective.child_sex = params.gender
         }
+        if (!(effective.ypar_masked instanceof Boolean) && !(effective.ypar_masked?.toString() in ['true', 'false'])) {
+            error '--ypar-masked must be true or false'
+        }
+        effective.ypar_masked = effective.ypar_masked.toString() == 'true'
         def parBeds = []
         if (effective.par_dir) {
             def directory = file(effective.par_dir)
@@ -62,10 +67,14 @@ workflow {
                 }
             }
             if (parBeds.size() != 4) {
-                log.warn 'XY BED definitions unavailable or incomplete; XY evaluation disabled'
-                parBeds = []
+                error '--par-dir requires exactly four X/Y PAR and nonPAR BEDs'
             }
         }
+        if (effective.par_dir) {
+            def manifest = file(effective.par_dir).resolve('par_regions.tsv')
+            if (manifest.exists()) parBeds.add(manifest)
+        }
+        if (effective.ypar_masked && !effective.par_dir) error '--ypar-masked requires --par-dir'
         if (!(effective.child_sex in ['female','male','unknown'])) error 'Invalid --child-sex'
         def tools = effective.sm_tools.tokenize(',').collect { it.trim() }.unique()
         def mergers = effective.sv_merge.tokenize(',').collect { it.trim().toLowerCase() }.unique()
@@ -125,6 +134,7 @@ workflow {
             def row = TrioInputs.analysis(values, launchDir, 1)
             analyses = [row]
         }
+        analyses = analyses.collect { it + [ypar_masked: effective.ypar_masked, xy_policy_version: 'xy-native-v1'] }
         // Resolve all common resources before releasing any analysis tasks.
         def fasta = TrioInputs.inputFile(params.fasta, launchDir, '--fasta')
         def javaSelected = analyses.any { row -> (row.type == 'sm' && tools.contains('rtgtools')) ||
@@ -132,6 +142,6 @@ workflow {
         if (javaSelected && nextflow.util.MemoryUnit.of(params.max_memory.toString()) < 2.GB) {
             error '--max-memory must be at least 2 GB for RTG or Jasmine (1 GB minimum heap plus 1 GB non-heap headroom)'
         }
-        TRIOANALYSIS(analyses, fasta, tools, mergers, parBeds, csvGate)
+        TRIOMENDELIAN(analyses, fasta, tools, mergers, parBeds, csvGate)
     }
 }

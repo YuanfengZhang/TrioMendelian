@@ -30,6 +30,14 @@ output:
         type: file
         description: Report output.
         pattern: summary.md
+  details:
+  - - meta:
+        type: map
+        description: Analysis metadata.
+    - summary.details.json:
+        type: file
+        description: Region/reason strata and XY provenance by tool.
+        pattern: summary.details.json
   versions:
   - - meta:
         type: map

@@ -9,6 +9,7 @@ process SUMMARY {
     output:
     tuple val(meta), path('summary.tsv'),       emit: table
     tuple val(meta), path('summary.md'),        emit: report
+    tuple val(meta), path('summary.details.json'), emit: details
     tuple val(meta), path('task_versions.yml'), emit: versions
 
     script:
@@ -31,6 +32,7 @@ END_VERSIONS
     stub:
     """
     printf 'tool\\ttotal\\nfixture\\t5\\n' > summary.tsv
+    echo '{}' > summary.details.json
     printf '# Stub summary\\n' > summary.md
     cat > task_versions.yml <<'END_VERSIONS'
     "${task.process}":

@@ -20,15 +20,18 @@ input:
   - fai:
       type: file
       description: FASTA index matching the reference.
+- - parBeds:
+      type: file
+      description: Four XY BEDs and optional canonical PAR manifest, staged as xy_resources.
 output:
   result:
   - - meta:
         type: map
         description: 'Metadata map: sample id and role, or trio id and producing tool.'
-    - native/*trio.vcf:
-        type: file
-        description: Result output.
-        pattern: native/*trio.vcf
+    - native:
+        type: directory
+        description: Legacy autosomal trio VCF plus all three XY source VCFs and native source summary.
+        pattern: native
   native_files:
   - - meta:
         type: map
@@ -58,5 +61,5 @@ tools:
 arguments:
   vbt_args:
     extension: task.ext.args
-    command: /home/varbenchtools/vbt mendelian
-    protected_options: -mother,-father,-child,-ref,-outDir,-filter,-no-call,-thread-count
+    command: vbt mendelian
+    protected_options: -mother,-father,-child,-ref,-outDir,-filter,-no-call,-thread-count,--child-sex,--par-dir,--ypar-masked

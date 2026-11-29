@@ -1,37 +1,25 @@
-# Validation
+# Testing
 
-TrioAnalysis validation uses synthetic fixtures, real containers, nf-test, and Python unit tests. The release test profile uses portable synthetic inputs.
+Run these commands from the repository root. For container-backed small variant tests, [build the evaluator image](containers.md) first.
 
-## Covered checks
-
-- Module contract tests cover input channels, output names, sample roles, and tool-selection rules.
-- Synthetic SM and SV fixtures cover VBT, bcftools mendelian2, RTG mendelian, SURVIVOR, and Jasmine.
-- Evaluation tests cover missing genotypes, unsupported records, duplicate records, sex chromosome regions, PAR/nonPAR boundaries, and output metric conservation.
-- Container checks verify the pinned runtime images and tool interfaces before pipeline integration tests.
-- The default PHAB backend is MAFFT. PHAB region components are built independently of CPU allocation, with at most 100 indivisible components per task.
-
-Run portable checks from the project root:
+## Unit and component tests
 
 ```bash
 python -m unittest discover -s tests/local -v
 scripts/run_nf_test.sh
 ```
 
-Run the synthetic pipeline smoke tests with Docker:
+Unit tests cover input and module interfaces, missing genotypes, XY regions, exclusion reasons, metric accounting and deterministic summaries. Component tests cover the SM tools, SV mergers and PHAB. See [native XY tests](../tests/native_xy/README.md) for standalone tool tests.
+
+## Pipeline smoke tests
 
 ```bash
-scripts/run_nextflow.sh run main.nf -profile test,docker --outdir .work/test-sm
+scripts/run_nextflow.sh run main.nf -profile test,docker --outdir results/test-sm
 scripts/run_nextflow.sh run main.nf -profile test,docker --type sv \
   --mother tests/data/mother.sv.vcf \
   --father tests/data/father.sv.vcf \
   --child tests/data/child.sv.vcf \
-  --outdir .work/test-sv
+  --outdir results/test-sv
 ```
 
-## Resource settings
-
-Production CPU and memory settings are defined in `conf/modules.config`; executor limits are defined in `conf/base.config` and `nextflow.config`.
-
-## Scope limitations
-
-Synthetic tests validate interfaces and known answers. Full-trio validation requires user-supplied reference-compatible VCF and FASTA files. Container image IDs and digests are recorded in `docs/images.lock.txt`; `pipeline_info/versions.yml` records versions observed during a run but does not replace image provenance.
+The `test` profile uses a short synthetic reference. Supply reference-compatible VCFs, FASTA and assembly-specific XY BEDs for other datasets. Synthetic tests cover known cases; they do not measure whole-genome performance or clinical accuracy. Stub runs do not test tool algorithms.

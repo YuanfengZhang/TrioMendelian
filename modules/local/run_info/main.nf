@@ -7,7 +7,7 @@ process RUN_INFO {
     tuple val(meta), path(versionFiles, stageAs: 'versions??/*')
     val tools
     val mergers
-    val parBeds
+    path parBeds, stageAs: 'xy_resources/*'
 
     output:
     tuple val(meta), path('run_parameters.json'), emit: parameters
@@ -35,13 +35,28 @@ process RUN_INFO {
         effective_sm_tools  : tools,
         effective_sv_merge  : mergers,
         effective_gender    : childSex,
-        xy_enabled          : (childSex in ['male', 'female']) && parBeds.size() == 4,
+        xy_enabled          : (childSex in ['male', 'female']) && parBeds.size() >= 4,
+        xy_policy_version   : 'xy-native-v1',
+        ypar_masked_declaration: meta.ypar_masked,
+        evaluation_method   : meta.type == 'sm' ? 'forked_native_annotations' : 'independent_python_sitewise_after_sv_merge',
+        xy_tools_image      : params.xy_tools_image ?: 'triomendelian:local',
+        declaration_verified: false,
         par_beds            : parBeds.collect { it.toString() }
     ]).bytes.encodeBase64().toString()
 
     """
     # helper-content: ${helperHash}
     echo '${info}' | base64 -d > run_parameters.json
+    python3 - <<'PYINFO'
+import hashlib
+import json
+from pathlib import Path
+p = Path('run_parameters.json')
+info = json.loads(p.read_text())
+info['xy_resource_hashes'] = [{'file': f.name, 'sha256': hashlib.sha256(f.read_bytes()).hexdigest()}
+                             for f in sorted(Path('xy_resources').glob('*')) if f.is_file()]
+p.write_text(json.dumps(info, indent=2) + chr(10))
+PYINFO
     python3 ${projectDir}/bin/collect_versions.py \\
         --nextflow '${nextflow.version}' \\
         --pipeline '${workflow.manifest.version}' ${versionPaths.collect { "'${it}'" }.join(' ')} > \\

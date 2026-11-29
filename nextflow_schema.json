@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "TrioAnalysis parameters",
+  "title": "TrioMendelian parameters",
   "type": "object",
   "required": [
     "fasta"
@@ -49,7 +49,7 @@
         "unknown"
       ],
       "default": "unknown",
-      "description": "Sex of the child. Used for the SM pedigree file and for SV sex chromosome evaluation."
+      "description": "Sex of the child. Passed to each native SM evaluator and the independent SV evaluator; CSV child_gender overrides the global default."
     },
     "gender": {
       "type": "string",
@@ -62,7 +62,16 @@
     },
     "par-dir": {
       "type": "string",
-      "description": "Directory containing four X/Y PAR and nonPAR BED definitions for the evaluation adapters in both modes."
+      "description": "Directory containing all four X/Y PAR and nonPAR BED definitions, plus optional par_regions.tsv canonical names. Explicit incomplete resources fail; SM tools evaluate XY natively and SV uses the independent evaluator."
+    },
+    "ypar-masked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Input VCF Y-PAR masking declaration; not inferred from FASTA. False omits native flag. Requires par-dir when true."
+    },
+    "xy-tools-image": {
+      "type": "string",
+      "description": "Locally validated unified fork image with immutable tag or digest; no published image is assumed."
     },
     "regions": {
       "type": "string",

@@ -5,7 +5,7 @@ include { SM_MENDELIAN       } from '../subworkflows/local/sm_mendelian'
 include { SV_HARMONIZE_MERGE } from '../subworkflows/local/sv_harmonize_merge'
 include { EVALUATE_TRIO      } from '../subworkflows/local/evaluate_trio'
 
-workflow TRIOANALYSIS {
+workflow TRIOMENDELIAN {
     take:
     analyses
     fasta
@@ -31,7 +31,7 @@ workflow TRIOANALYSIS {
     branchVersions = Channel.empty()
     sharedSmVersions = Channel.empty()
     if (analyses.any { it.type == 'sm' }) {
-        SM_MENDELIAN(modes.sm, PREPARE_TRIO.out.reference, tools)
+        SM_MENDELIAN(modes.sm, PREPARE_TRIO.out.reference, tools, Channel.value(parBeds))
         results = results.mix(SM_MENDELIAN.out.results)
         originals = originals.mix(SM_MENDELIAN.out.original)
         branchVersions = branchVersions.mix(SM_MENDELIAN.out.versions)

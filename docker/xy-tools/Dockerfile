@@ -1,0 +1,94 @@
+# syntax=docker/dockerfile:1.7
+# All source inputs are local, immutable git archives supplied as named contexts.
+ARG BUILD_BASE
+FROM ${BUILD_BASE} AS dependencies
+ARG BCFTOOLS_SHA
+ARG HTSLIB_SHA
+ARG RTG_SHA
+ARG VBT_SHA
+ARG VBT_HTSLIB_SHA
+# Pin package versions through a complete, reviewed package list at build time.
+ARG BUILD_PACKAGES
+RUN test -n "$BUILD_PACKAGES" && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends $BUILD_PACKAGES && \
+    rm -rf /var/lib/apt/lists/*
+FROM dependencies AS builder
+ARG BCFTOOLS_SHA
+ARG HTSLIB_SHA
+ARG RTG_SHA
+ARG VBT_SHA
+ARG VBT_HTSLIB_SHA
+COPY --from=bcftools-src / /src/bcftools/
+COPY --from=htslib-src / /src/htslib/
+COPY --from=rtg-src / /src/rtg-tools/
+COPY --from=vbt-src / /src/vbt/
+COPY --from=vbt-htslib-src / /src/vbt-htslib/
+ENV TMPDIR=/build/tmp
+RUN mkdir -p /build/tmp /opt/xy-tools/bin /opt/xy-tools/libexec /opt/xy-tools/plugins \
+    /opt/xy-tools/licenses /opt/xy-tools/revisions
+# Git archives omit .git, so htslib's Git-only version-header rule is inactive.
+RUN cd /src/htslib && \
+    codec_version=$(sed -n 's/^AC_INIT(htscodecs, \(.*\))/\1/p' htscodecs/configure.ac) && \
+    test -n "$codec_version" && \
+    printf '#define HTSCODECS_VERSION_TEXT "%s"\n' "$codec_version" > htscodecs/htscodecs/version.h && \
+    autoreconf -i && ./configure --disable-libcurl && make -j2 && \
+    cd /src/bcftools && make -j2 HTSDIR=/src/htslib && \
+    cp bcftools /opt/xy-tools/bin/ && cp plugins/mendelian2.so /opt/xy-tools/plugins/
+RUN cd /src/rtg-tools && ant -Drtg.vcs.commit.revision="$RTG_SHA" rtg-tools.jar && \
+    cp build/rtg-tools.jar /opt/xy-tools/libexec/
+# VBT must use headers and libraries from one fixed htslib build.
+RUN cd /src/vbt-htslib && autoreconf -i && ./configure --prefix=/opt/vbt-htslib --disable-libcurl && \
+    make -j2 && make install
+# The fork builds repo-root vbt against the explicit htslib prefix.
+RUN cd /src/vbt && make -j2 HTSLIB_PREFIX=/opt/vbt-htslib && \
+    cp vbt /opt/xy-tools/bin/
+RUN printf '%s\n' '#!/bin/sh' \
+    'exec java -Xmx${RTG_MEM:-1g} ${RTG_JAVA_OPTS:-} -jar /opt/xy-tools/libexec/rtg-tools.jar "$@"' \
+    > /opt/xy-tools/bin/rtg && chmod +x /opt/xy-tools/bin/rtg && \
+    printf '%s\n' "$BCFTOOLS_SHA" > /opt/xy-tools/revisions/bcftools && \
+    printf '%s\n' "$RTG_SHA" > /opt/xy-tools/revisions/rtg-tools && \
+    printf '%s\n' "$VBT_SHA" > /opt/xy-tools/revisions/vbt && \
+    printf '%s\n' "$HTSLIB_SHA" > /opt/xy-tools/revisions/htslib && \
+    printf '%s\n' "$VBT_HTSLIB_SHA" > /opt/xy-tools/revisions/vbt-htslib
+# Keep complete license/notice texts supplied by every local source context.
+RUN for project in bcftools htslib rtg-tools vbt vbt-htslib; do \
+      mkdir -p /opt/xy-tools/licenses/$project; \
+      for file in /src/$project/LICENSE* /src/$project/COPYING* /src/$project/NOTICE* /src/$project/THIRD-PARTY-LICENSE*; do \
+        [ ! -f "$file" ] || cp "$file" /opt/xy-tools/licenses/$project/; \
+      done; \
+      test -n "$(ls -A /opt/xy-tools/licenses/$project)"; \
+    done
+
+RUN cp /src/htslib/htscodecs/LICENSE* /opt/xy-tools/licenses/htslib/ && \
+    cp /src/vbt-htslib/htscodecs/LICENSE* /opt/xy-tools/licenses/vbt-htslib/ && \
+    cp /src/rtg-tools/installer/README.txt /opt/xy-tools/licenses/rtg-tools/third-party-README.txt
+
+FROM ${BUILD_BASE} AS runtime
+ARG RUNTIME_PACKAGES
+RUN test -n "$RUNTIME_PACKAGES" && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends $RUNTIME_PACKAGES && \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=builder /opt/xy-tools /opt/xy-tools
+COPY --from=builder /opt/vbt-htslib /opt/vbt-htslib
+ENV PATH=/opt/xy-tools/bin:$PATH \
+    BCFTOOLS_PLUGINS=/opt/xy-tools/plugins \
+    LD_LIBRARY_PATH=/opt/vbt-htslib/lib \
+    TMPDIR=/work/.tmp
+ARG PIPELINE_SHA
+ARG BCFTOOLS_SHA
+ARG HTSLIB_SHA
+ARG RTG_SHA
+ARG VBT_SHA
+ARG VBT_HTSLIB_SHA
+LABEL org.opencontainers.image.title="TrioMendelian" \
+    org.opencontainers.image.source="https://github.com/YuanfengZhang/TrioAnalysis" \
+    org.opencontainers.image.revision="$PIPELINE_SHA" \
+    org.triomendelian.xy.policy="xy-native-v1" \
+    org.triomendelian.bcftools.revision="$BCFTOOLS_SHA" \
+    org.triomendelian.htslib.revision="$HTSLIB_SHA" \
+    org.triomendelian.rtg-tools.revision="$RTG_SHA" \
+    org.triomendelian.vbt.revision="$VBT_SHA" \
+    org.triomendelian.vbt-htslib.revision="$VBT_HTSLIB_SHA"
+WORKDIR /work

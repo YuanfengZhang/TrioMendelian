@@ -8,6 +8,8 @@ process RTG_MENDEL {
     tuple val(meta), path(vcf), path(tbi), path(ped)
     path sdf
 
+    path parBeds, stageAs: 'xy_resources/*'
+
     output:
     tuple val(meta), path('rtgtools.vcf.gz'), emit: result
     tuple val(meta), path('native.txt'),                        emit: native_files
@@ -17,10 +19,14 @@ process RTG_MENDEL {
     if (task.memory < 2.GB) {
         error 'RTG and Jasmine require task memory of at least 2 GB (1 GB heap plus 1 GB non-heap headroom)'
     }
+    def policyArgs = "--child-sex ${meta.child_sex}" +
+        (parBeds ? ' --par-dir xy_resources' : '') +
+        (meta.ypar_masked ? ' --ypar-masked' : '')
     def args = task.ext.args ?: ''
     if (args.toString().split(/[\s'"]+/).any { token ->
         [
             'RTG_MEM', 'RTG_JAVA', 'RTG_JAVA_OPTS', '-i', '--input', '-o', '--output', '-t', '--template',
+            '--child-sex', '--par-dir', '--ypar-masked',
             '--pedigree', '--all-records', '--remove', '--output-consistent', '--output-inconsistent', '-l',
             '--lenient', '-Z', '--no-gzip'
         ].any { option ->
@@ -33,8 +39,8 @@ process RTG_MENDEL {
 
     """
     mkdir -p .tmp
-    rtg RTG_MEM=${Math.max(1, task.memory.toGiga() - 1)}g \\
-        RTG_JAVA_OPTS="-Djava.io.tmpdir=\$PWD/.tmp" mendelian ${args} \\
+    RTG_MEM=${Math.max(1, task.memory.toGiga() - 1)}g \\
+        RTG_JAVA_OPTS="-Djava.io.tmpdir=\$PWD/.tmp" rtg mendelian ${args} ${policyArgs} \\
         -i ${vcf} \\
         -o rtgtools.vcf.gz \\
         -t ${sdf} \\
@@ -49,6 +55,9 @@ process RTG_MENDEL {
   container: "${task.container ?: 'none'}"
 END_VERSIONS
     sed -i "s/VERSION_PLACEHOLDER/\$detected/" task_versions.yml
+    revision=unavailable
+    [ ! -f /opt/xy-tools/revisions/rtg-tools ] || revision=\$(cat /opt/xy-tools/revisions/rtg-tools)
+    printf '  source_revision: "%s"\\n  xy_policy_version: "xy-native-v1"\\n' "\$revision" >> task_versions.yml
     """
 
     stub:

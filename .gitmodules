@@ -1,0 +1,12 @@
+[submodule "tools/VBT-TrioAnalysis"]
+	path = tools/VBT-TrioAnalysis
+	url = https://github.com/YuanfengZhang/VBT-TrioAnalysis
+	branch = XY
+[submodule "tools/bcftools"]
+	path = tools/bcftools
+	url = https://github.com/YuanfengZhang/bcftools
+	branch = XY
+[submodule "tools/rtg-tools"]
+	path = tools/rtg-tools
+	url = https://github.com/YuanfengZhang/rtg-tools
+	branch = XY

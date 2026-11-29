@@ -6,7 +6,7 @@ process ANNOTATE {
 
     input:
     tuple val(meta), path(vcf), path(original)
-    path parBeds
+    path parBeds, stageAs: 'xy_resources/*'
 
     output:
     tuple val(meta), path('trio.annotated.vcf.gz'), path('trio.annotated.vcf.gz.tbi'), emit: annotated
@@ -35,19 +35,21 @@ process ANNOTATE {
         file("${projectDir}/bin/xy_inheritance.py").text
     ).hashCode()
     def bedArgs    = parBeds ? '--par-beds ' + parBeds.collect { "'${it}'" }.join(' ') : ''
+    def maskedArgs = meta.ypar_masked ? '--ypar-masked' : ''
+    def nativeXyArgs = tool == 'vbt' ? "--native-xy-dir ${vcf}" : ''
     def orig       = tool == 'vbt' ? "--original ${original}" : ''
     def entry      = mode == 'sv' ? "${projectDir}/bin/evaluate_mendelian.py" : "${projectDir}/bin/trio_utils.py evaluate"
 
     """
     # helper-content: ${helperHash}
     if [ '${tool}' = 'vbt' ] || [ '${tool}' = 'jasmine' ]; then
-        python3 ${projectDir}/bin/prepare_native.py --input ${vcf} --tool ${tool} --output renamed.vcf
+        python3 ${projectDir}/bin/prepare_native.py --input ${tool == 'vbt' ? "${vcf}/*trio.vcf" : vcf} --tool ${tool} --output renamed.vcf
         bcftools sort ${args} renamed.vcf -T .tmp/sort -Oz -o sorted.vcf.gz
     else
         bcftools sort ${args} ${vcf} -T .tmp/sort -Oz -o sorted.vcf.gz
     fi
     tabix -f -p vcf sorted.vcf.gz
-    python3 ${entry} --input sorted.vcf.gz --tool ${tool} --sex ${childSex} ${orig} ${bedArgs}
+    python3 ${entry} --input sorted.vcf.gz --tool ${tool} --sex ${childSex} ${orig} ${bedArgs} ${maskedArgs} ${nativeXyArgs}
     detected=\$(bcftools --version | sed -n '1s/.* //p' || true)
     [ -n "\$detected" ] || detected=unavailable
     cat > task_versions.yml <<'END_VERSIONS'

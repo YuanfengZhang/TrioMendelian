@@ -1,5 +1,5 @@
 name: annotate
-description: Adapt native calls and evaluate Mendelian status, missing GTs and optional XY inheritance.
+description: Consume native SM XY fields and independently evaluate SV inheritance.
 keywords:
 - trio
 - mendelian
@@ -10,13 +10,13 @@ input:
         added by producers.'
   - vcf:
       type: file
-      description: Input VCF, using the role or tool indicated by metadata where present.
+      description: Native VCF, or complete VBT native directory including source XY outputs.
   - original:
       type: file
       description: Original merged trio VCF for exact-allele VBT GT recovery.
 - - parBeds:
       type: file
-      description: Four X/Y PAR/nonPAR BEDs, or an empty collection.
+      description: Four X/Y PAR/nonPAR BEDs and optional canonical manifest, or an empty collection.
 output:
   annotated:
   - - meta:
@@ -61,7 +61,7 @@ notes:
 - Helper content digests are included in the task script for cache invalidation.
 tools:
 - pysam:
-    description: Adapt native calls and evaluate Mendelian status, missing GTs and optional XY inheritance.
+    description: Consume native SM XY fields and independently evaluate SV inheritance.
     homepage: https://pysam.readthedocs.io/
 arguments:
   annotate_sort_args:

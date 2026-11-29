@@ -1,3 +1,5 @@
+# Upstream environment is legacy-only: it does not provide the native XY fork.
+# Use the locally built unified image for explicit XY policy; no fork conda package is claimed.
 channels:
 - conda-forge
 - bioconda

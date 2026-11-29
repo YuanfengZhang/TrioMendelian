@@ -3,9 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
-base="${IMAGE_TEST_DIR:-$root/.work/image-tests}"
+git check-ignore -q .local/probe || { echo '.local must be ignored' >&2; exit 1; }
+[ -z "$(git ls-files -- .local)" ] || { echo '.local contains tracked files' >&2; exit 1; }
+base="${IMAGE_TEST_DIR:-$root/.local/validation/image-tests}"
 mkdir -p "$base" "$base/.tmp"
 export TMPDIR="$base/.tmp"
+xy_image="${XY_TOOLS_IMAGE:-triomendelian:local}"
+# Refuse an implicit pull: image acceptance must use an existing local build.
+docker image inspect "$xy_image" >/dev/null
 happy='ghcr.io/yuanfengzhang/hap.py:v0.3.16-alpha'
 run() {
     local image="$1" dir="$2"; shift 2
@@ -24,18 +29,18 @@ run "$happy" "$root" bash -euo pipefail -c '
     tabix -f -p vcf "$dir/merged.vcf.gz"
     printf "trio\tmother\t0\t0\t2\t0\ntrio\tfather\t0\t0\t1\t0\ntrio\tchild\tfather\tmother\t2\t0\n" > "$dir/trio.ped"
 ' _ "$base/sm"
-run "$happy" "$base/sm" bash -euo pipefail -c '
-    bcftools +mendelian2 merged.vcf.gz -P trio.ped --rules GRCh38 -m a -Oz -o bcftools.vcf.gz
-    bcftools +mendelian2 merged.vcf.gz -P trio.ped --rules GRCh38 -m c > bcftools.txt
+run "$xy_image" "$base/sm" bash -euo pipefail -c '
+    bcftools +mendelian2 merged.vcf.gz -P trio.ped --child-sex female -m a -Oz -o bcftools.vcf.gz
+    bcftools +mendelian2 merged.vcf.gz -P trio.ped --child-sex female -m c > bcftools.txt
 '
-run 'justinzhang1997/vbt-trioanalysis:20230921' "$base/sm" bash -euo pipefail -c '
+run "$xy_image" "$base/sm" bash -euo pipefail -c '
     mkdir -p native
-    /home/varbenchtools/vbt mendelian -mother mother.vcf.gz -father father.vcf.gz -child child.vcf.gz -ref reference.fa -outDir native -filter none -no-call explicit -thread-count 2
+    vbt mendelian --child-sex female -mother mother.vcf.gz -father father.vcf.gz -child child.vcf.gz -ref reference.fa -outDir native -filter none -no-call explicit -thread-count 2
 '
-run 'ghcr.io/theboutroslab/rtg-tools:3.13' "$base/sm" bash -euo pipefail -c '
+run "$xy_image" "$base/sm" bash -euo pipefail -c '
     export RTG_JAVA_OPTS="-Xmx4g -Djava.io.tmpdir=$TMPDIR"
     if [ ! -d reference.sdf ]; then rtg format -o reference.sdf reference.fa; fi
-    rtg mendelian -i merged.vcf.gz -o rtgtools.vcf.gz -t reference.sdf --pedigree trio.ped --all-records
+    rtg mendelian --child-sex female -i merged.vcf.gz -o rtgtools.vcf.gz -t reference.sdf --pedigree trio.ped --all-records
 '
 run "$happy" "$root" bash -euo pipefail -c '
     dir="$1"
@@ -79,4 +84,4 @@ run "$happy" "$base" bash -euo pipefail -c '
         cd ../../..
     done
 ' _ "$root"
-echo 'All five image paths completed; inspect native logs and metrics before acceptance.'
+echo 'Image smoke paths completed. This autosomal smoke test is not native XY matrix or Nextflow acceptance.'

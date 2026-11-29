@@ -1,4 +1,4 @@
-%%metro title: TrioAnalysis
+%%metro title: TrioMendelian
 %%metro style: light
 %%metro diamond_style: symmetric
 %%metro line: sm_vbt | SM: VBT | #0570b0
@@ -10,23 +10,23 @@
 %%metro file: report | TSV, MD
 
 %% Process mappings for live-progress mode (nf-metro serve).
-%%metro process: run_info          | TRIOANALYSIS:RUN_INFO
-%%metro process: prepare_reference | TRIOANALYSIS:PREPARE_TRIO:PREPARE_REFERENCE
-%%metro process: prepare_sample    | TRIOANALYSIS:PREPARE_TRIO:PREPARE_SAMPLE
-%%metro process: normalize         | TRIOANALYSIS:PREPARE_TRIO:NORMALIZE_SM
-%%metro process: rename            | TRIOANALYSIS:PREPARE_TRIO:RENAME_SAMPLE
-%%metro process: merge             | TRIOANALYSIS:SM_MENDELIAN:MERGE_SM
-%%metro process: ped               | TRIOANALYSIS:SM_MENDELIAN:MAKE_PED
-%%metro process: bcf               | TRIOANALYSIS:SM_MENDELIAN:BCF_MENDEL
-%%metro process: vbt               | TRIOANALYSIS:SM_MENDELIAN:VBT_MENDEL
-%%metro process: rtg               | TRIOANALYSIS:SM_MENDELIAN:RTG_MENDEL
-%%metro process: sv_prepare        | TRIOANALYSIS:SV_HARMONIZE_MERGE:SV_PREPARE
-%%metro process: phab              | TRIOANALYSIS:SV_HARMONIZE_MERGE:PHAB
-%%metro process: split             | TRIOANALYSIS:SV_HARMONIZE_MERGE:SPLIT_SV
-%%metro process: survivor          | TRIOANALYSIS:SV_HARMONIZE_MERGE:SURVIVOR_MERGE
-%%metro process: jasmine           | TRIOANALYSIS:SV_HARMONIZE_MERGE:JASMINE_MERGE
-%%metro process: annotate          | TRIOANALYSIS:EVALUATE_TRIO:ANNOTATE
-%%metro process: summary           | TRIOANALYSIS:EVALUATE_TRIO:SUMMARY
+%%metro process: run_info          | TRIOMENDELIAN:RUN_INFO
+%%metro process: prepare_reference | TRIOMENDELIAN:PREPARE_TRIO:PREPARE_REFERENCE
+%%metro process: prepare_sample    | TRIOMENDELIAN:PREPARE_TRIO:PREPARE_SAMPLE
+%%metro process: normalize         | TRIOMENDELIAN:PREPARE_TRIO:NORMALIZE_SM
+%%metro process: rename            | TRIOMENDELIAN:PREPARE_TRIO:RENAME_SAMPLE
+%%metro process: merge             | TRIOMENDELIAN:SM_MENDELIAN:MERGE_SM
+%%metro process: ped               | TRIOMENDELIAN:SM_MENDELIAN:MAKE_PED
+%%metro process: bcf               | TRIOMENDELIAN:SM_MENDELIAN:BCF_MENDEL
+%%metro process: vbt               | TRIOMENDELIAN:SM_MENDELIAN:VBT_MENDEL
+%%metro process: rtg               | TRIOMENDELIAN:SM_MENDELIAN:RTG_MENDEL
+%%metro process: sv_prepare        | TRIOMENDELIAN:SV_HARMONIZE_MERGE:SV_PREPARE
+%%metro process: phab              | TRIOMENDELIAN:SV_HARMONIZE_MERGE:PHAB
+%%metro process: split             | TRIOMENDELIAN:SV_HARMONIZE_MERGE:SPLIT_SV
+%%metro process: survivor          | TRIOMENDELIAN:SV_HARMONIZE_MERGE:SURVIVOR_MERGE
+%%metro process: jasmine           | TRIOMENDELIAN:SV_HARMONIZE_MERGE:JASMINE_MERGE
+%%metro process: annotate          | TRIOMENDELIAN:EVALUATE_TRIO:ANNOTATE
+%%metro process: summary           | TRIOMENDELIAN:EVALUATE_TRIO:SUMMARY
 
 graph LR
     subgraph prep [Preparation]

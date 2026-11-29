@@ -10,6 +10,7 @@ workflow SM_MENDELIAN {
     trios
     reference
     tools
+    parBeds
 
     main:
     MERGE_SM(trios)
@@ -22,18 +23,18 @@ workflow SM_MENDELIAN {
     sharedVersions = Channel.empty()
     results = Channel.empty()
     if ('bcftools' in tools) {
-        BCF_MENDEL(joined)
+        BCF_MENDEL(joined, parBeds)
         results = results.mix(BCF_MENDEL.out.result)
         versions = versions.mix(BCF_MENDEL.out.versions)
     }
     if ('vbt' in tools) {
-        VBT_MENDEL(trios, reference)
+        VBT_MENDEL(trios, reference, parBeds)
         results = results.mix(VBT_MENDEL.out.result)
         versions = versions.mix(VBT_MENDEL.out.versions)
     }
     if ('rtgtools' in tools) {
         RTG_FORMAT(reference)
-        RTG_MENDEL(joined, RTG_FORMAT.out.sdf.first())
+        RTG_MENDEL(joined, RTG_FORMAT.out.sdf.first(), parBeds)
         results = results.mix(RTG_MENDEL.out.result)
         versions = versions.mix(RTG_MENDEL.out.versions)
         sharedVersions = RTG_FORMAT.out.versions

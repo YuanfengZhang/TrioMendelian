@@ -6,15 +6,21 @@ process BCF_MENDEL {
     input:
     tuple val(meta), path(vcf), path(tbi), path(ped)
 
+    path parBeds, stageAs: 'xy_resources/*'
+
     output:
     tuple val(meta), path('bcftools.vcf.gz'), emit: result
     tuple val(meta), path('native.txt'),                        emit: native_files
     tuple val(meta), path('task_versions.yml'),                 emit: versions
 
     script:
+    def policyArgs = "--child-sex ${meta.child_sex}" +
+        (parBeds ? ' --par-dir xy_resources' : '') +
+        (meta.ypar_masked ? ' --ypar-masked' : '')
     def args = task.ext.args ?: ''
     if (args.toString().split(/[\s'"]+/).any { token ->
         [
+            '--child-sex', '--par-dir', '--ypar-masked',
             '-o', '--output', '-O', '--output-type', '--threads', '-P', '--ped', '-p', '--pfm', '--rules',
             '--rules-file', '-m', '--mode', '--'
         ].any { option ->
@@ -26,6 +32,7 @@ process BCF_MENDEL {
     def args_plugin = task.ext.args_plugin ?: ''
     if (args_plugin.toString().split(/[\s'"]+/).any { token ->
         [
+            '--child-sex', '--par-dir', '--ypar-masked',
             '-P', '--ped', '-p', '--pfm', '--rules', '--rules-file', '-m', '--mode', '--'
         ].any { option ->
             token == option ||
@@ -37,8 +44,8 @@ process BCF_MENDEL {
     meta = meta + [tool: 'bcftools']
 
     """
-    bcftools +mendelian2 ${args} ${vcf} -Oz -o bcftools.vcf.gz -P ${ped} --rules GRCh38 -m a ${args_plugin}
-    bcftools +mendelian2 ${args} ${vcf} -P ${ped} --rules GRCh38 -m c ${args_plugin} > native.txt
+    bcftools +mendelian2 ${args} ${vcf} -Oz -o bcftools.vcf.gz -P ${ped} ${policyArgs} -m a ${args_plugin}
+    bcftools +mendelian2 ${args} ${vcf} -P ${ped} ${policyArgs} -m c ${args_plugin} > native.txt
     detected=\$(bcftools --version | sed -n '1s/.* //p' || true)
     [ -n "\$detected" ] || detected=unavailable
     cat > task_versions.yml <<'END_VERSIONS'
@@ -48,6 +55,9 @@ process BCF_MENDEL {
   container: "${task.container ?: 'none'}"
 END_VERSIONS
     sed -i "s/VERSION_PLACEHOLDER/\$detected/" task_versions.yml
+    revision=unavailable
+    [ ! -f /opt/xy-tools/revisions/bcftools ] || revision=\$(cat /opt/xy-tools/revisions/bcftools)
+    printf '  source_revision: "%s"\\n  xy_policy_version: "xy-native-v1"\\n' "\$revision" >> task_versions.yml
     """
 
     stub:

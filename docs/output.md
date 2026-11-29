@@ -1,102 +1,36 @@
-# TrioAnalysis: Output
+# TrioMendelian: Output
 
-In direct mode, paths below are relative to CLI `--outdir` (default `results`), the complete analysis result root. In CSV mode, the analysis layout is rooted independently at each row's `outdir`; only Nextflow execution reports use CLI `--outdir`.
+Start with `summary.tsv` in the analysis output directory. Each row describes one small variant evaluator or structural variant merger. For a single trio, the output directory is `--outdir` (default: `results`); for a samplesheet, open the directory specified in each row.
 
-## Pipeline overview
+## Summary reports
 
-```
-results/
-├── pipeline_info/
-│   ├── run_parameters.json
-│   ├── versions.yml
-│   ├── trace.tsv
-│   ├── report.html
-│   └── timeline.html
-├── preprocess/
-├── sm/
-│   ├── merged/
-│   ├── vbt/
-│   ├── bcftools/
-│   └── rtgtools/
-├── sv/
-│   ├── preprocess/
-│   ├── survivor/
-│   └── jasmine/
-├── summary.tsv
-└── summary.md
-```
+| File | Contents |
+| --- | --- |
+| `summary.tsv` | Record counts by status, evaluable fraction, and Mendelian consistency rate. |
+| `summary.md` | Human-readable summary of counts and rates. |
+| `summary.details.json` | Per-method breakdowns, including sex chromosome regions and source counts where available. |
 
-## Run parameters and versions
+Read the evaluable fraction alongside the consistency rate. The fraction measures how many records could be assessed; the rate is `consistent / (consistent + violation)`. A zero denominator gives `NA` or `null`, not zero consistency. Missing genotypes can reduce the evaluable fraction, particularly with variant-only VCFs.
 
-`pipeline_info/` holds execution records.
+## Small variants
 
-- `run_parameters.json`: every parameter with its effective value, including resolved aliases, tool selection, child sex and XY BED paths. BED SHA256 hashes are recorded in the per-tool metrics when XY evaluation is active.
-- `versions.yml`: versions detected in executed tasks, keyed by fully qualified process name, with the runtime image reference. Unavailable probes are marked `unavailable`; unselected analysis tools have no task entries. `scripts/record_versions.sh` writes image IDs and RepoDigests under `.work/provenance/`; that file records what actually ran, which `versions.yml` alone does not.
-- `trace.tsv`, `report.html`, `timeline.html`: Nextflow execution resource reports.
+`sm/<tool>/` contains the indexed `trio.annotated.vcf.gz`, scalar metrics in `metrics.tsv`, detailed counts in `metrics.json`, and native tool outputs in `native/`. For VBT, the annotated trio VCF contains autosomal calls only. Its metrics also count child-source X/Y records; inspect the separate family-member X/Y VCFs in `native/` for those calls.
 
-## Preprocessing
+## Structural variants
 
-`preprocess/` holds intermediate files and the sample name mapping. In SV mode, `sv/preprocess/` keeps the joint Truvari phab output. Records phab could not resolve (symbolic alleles, BNDs, sizes outside the configured range) go to `*.unsupported.vcf.gz` files with per-reason counts. These records are excluded from merging, and the pipeline does not claim phab processed them.
+`sv/<merger>/python/` contains the indexed annotated trio VCF and TSV and JSON metrics. `sv/<merger>/native/` contains the merger output. Consistency describes inheritance of the merged cluster allele: nearby events can cluster without having identical sequences. A sample absent from a cluster has a missing genotype, not a confirmed reference genotype. A violation alone does not establish a de novo event.
 
-`sm/merged/` holds the merged trio VCF produced for bcftools and RTG mendelian runs.
+## VCF annotations
 
-## SM results
+| INFO field | Meaning |
+| --- | --- |
+| `MC_STATUS` | `consistent`, `violation`, `not_evaluable`, or `unsupported`. Only the first two enter the consistency rate. |
+| `MC_REASON` | Reason for the classification, such as a missing genotype or unexpected ploidy. |
+| `MC_TOOL` | Evaluator or merger associated with the call. |
 
-For each requested tool, `sm/<tool>/` contains:
+## Preprocessing and run information
 
-- `trio.annotated.vcf.gz` and `trio.annotated.vcf.gz.tbi`: the trio records with `MC_STATUS`, `MC_REASON`, and `MC_TOOL` annotations. Samples are read by sample name, and native tools may reorder them.
-- `metrics.tsv` and `metrics.json`: counts and rates per tool. JSON includes chromosome strata and XY region strata when applicable; TSV contains scalar summary fields.
-- `native/`: raw tool output. VCF files, logs, or counts as each tool emits them.
-
-## SV results
-
-For each requested merger, `sv/<merger>/python/` contains `trio.annotated.vcf.gz`, its index, and `metrics.tsv`/`metrics.json`. `sv/<merger>/native/` holds the merger's own output. The basic SV evaluator runs on the merger's cluster alleles, so the annotation reflects merged records rather than the original per-sample ALT sequences.
-
-## Summary files
-
-- `summary.tsv`: one row per tool or merger with total, evaluable, consistent, violation, not-evaluable, and unsupported counts, evaluable fraction, and consistency rate. Detailed strata and XY provenance stay in each tool's `metrics.json`.
-- `summary.md`: the same numbers as a readable report.
-
-## Annotations
-
-The evaluator adds three INFO fields to annotated VCFs:
-
-| Field | Meaning |
-|---|---|
-| `MC_STATUS` | `consistent`, `violation`, `not_evaluable`, or `unsupported` |
-| `MC_REASON` | Skip or failure reason, such as `missing_required_GT`, `xy_uncovered`, or `xy_ploidy_mismatch` |
-| `MC_TOOL` | Tool or merger that produced the record |
-
-Missing calls stay missing. The pipeline does not run `bcftools merge --missing-to-ref`, so absent genotypes are never rewritten as reference calls. Look at the evaluable fraction together with the consistency rate; variant-only VCFs often share fewer evaluable records across the trio.
-
-## Metrics
-
-The consistency rate is `consistent / (consistent + violation)`. A zero denominator is reported as `NA` or `null`. `metrics.json` carries an `xy_evaluation` block when the adapter records XY context with the child sex, whether XY evaluation was enabled, the BED file names and SHA256 hashes, and the interval strategy used. `strata` adds XY region breakdowns when that evaluation runs.
-
-## CSV result roots and batch reports
-
-Each CSV row's `outdir` is the complete result root for that trio × type, including preprocessing, tool results, summaries, and provenance. Relative row paths resolve against the CSV's parent directory. CLI `--outdir` in CSV mode only controls the batch `pipeline_info/trace.tsv`, `pipeline_info/report.html`, and `pipeline_info/timeline.html`; it neither prefixes nor overrides row destinations. Relative CLI paths resolve against the launch directory (`launchDir`). Omitting CLI `--outdir` uses `results/pipeline_info/` for these reports. Task tags identify the analysis ID and type; reports are not duplicated into row directories.
-
-For example, with `samples.csv` in the launch directory, row destinations `analyses/a-sm` and `analyses/b-sv`, and no CLI `--outdir`:
-
-```text
-results/pipeline_info/
-├── trace.tsv
-├── report.html
-└── timeline.html
-analyses/
-├── a-sm/                 # Complete first trio × type result root
-│   ├── preprocess/
-│   ├── sm/
-│   ├── summary.tsv
-│   ├── summary.md
-│   └── pipeline_info/   # run_parameters.json and versions.yml
-└── b-sv/                 # Complete second trio × type result root
-    ├── preprocess/
-    ├── sv/
-    ├── summary.tsv
-    ├── summary.md
-    └── pipeline_info/   # run_parameters.json and versions.yml
-```
-
-The minimal repository-example command is shown in [batch usage](usage.md#multiple-trios-in-one-session).
+- `preprocess/`: prepared inputs and sample-name mapping. `sm/merged/` contains the merged trio input when required by the selected evaluator.
+- `sv/preprocess/`: joint phab output, `*.unsupported.vcf.gz` files, and per-sample exclusion counts. Consult these counts for variants excluded before merging.
+- `pipeline_info/run_parameters.json` and `pipeline_info/versions.yml`: analysis settings and software versions for the trio.
+- `pipeline_info/trace.tsv`, `report.html`, and `timeline.html`: Nextflow execution reports under the command-line `--outdir`. A batch produces one set of execution reports for the session.

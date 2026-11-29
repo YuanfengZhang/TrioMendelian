@@ -55,7 +55,7 @@ class ModuleContractTests(unittest.TestCase):
 
     def test_sm_tools_are_independent(self) -> None:
         text = (ROOT / 'subworkflows/local/sm_mendelian/main.nf').read_text()
-        self.assertIn('VBT_MENDEL(trios, reference)', text)
+        self.assertIn('VBT_MENDEL(trios, reference, parBeds)', text)
         self.assertNotIn(
             'VBT_MENDEL.out', text.split('RTG_MENDEL(joined', 1)[1].split('\n', 1)[0]
         )

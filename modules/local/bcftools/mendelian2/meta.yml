@@ -1,5 +1,5 @@
 name: bcf_mendel
-description: Annotate and count Mendelian inconsistencies with bcftools mendelian2 using GRCh38 rules.
+description: Annotate and count Mendelian inconsistencies with bcftools mendelian2 using explicit native XY policy.
 keywords:
 - trio
 - mendelian
@@ -17,6 +17,9 @@ input:
   - ped:
       type: file
       description: Trio PED file.
+- - parBeds:
+      type: file
+      description: Four XY BEDs and optional canonical PAR manifest, staged as xy_resources.
 output:
   result:
   - - meta:
@@ -46,7 +49,7 @@ output:
         pattern: task_versions.yml
 tools:
 - bcftools:
-    description: Annotate and count Mendelian inconsistencies with bcftools mendelian2 using GRCh38 rules.
+    description: Annotate and count Mendelian inconsistencies with bcftools mendelian2 using explicit native XY policy.
     homepage: https://samtools.github.io/bcftools/
     license: MIT OR GPL-3.0-or-later
     license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE
@@ -54,11 +57,11 @@ arguments:
   bcftools_mendelian_args:
     extension: task.ext.args
     command: bcftools +mendelian2
-    protected_options: -o,--output,-O,--output-type,--threads,-P,--ped,-p,--pfm,--rules,--rules-file,-m,--mode,--
+    protected_options: -o,--output,-O,--output-type,--threads,-P,--ped,-p,--pfm,--rules,--rules-file,-m,--mode,--,--child-sex,--par-dir,--ypar-masked
   bcftools_mendelian_plugin_args:
     extension: task.ext.args_plugin
     command: mendelian2 custom run() parser (no -- separator)
-    protected_options: -P,--ped,-p,--pfm,--rules,--rules-file,-m,--mode,--
+    protected_options: -P,--ped,-p,--pfm,--rules,--rules-file,-m,--mode,--,--child-sex,--par-dir,--ypar-masked
 notes:
 - mendelian2 implements a custom run parser; both option slots share its native parser without a generic
   plugin -- separator.

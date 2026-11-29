@@ -15,7 +15,7 @@
                             "lines": [
                                 "",
                                 "",
-                                "# TrioAnalysis",
+                                "# TrioMendelian",
                                 "- bcftools: consistent=2, violation=2, not_evaluable=1, unsupported=0, rate=0.5",
                                 "Missing calls stay missing; the consistency rate denominator only includes evaluable records. The native tools use different semantics, so values across tools are not directly comparable."
                             ]

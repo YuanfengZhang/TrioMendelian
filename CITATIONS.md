@@ -1,4 +1,4 @@
-# TrioAnalysis: Citations
+# TrioMendelian: Citations
 
 ## [Nextflow](https://pubmed.ncbi.nlm.nih.gov/28398311/)
 

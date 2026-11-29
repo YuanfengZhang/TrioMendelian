@@ -13,6 +13,8 @@ class ImageLockTests(unittest.TestCase):
         configured: set[str] = set(
             re.findall(r"container = '([^']+)'", (ROOT / 'conf/containers.config').read_text())
         )
+        configured.add('triomendelian:local')
+        self.assertIn('triomendelian:local', (ROOT / 'conf/containers.config').read_text())
         locked: set[str] = set()
         decoder = json.JSONDecoder()
         for line in (ROOT / 'docs/images.lock.txt').read_text().splitlines():
@@ -32,7 +34,9 @@ class ImageLockTests(unittest.TestCase):
         self.assertNotIn('1.1.5-standalone', text)
         self.assertNotIn('fix_pre_header.py', text)
         self.assertNotIn('pre.py ', text)
-        self.assertIn('ghcr.io/theboutroslab/rtg-tools:3.13', text)
+        self.assertIn('XY_TOOLS_IMAGE', text)
+        self.assertIn('docker image inspect', text)
+        self.assertNotIn('justinzhang1997/vbt-trioanalysis:20230921', text)
         self.assertIn('ghcr.io/sacgf/jasmine:sha-8d58486', text)
 
 
