@@ -2,7 +2,7 @@
 # Build the overlay only; neither pulls nor retags the running baseline.
 set -euo pipefail
 root=$(dirname "$(dirname "$(realpath "$0")")")
-cd "$root"
+cd "$root/.."
 tag=${1:?supply a fresh triomendelian:py2c-candidate-* tag}
 [[ $tag =~ ^triomendelian:py2c-candidate-[a-zA-Z0-9_.-]+$ ]] || exit 2
 if docker image inspect "$tag" >/dev/null 2>&1; then echo "Tag exists: $tag" >&2; exit 2; fi
