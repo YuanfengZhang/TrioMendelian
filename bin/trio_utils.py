@@ -4,8 +4,12 @@ import argparse
 import collections
 import csv
 import json
+import os
 import pathlib
 import re
+import subprocess
+import tempfile
+from types import SimpleNamespace
 from typing import Any
 import pysam
 from xy_inheritance import XYRegions, xy_status, POLICY_VERSION, REASONS, REGIONS, UNSUPPORTED_REASONS
@@ -40,10 +44,6 @@ def add_header(header: Any) -> Any:
     return h
 
 
-def key(rec: Any) -> tuple:
-    return rec.contig, rec.pos, rec.ref, tuple(rec.alts or ())
-
-
 def native_status(rec: Any) -> tuple[str, str, str]:
     """Consume explicit annotations; missing native labels never imply consistency."""
     values = [rec.info[name] if name in rec.info else None for name in ('XY_STATUS', 'XY_REASON', 'XY_REGION')]
@@ -61,86 +61,50 @@ def native_status(rec: Any) -> tuple[str, str, str]:
 
 def evaluate(args: Any) -> None:
     args.ypar_masked = getattr(args, 'ypar_masked', False)
-    source = pysam.VariantFile(args.input)
-    if set(source.header.samples) != set(ROLES):
-        raise ValueError(f'Expected three role samples, got {list(source.header.samples)}')
-    h = add_header(source.header)
     # Only SV uses the independent Python evaluator. SM is native output consumption.
     xy_enabled = args.tool in ('survivor', 'jasmine')
     regions = XYRegions(getattr(args, 'par_beds', []) or [])
     if args.ypar_masked and not regions.intervals:
         raise ValueError('--ypar-masked requires complete XY resources')
-    original: dict[tuple, list[tuple]] = {}
-    if args.original and args.tool == 'vbt':
-        with pysam.VariantFile(args.original) as vf:
-            original = {key(r): [r.samples[role].get('GT', ()) for role in ROLES] for r in vf}
     counts: collections.Counter = collections.Counter()
     strata: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
-    with pysam.VariantFile(args.output, 'wz', header=h) as out:
-        for rec in source:
-            rec.translate(h)
-            gts = [rec.samples[s].get('GT', ()) for s in ROLES]
-            if args.tool in ('survivor', 'jasmine'):
-                vec = str(rec.info.get('SUPP_VEC', ''))
-                if len(vec) != 3 or set(vec) - {'0', '1'}:
-                    raise ValueError('Missing or invalid three-sample SUPP_VEC')
-                for i, role in enumerate(ROLES):
-                    if vec[i] == '0':
-                        rec.samples[role]['GT'] = (None, None)
-                gts = [rec.samples[s].get('GT', ()) for s in ROLES]
-            state, reason = basic_status(rec.contig, gts, args.sex)
-            is_xy = rec.contig.removeprefix('chr') in ('X', 'Y')
-            if is_xy and args.tool == 'vbt' and getattr(args, 'native_xy_dir', None):
-                raise ValueError('VBT legacy trio stream must exclude XY; consume native source outputs')
-            if is_xy and args.tool in ('vbt', 'bcftools', 'rtgtools'):
-                state, reason, region = native_status(rec)
-            elif is_xy:
-                state, reason, region = xy_status(rec, gts, args.sex, regions, args.ypar_masked)
-            else:
-                region = 'autosome'
-                # Preserve the pre-policy autosomal adapter behavior.
-                if args.tool == 'vbt':
-                    orig = original.get(key(rec))
-                    if orig is None:
-                        state, reason = 'not_evaluable', 'representation_not_exactly_mappable'
+    # Only XY decisions cross the pipe; autosomal records and count aggregation stay native.
+    with tempfile.TemporaryDirectory(dir='.', prefix='.trio-evaluate-') as scratch:
+        command = [os.environ.get('TRIO_EVALUATE', 'trio-evaluate'), args.input, args.output,
+                   args.tool, args.original or '', str(pathlib.Path(scratch) / 'mapping.sqlite'),
+                   str(int(bool(getattr(args, 'native_xy_dir', None))))]
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              text=True) as proc:
+            assert proc.stdout is not None and proc.stdin is not None
+            try:
+                for line in proc.stdout:
+                    kind, *fields = line.rstrip('\n').split('\t')
+                    if kind == 'C':
+                        label, state, n = fields
+                        (counts if not label else strata[label])[state] += int(n)
+                        continue
+                    if kind == 'N':
+                        chrom, pos, *values = fields
+                        tags = ('XY_STATUS', 'XY_REASON', 'XY_REGION')
+                        record = SimpleNamespace(contig=chrom, pos=int(pos),
+                                                 info=dict(zip(tags, (v or None for v in values))))
+                        decision = native_status(record)
+                    elif kind == 'X':
+                        chrom, start, stop, ref, alts, *samples = fields
+                        record = SimpleNamespace(contig=chrom, start=int(start), stop=int(stop),
+                                                 ref=ref, alts=alts.split(',') if alts else ())
+                        gts = [tuple(None if v == '-1' else int(v) for v in gt.split(',') if v)
+                               for gt in samples]
+                        decision = xy_status(record, gts, args.sex, regions, args.ypar_masked)
                     else:
-                        for role, gt in zip(ROLES, orig):
-                            rec.samples[role]['GT'] = gt
-                        state, reason = basic_status(rec.contig, orig, args.sex)
-                        if state in ('consistent', 'violation'):
-                            state = {1: 'consistent', 2: 'violation'}.get(rec.info.get('MD', 0), 'not_evaluable')
-                            reason = 'native_MD'
-                elif args.tool == 'bcftools' and state in ('consistent', 'violation'):
-                    if 'MERR' not in rec.info:
-                        state, reason = 'not_evaluable', 'native_annotation_absent'
-                    else:
-                        state, reason = ('violation' if rec.info['MERR'] else 'consistent'), 'native_MERR'
-                elif args.tool == 'rtgtools' and state in ('consistent', 'violation'):
-                    if any('MCP' in rec.samples[role] and rec.samples[role]['MCP'] for role in ROLES):
-                        state, reason = 'unsupported', 'native_ploidy_mismatch'
-                    elif 'MCU' in rec.info:
-                        state, reason = 'not_evaluable', 'native_MCU'
-                    else:
-                        state, reason = ('violation' if 'MCV' in rec.info else 'consistent'), 'native_MCV'
-            strata[f'region:{region}'][state] += 1
-            strata[f'reason:{reason}'][state] += 1
-            rec.info['MC_STATUS'], rec.info['MC_REASON'], rec.info['MC_TOOL'] = (
-                state,
-                reason,
-                args.tool,
-            )
-            counts[state] += 1
-            strata[rec.contig][state] += 1
-            category = (
-                str(rec.info['SVTYPE'])
-                if 'SVTYPE' in rec.info
-                else (
-                    'SNV' if all(len(a) == len(rec.ref) == 1 for a in (rec.alts or ())) else 'INDEL'
-                )
-            )
-            strata[f'type:{category}'][state] += 1
-            out.write(rec)
-    pysam.tabix_index(args.output, preset='vcf', force=True)
+                        raise RuntimeError(f'Unexpected evaluator message: {kind}')
+                    proc.stdin.write('\t'.join(decision) + '\n')
+                    proc.stdin.flush()
+                if proc.wait():
+                    raise ValueError(f'Native trio evaluation failed (exit {proc.returncode})')
+            except BaseException:
+                proc.kill()
+                raise
     native_sources: dict = {}
     if args.tool == 'vbt' and getattr(args, 'native_xy_dir', None):
         directory = pathlib.Path(args.native_xy_dir)
@@ -217,6 +181,7 @@ def evaluate(args: Any) -> None:
 
 def sv_prepare(args: Any) -> None:
     intervals: list[tuple[str, int, int]] = []
+    excluded = dict.fromkeys(ROLES, 0)
     fasta = pysam.FastaFile(args.reference)
     for role, name in zip(ROLES, args.inputs):
         vf = pysam.VariantFile(name)
@@ -244,6 +209,7 @@ def sv_prepare(args: Any) -> None:
                     rec.info['MC_REASON'] = 'symbolic_breakend_or_size'
                     rec.info['MC_TOOL'] = 'phab'
                     bad.write(rec)
+                    excluded[role] += 1
                     continue
                 rec.id = f'{role}_{i}'
                 rec.info['SVTYPE'] = 'INS' if len(alts[0]) > len(rec.ref) else 'DEL'
@@ -267,10 +233,7 @@ def sv_prepare(args: Any) -> None:
             merged.append([chrom, start, end])
     pathlib.Path('phab.bed').write_text(''.join(f'{c}\t{s}\t{e}\n' for c, s, e in merged))
     pathlib.Path('unsupported.metrics.json').write_text(
-        json.dumps(
-            {r: sum(1 for _ in pysam.VariantFile(f'{r}.unsupported.vcf.gz')) for r in ROLES},
-            indent=2,
-        )
+        json.dumps(excluded, indent=2)
     )
 
 
