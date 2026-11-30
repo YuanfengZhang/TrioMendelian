@@ -58,6 +58,26 @@ static void header(Input *v, const char *name, const char *desc) {
   CHECK(!bcf_hdr_append(v->h, s.s));
   free(s.s);
 }
+/* Match pysam VariantFile.write after XY classification has used the input span. */
+static void sync_end(Input *v) {
+  bcf1_t *r = v->r;
+  int symbolic = 0;
+  for (int i = 1; i < r->n_allele; i++) {
+    const char *alt = r->d.allele[i];
+    if (*alt == '<' && alt[strlen(alt) - 1] == '>') {
+      symbolic = 1;
+      break;
+    }
+  }
+  if (!symbolic && (!r->n_allele || r->rlen == (hts_pos_t)strlen(r->d.allele[0]))) {
+    if (bcf_get_info(v->h, r, "END"))
+      CHECK(!bcf_update_info_int32(v->h, r, "END", NULL, 0));
+  } else {
+    CHECK(r->pos <= INT32_MAX - r->rlen);
+    int32_t stop = (int32_t)(r->pos + r->rlen);
+    CHECK(!bcf_update_info_int32(v->h, r, "END", &stop, 1));
+  }
+}
 int main(int argc, char **argv) {
   if (argc != 7)
     fail("usage: trio-evaluate INPUT OUTPUT TOOL ORIGINAL-OR-EMPTY SCRATCH-DB "
@@ -245,6 +265,7 @@ int main(int argc, char **argv) {
     CHECK(!bcf_update_info_string(v.h, r, "MC_STATUS", state) &&
           !bcf_update_info_string(v.h, r, "MC_REASON", why) &&
           !bcf_update_info_string(v.h, r, "MC_TOOL", tool));
+    sync_end(&v);
     CHECK(!bcf_write(out, v.h, r));
     char *svtype = info(&v, "SVTYPE");
     int snv = 1;

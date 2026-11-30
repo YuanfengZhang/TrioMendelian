@@ -1,4 +1,5 @@
 """Native adapter tests. Set TRIO_EVALUATE_ORACLE to the pre-port trio_utils.py for a full differential."""
+import gzip
 import json
 import os
 from pathlib import Path
@@ -124,6 +125,23 @@ class EvaluateTests(unittest.TestCase):
             with pysam.VariantFile(self.work / f'{role}.unsupported.vcf.gz') as vf:
                 self.assertEqual([r.info['MC_REASON'] for r in vf.fetch()],
                                  ['symbolic_breakend_or_size'] * count)
+
+    def test_serialized_end_across_gt_rewrites(self) -> None:
+        # Only the literal INFO column distinguishes an implicit stop from END=POS.
+        for tool in ('jasmine', 'survivor', 'vbt', 'bcftools', 'rtgtools'):
+            with self.subTest(tool=tool):
+                cases = [('AT', 1, None), ('AT', None, None), ('AT', 10, 10),
+                         ('<DEL>', None, 4), ('<DEL>', 5, 5), ('T,<DEL>', 16, 16),
+                         ('A]2:20]', 7, None), ('*', 8, None)]
+                rows = [row(i, 'SUPP_VEC=' + ('011' if i % 2 else '111') + ';MD=1;MERR=0'
+                            + (f';END={end}' if end is not None else ''), alt=alt)
+                        for i, (alt, end, _) in enumerate(cases, 1)]
+                self.invoke(tool, rows, rows if tool == 'vbt' else None)
+                with gzip.open(self.work / '0/trio.annotated.vcf.gz', 'rt') as src:
+                    ends = [[v for v in line.split('\t')[7].split(';') if v.startswith('END=')]
+                            for line in src if not line.startswith('#')]
+                self.assertEqual(ends, [[f'END={expected}'] if expected else []
+                                        for _, _, expected in cases])
 
     def test_invalid_annotations(self) -> None:
         for tool in ('survivor', 'jasmine'):
