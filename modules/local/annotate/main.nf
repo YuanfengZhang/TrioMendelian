@@ -28,12 +28,7 @@ process ANNOTATE {
     def childSex   = meta.child_sex
     def mode       = meta.type
     def tool       = meta.tool
-    def helperHash = (
-        file("${projectDir}/bin/trio_utils.py").text +
-        file("${projectDir}/bin/evaluate_mendelian.py").text +
-        file("${projectDir}/bin/prepare_native.py").text +
-        file("${projectDir}/bin/xy_inheritance.py").text
-    ).hashCode()
+    def helperHash = NativeSources.digest(new File(projectDir.toString()), ["bin/trio_utils.py", "bin/evaluate_mendelian.py", "bin/prepare_native.py", "bin/xy_inheritance.py", "tools/trio-evaluate", "scripts/install_py2c_cli.sh"])
     def bedArgs    = parBeds ? '--par-beds ' + parBeds.collect { "'${it}'" }.join(' ') : ''
     def maskedArgs = meta.ypar_masked ? '--ypar-masked' : ''
     def nativeXyArgs = tool == 'vbt' ? "--native-xy-dir ${vcf}" : ''
@@ -42,6 +37,13 @@ process ANNOTATE {
 
     """
     # helper-content: ${helperHash}
+    if [ -n "\${TRIOMENDELIAN_ANNOTATE_PREFIX:-}" ]; then
+        unset LD_LIBRARY_PATH BCFTOOLS_PLUGINS
+        export PATH="/opt/happy/bin:\$TRIOMENDELIAN_ANNOTATE_PREFIX/bin:\$PATH"
+    elif ! command -v trio-evaluate >/dev/null; then
+        bash "${projectDir}/scripts/install_py2c_cli.sh" trio-evaluate .native-bin
+        export PATH="\$PWD/.native-bin:\$PATH"
+    fi
     if [ '${tool}' = 'vbt' ] || [ '${tool}' = 'jasmine' ]; then
         python3 ${projectDir}/bin/prepare_native.py --input ${tool == 'vbt' ? "${vcf}/*trio.vcf" : vcf} --tool ${tool} --output renamed.vcf
         bcftools sort ${args} renamed.vcf -T .tmp/sort -Oz -o sorted.vcf.gz

@@ -1,6 +1,6 @@
 # Local native XY image
 
-Build `triomendelian:local` from the fixed source revisions in `sources.json`. The image contains the three native SM evaluators and is built locally. Supply six source-only BuildKit named contexts: `bcftools-src`, `htslib-src`, `rtg-src`, `vbt-src`, `vbt-htslib-src`, and `stratify-src`. Export each fixed commit into a fresh directory and verify archive checksums. Include the pinned recursive htscodecs content in the bcftools htslib context. VBT uses the official htslib 1.22.1 release archive with its bundled htscodecs; the URL and SHA256 are in `sources.json`. Each context should contain only the required source tree.
+Build `triomendelian:local` from the fixed source revisions in `sources.json`. The image contains the three native SM evaluators and is built locally. Supply eight source-only BuildKit named contexts: `bcftools-src`, `htslib-src`, `rtg-src`, `vbt-src`, `vbt-htslib-src`, `stratify-src`, `evaluate-src`, and `prepare-src`. Export each fixed commit into a fresh directory and verify archive checksums. Include the pinned recursive htscodecs content in the bcftools htslib context. VBT uses the official htslib 1.22.1 release archive with its bundled htscodecs; the URL and SHA256 are in `sources.json`. Each context should contain only the required source tree.
 
 The bcftools htslib archive omits `.git`, disabling its Git-only htscodecs version-header rule. The Dockerfile generates `HTSCODECS_VERSION_TEXT` from the archived `AC_INIT` version (1.6.7). RTG receives its revision through `-Drtg.vcs.commit.revision`. VBT builds against a separate htslib 1.22.1 prefix so headers and libraries match.
 
@@ -20,6 +20,8 @@ VBT_SHA=b16d868f1e74a99f71f5b09ebf277a487b3efff4
 VBT_HTSLIB_SHA=1.22.1
 docker buildx build --load \
   -f docker/xy-tools/Dockerfile \
+  --build-context evaluate-src=tools/trio-evaluate \
+  --build-context prepare-src=tools/stratify-prepare \
   --build-context stratify-src=tools/stratify-count \
   --build-context bcftools-src=.local/resources/image-contexts/bcftools \
   --build-context htslib-src=.local/resources/image-contexts/htslib \
@@ -41,3 +43,5 @@ docker buildx build --load \
 The image provides `bcftools +mendelian2`, `rtg`, `vbt`, and the C/HTSlib BED counter (`stratify-count-native`, also available as `stratify-count`) on PATH. Revisions are under `/opt/xy-tools/revisions`; licenses and notices are under `/opt/xy-tools/licenses`. Run `scripts/test_images.sh` to check the local image interfaces. Native evaluation tests are described in [tests/native_xy/README.md](../../tests/native_xy/README.md).
 
 Nextflow uses this image for `BCF_MENDEL`, `RTG_MENDEL`, `VBT_MENDEL`, and `STRATIFY_COUNT`. Other tasks use the images listed in [the container guide](../../docs/containers.md).
+
+For offline candidate builds from the accepted local images, run `docker/xy-tools/build-candidate.sh triomendelian:py2c-candidate-UNIQUE`. It refuses existing tags and verifies both source image IDs. ANNOTATE and STRATIFY_PREPARE use the same unified image; only these tasks select the copied hap.py environment. For standalone use, activate the module Conda environment, run `scripts/install_py2c_cli.sh trio-evaluate "$CONDA_PREFIX/bin"` and `scripts/install_py2c_cli.sh stratify-prepare-sort "$CONDA_PREFIX/bin"`.

@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1.7
 # All source inputs are local, immutable git archives supplied as named contexts.
 ARG BUILD_BASE
+ARG NATIVE_RUNTIME=runtime
+ARG HAPPY_BASE=ghcr.io/yuanfengzhang/hap.py@sha256:bb1bfade63d8af72c159170663cd77ed8f45d850525ff6987ebcc7f87b4eb15c
 FROM ${BUILD_BASE} AS dependencies
 ARG BCFTOOLS_SHA
 ARG HTSLIB_SHA
@@ -96,3 +98,15 @@ LABEL org.opencontainers.image.title="TrioMendelian" \
     org.triomendelian.vbt.revision="$VBT_SHA" \
     org.triomendelian.vbt-htslib.revision="$VBT_HTSLIB_SHA"
 WORKDIR /work
+
+FROM ${HAPPY_BASE} AS py2c-builder
+COPY --from=evaluate-src / /src/trio-evaluate/
+COPY --from=prepare-src /prepare.c /src/stratify-prepare/prepare.c
+RUN mkdir -p /build/tmp /build/bin && TMPDIR=/build/tmp HTSLIB_PREFIX=/opt/bootstrap-source/.pixi/envs/default bash /src/trio-evaluate/build.sh /build/bin/trio-evaluate && TMPDIR=/build/tmp cc -std=c11 -O3 -Wall -Wextra -Werror /src/stratify-prepare/prepare.c -o /build/bin/stratify-prepare-sort
+
+FROM ${NATIVE_RUNTIME} AS unified
+COPY --from=py2c-builder /opt/bootstrap-source/.pixi/envs/default /opt/bootstrap-source/.pixi/envs/default
+COPY --from=py2c-builder /opt/happy/bin/bcftools /opt/happy/bin/tabix /opt/happy/bin/
+COPY --from=py2c-builder /build/bin/ /usr/local/bin/
+RUN ln -s /opt/bootstrap-source/.pixi/envs/default /opt/happy-deps
+ENV TRIOMENDELIAN_ANNOTATE_PREFIX=/opt/bootstrap-source/.pixi/envs/default
