@@ -35,6 +35,24 @@ class Parity(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'VCF record 1'):
                         vcfs(left, right, False)
 
+    def test_command_provenance(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            a,b=Path(tmp)/'a.vcf',Path(tmp)/'b.vcf'
+            left='##bcftools_viewCommand=view -f PASS /work/aa/123/input.vcf; Date=Mon Nov 30 12:00:00 2026'
+            right=left.replace('/aa/123','/bb/456').replace('12:00:00','13:45:01')
+            pairs=[['/work/aa/123','/work/bb/456']]
+            def write(p: Path, cmd: str) -> None:
+                p.write_text(HEADER.replace('#CHROM',cmd+'\n#CHROM')+ROW)
+            write(a,left); write(b,right)
+            self.assertEqual(vcfs(a,b,False,workdir_pairs=pairs)['header_waivers'],
+                             [dict(field='bcftools_command_provenance',left=left,right=right)])
+            with self.assertRaises(ValueError): vcfs(a,b,False)
+            for changed in (right.replace('PASS','FAIL'),right.replace('input.vcf','other.vcf'),
+                            right.replace('/456/','/4567/'),right.replace('13:45:01','bad'),
+                            right.replace('viewCommand','sortCommand'),right+' -O b'):
+                write(b,changed)
+                with self.assertRaises(ValueError): vcfs(a,b,False,workdir_pairs=pairs)
+
     def test_mutations(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             a,b=Path(tmp)/'a.vcf',Path(tmp)/'b.vcf'; first=ROW; second=ROW.replace('0|1','1|2'); a.write_text(HEADER+first+second)

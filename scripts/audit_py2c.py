@@ -2,7 +2,9 @@
 
 CONFIG maps left/right to identically shaped maps of logical artifact IDs to paths.
 Required IDs are returned by required(); optional IDs use prefixes vcf:, json:, bytes:.
-Compression block layout, header fileDate and JSON formatting/key order alone are ignored.
+Compression layout, header fileDate and JSON formatting/key order are non-scientific.
+Only bcftools command Date suffixes and explicitly paired task directories are normalized;
+optional config workdir_pairs is a list of [left_task_directory,right_task_directory].
 Nothing else (including declared versions, commands or paths) is silently normalized.
 """
 import argparse
@@ -11,6 +13,7 @@ import csv
 import hashlib
 import itertools
 import json
+import re
 from pathlib import Path
 import pysam
 
@@ -31,8 +34,37 @@ def sha(p: Path) -> str:
     with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 
 
-def header(v: pysam.VariantFile) -> tuple:
-    return tuple(line for line in str(v.header).splitlines() if not line.startswith('##fileDate='))
+BCF_COMMAND = re.compile(r'^(##bcftools[A-Za-z0-9_]*Command=)(.*)$')
+BCF_DATE = re.compile(r'; Date=(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [ 0-3][0-9] [0-2][0-9]:[0-5][0-9]:[0-6][0-9] [0-9]{4}$')
+
+
+def command_line(line: str, pairs: list, side: int) -> str:
+    match = BCF_COMMAND.fullmatch(line)
+    if match is None: return line
+    body = match[2]
+    # NUL cannot occur in a valid VCF header; use it to distinguish canonical markers.
+    body = BCF_DATE.sub(lambda _: '; Date='+chr(0), body)
+    for i, pair in sorted(enumerate(pairs), key=lambda item: -len(item[1][side])):
+        prefix = pair[side]
+        if not Path(prefix).is_absolute() or prefix == '/' or str(Path(prefix))!=prefix or '..' in Path(prefix).parts:
+            raise ValueError(f'Invalid paired task directory: {prefix}')
+        # Only match an entire argument prefix, never /work/foo-other or /other/work/foo.
+        pattern = r'(?<![^\s=\x22\x27])'+re.escape(prefix)+r'(?=/|$|[\s\x22\x27;])'
+        body = re.sub(pattern, lambda _: chr(0)+str(i)+chr(0), body)
+    return match[1]+body
+
+
+def compare_headers(a: pysam.VariantFile, b: pysam.VariantFile, pairs: list) -> list:
+    result=[]; sides=[str(v.header).splitlines() for v in (a,b)]
+    dates=[[line for line in side if line.startswith('##fileDate=')] for side in sides]
+    if dates[0]!=dates[1]: result.append(dict(field='fileDate',left=dates[0],right=dates[1]))
+    first,second=([line for line in side if not line.startswith('##fileDate=')] for side in sides)
+    for x,y in itertools.zip_longest(first,second):
+        if x==y: continue
+        if x is None or y is None or command_line(x,pairs,0)!=command_line(y,pairs,1):
+            raise ValueError(f'VCF declaration/sample mismatch: {x!r} != {y!r}')
+        result.append(dict(field='bcftools_command_provenance',left=x,right=y))
+    return result
 
 
 def signature(r: pysam.VariantRecord) -> bytes:
@@ -42,10 +74,10 @@ def signature(r: pysam.VariantRecord) -> bytes:
     return (str(r).rstrip('\n')+'\x00'+repr(typed)+'\n').encode()
 
 
-def vcfs(left: Path,right: Path,indexed: bool,original: bool=False) -> dict:
+def vcfs(left: Path,right: Path,indexed: bool,original: bool=False, workdir_pairs: list | None=None) -> dict:
     per={}; states=Counter(); repeated=conflict=0; prev=None; seen={}; number=0
     with pysam.VariantFile(left) as a,pysam.VariantFile(right) as b:
-        if header(a)!=header(b): raise ValueError(f'VCF declaration/sample mismatch: {left}, {right}')
+        waivers=compare_headers(a,b,workdir_pairs or [])
         for number,(x,y) in enumerate(itertools.zip_longest(a,b),1):
             if x is None or y is None: raise ValueError(f'VCF multiplicity at record {number}')
             key=(x.contig,x.pos); data=signature(x)
@@ -66,7 +98,7 @@ def vcfs(left: Path,right: Path,indexed: bool,original: bool=False) -> dict:
                     for rec in src.fetch(chrom): n+=1; h.update(signature(rec))
                     expected=per.get(chrom,[0,hashlib.sha256()]);
                     if n!=expected[0] or h.digest()!=expected[1].digest(): raise ValueError(f'Index/scan mismatch {path}:{chrom}')
-    return dict(records=number,contigs={c:v[0] for c,v in per.items()},states=states,duplicate_exact_keys=repeated,conflicting_gt_repetitions=conflict)
+    return dict(header_waivers=waivers,records=number,contigs={c:v[0] for c,v in per.items()},states=states,duplicate_exact_keys=repeated,conflicting_gt_repetitions=conflict)
 
 
 def main() -> None:
@@ -86,9 +118,9 @@ def main() -> None:
                 ix=[q for ext in ('.csi','.tbi') if (q:=Path(str(z)+ext)).is_file()];
                 if not ix: raise ValueError(f'Missing index: {z}')
                 files.extend(ix)
-        identity={str(z.resolve()):sha(z) for z in files}; identity['audit_code']=sha(Path(__file__))
+        identity={str(z.resolve()):sha(z) for z in files}; identity['audit_code']=sha(Path(__file__)); identity['workdir_pairs']=cfg.get('workdir_pairs',[])
         if key in done and done[key]['identity']==identity: continue
-        if mode in ('indexed','vcf'): result=vcfs(x,y,mode=='indexed',name=='vbt_original')
+        if mode in ('indexed','vcf'): result=vcfs(x,y,mode=='indexed',name=='vbt_original',cfg.get('workdir_pairs',[]))
         elif mode=='json':
             if json.loads(x.read_text())!=json.loads(y.read_text()): raise ValueError(f'JSON mismatch {key}')
             result={}
@@ -100,6 +132,7 @@ def main() -> None:
             result={}
         else: raise ValueError(f'Unknown comparison type {mode}')
         done[key]=dict(identity=identity,result=result); tmp=state.with_suffix('.partial'); tmp.write_text(json.dumps(done,indent=2)); tmp.replace(state)
+    (a.output/'header-waivers.json').write_text(json.dumps({k:done[k]['result']['header_waivers'] for k in sorted(ids) if done[k]['result'].get('header_waivers')},indent=2))
     for t in TOOLS:
         m=json.loads(Path(left[f'json:{t}.metrics']).read_text()); counts=Counter(done[f'indexed:{t}']['result']['states'])
         if t=='vbt':
