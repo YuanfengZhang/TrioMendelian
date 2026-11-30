@@ -39,7 +39,7 @@ process RUN_INFO {
         xy_policy_version   : 'xy-native-v1',
         ypar_masked_declaration: meta.ypar_masked,
         evaluation_method   : meta.type == 'sm' ? 'forked_native_annotations' : 'independent_python_sitewise_after_sv_merge',
-        xy_tools_image      : params.xy_tools_image ?: 'triomendelian:local',
+        native_tools_image  : 'triomendelian:local',
         declaration_verified: false,
         par_beds            : parBeds.collect { it.toString() }
     ]).bytes.encodeBase64().toString()

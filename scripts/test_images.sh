@@ -8,7 +8,7 @@ git check-ignore -q .local/probe || { echo '.local must be ignored' >&2; exit 1;
 base="${IMAGE_TEST_DIR:-$root/.local/validation/image-tests}"
 mkdir -p "$base" "$base/.tmp"
 export TMPDIR="$base/.tmp"
-xy_image="${XY_TOOLS_IMAGE:-triomendelian:local}"
+readonly xy_image=triomendelian:local
 # Refuse an implicit pull: image acceptance must use an existing local build.
 docker image inspect "$xy_image" >/dev/null
 happy='ghcr.io/yuanfengzhang/hap.py:v0.3.16-alpha'

@@ -40,6 +40,10 @@ RUN cd /src/rtg-tools && ant -Drtg.vcs.commit.revision="$RTG_SHA" rtg-tools.jar 
 # VBT must use headers and libraries from one fixed htslib build.
 RUN cd /src/vbt-htslib && autoreconf -i && ./configure --prefix=/opt/vbt-htslib --disable-libcurl && \
     make -j2 && make install
+COPY --from=stratify-src /count.c /src/stratify-count/count.c
+RUN cc -std=c11 -O3 -Wall -Wextra -Werror -I/opt/vbt-htslib/include /src/stratify-count/count.c \
+    -L/opt/vbt-htslib/lib -lhts -pthread -o /opt/xy-tools/bin/stratify-count-native && \
+    ln -s stratify-count-native /opt/xy-tools/bin/stratify-count
 # The fork builds repo-root vbt against the explicit htslib prefix.
 RUN cd /src/vbt && make -j2 HTSLIB_PREFIX=/opt/vbt-htslib && \
     cp vbt /opt/xy-tools/bin/

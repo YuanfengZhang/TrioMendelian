@@ -69,10 +69,6 @@
       "default": false,
       "description": "Input VCF Y-PAR masking declaration; not inferred from FASTA. False omits native flag. Requires par-dir when true."
     },
-    "xy-tools-image": {
-      "type": "string",
-      "description": "Locally validated unified fork image with immutable tag or digest; no published image is assumed."
-    },
     "regions": {
       "type": "string",
       "description": "Regions to restrict analysis to, given as a bcftools target expression such as chr1:10000-20000. Not a BED path."

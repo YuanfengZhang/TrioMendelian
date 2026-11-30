@@ -3,4 +3,4 @@
 ["ghcr.io/yuanfengzhang/hap.py:v0.3.16-alpha"] sha256:264846dd08b307836a43a7e54ebb30760f3c6a30fab9d5238087ca8dcba679a6 ["ghcr.io/yuanfengzhang/hap.py@sha256:bb1bfade63d8af72c159170663cd77ed8f45d850525ff6987ebcc7f87b4eb15c"]
 ["quay.io/biocontainers/survivor:1.0.7--h9a82719_1"] sha256:2abed6ee529ede00d41c034b39272a7346265a5332c1ddc3c6bc9bec885ae1dc ["quay.io/biocontainers/survivor@sha256:1ba2593f90a462a78e3bdff6564c056b904221ed808770407993304653b38d6a"]
 ["quay.io/biocontainers/truvari:5.4.0--pyhdfd78af_0"] sha256:c6ad95701b7362b463f9aea5bdbda44e185224bff00b310b1440b5a32a3b035e ["quay.io/biocontainers/truvari@sha256:99e8fbad20526f6dd3477113cdda6083982fece9e2ea2b9f58016b02ae038ea0"]
-["triomendelian:local"] sha256:cf0abb52dc4d162c848ea30bf3ade598e699895e49ae8e1daa20063fd75bb73b []
+["triomendelian:local"] sha256:d3520ce0cf6d563c882baf6f36b2b9f7367e8f79f83abcf1f916572f3e7a2512 []
