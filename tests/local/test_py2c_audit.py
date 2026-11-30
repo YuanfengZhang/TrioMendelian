@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import pysam
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts'))
 from audit_py2c import vcfs
 
@@ -17,6 +18,23 @@ ROW='chr1\t12\t.\tA\tG,T\t.\tPASS\tN=1\tGT\t0|1\n'
 
 
 class Parity(unittest.TestCase):
+    def test_literal_explicit_end(self) -> None:
+        # pysam hides END in rec.info even though the literal INFO token survives.
+        header = HEADER.replace('#CHROM', '##INFO=<ID=END,Number=1,Type=Integer,Description="End">\n#CHROM')
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = [Path(tmp)/name for name in ('explicit.vcf', 'absent.vcf')]
+            for path, body in zip(paths, (ROW.replace('N=1', 'N=1;END=12'), ROW)):
+                path.write_text(header + body)
+            for pair in (paths, [Path(pysam.tabix_index(str(p), preset='vcf', keep_original=True)) for p in paths]):
+                for path in pair:
+                    with pysam.VariantFile(path) as reader:
+                        rec = next(reader)
+                        self.assertEqual(rec.stop, 12)
+                        self.assertEqual(dict(rec.info), {'N': 1})
+                for left, right in (pair, pair[::-1]):
+                    with self.assertRaisesRegex(ValueError, 'VCF record 1'):
+                        vcfs(left, right, False)
+
     def test_mutations(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             a,b=Path(tmp)/'a.vcf',Path(tmp)/'b.vcf'; first=ROW; second=ROW.replace('0|1','1|2'); a.write_text(HEADER+first+second)
