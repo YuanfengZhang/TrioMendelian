@@ -1,0 +1,602 @@
+{
+    "synthetic trio": {
+        "content": [
+            {
+                "annotated": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "bcftools"
+                        },
+                        {
+                            "name": "trio.annotated.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother\tfather\tchild",
+                                "chr1\t1000\t.\tG\tA\t60\tPASS\tAN=6;AC=1;MERR=1;MGOOD=0;MMISS=0;MNORULE=0;MC_STATUS=violation;MC_REASON=native_MERR;MC_TOOL=bcftools\tGT\t0/0\t0/0\t0/1",
+                                "chr1\t1500\t.\tT\tA\t60\tPASS\tAN=6;AC=4;MERR=0;MGOOD=1;MMISS=0;MNORULE=0;MC_STATUS=consistent;MC_REASON=native_MERR;MC_TOOL=bcftools\tGT\t1/1\t0/1\t0/1",
+                                "chr1\t2000\t.\tG\tA\t60\tPASS\tAN=4;AC=2;MERR=0;MGOOD=0;MMISS=1;MNORULE=0;MC_STATUS=not_evaluable;MC_REASON=missing_GT;MC_TOOL=bcftools\tGT\t0/1\t0/1\t./.",
+                                "chr1\t2500\t.\tC\tA\t60\tPASS\tAN=6;AC=5;MERR=1;MGOOD=0;MMISS=0;MNORULE=0;MC_STATUS=violation;MC_REASON=native_MERR;MC_TOOL=bcftools\tGT\t1/1\t1/1\t0/1",
+                                "chr1\t500\t.\tG\tA\t60\tPASS\tAN=6;AC=2;MERR=0;MGOOD=1;MMISS=0;MNORULE=0;MC_STATUS=consistent;MC_REASON=native_MERR;MC_TOOL=bcftools\tGT\t0/1\t0/0\t0/1"
+                            ]
+                        },
+                        {
+                            "name": "trio.annotated.vcf.gz.tbi"
+                        }
+                    ]
+                ],
+                "metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "bcftools"
+                        },
+                        {
+                            "name": "metrics.json",
+                            "content": {
+                                "tool": "bcftools",
+                                "total": 5,
+                                "consistent": 2,
+                                "violation": 2,
+                                "not_evaluable": 1,
+                                "unsupported": 0,
+                                "evaluable": 4,
+                                "consistency_rate": 0.5,
+                                "evaluable_fraction": 0.8,
+                                "missing_policy": "preserve",
+                                "evaluation_method": "forked_native_annotations",
+                                "policy_version": "xy-native-v1",
+                                "native_source_counts": {},
+                                "count_unit": "records",
+                                "strata": {
+                                    "region:autosome": {
+                                        "violation": 2,
+                                        "not_evaluable": 1,
+                                        "consistent": 2
+                                    },
+                                    "type:SNV": {
+                                        "violation": 2,
+                                        "not_evaluable": 1,
+                                        "consistent": 2
+                                    },
+                                    "reason:native_MERR": {
+                                        "violation": 2,
+                                        "consistent": 2
+                                    },
+                                    "reason:missing_GT": {
+                                        "not_evaluable": 1
+                                    },
+                                    "chr1": {
+                                        "not_evaluable": 1,
+                                        "violation": 2,
+                                        "consistent": 2
+                                    }
+                                },
+                                "xy_evaluation": {
+                                    "enabled": false,
+                                    "child_sex": "female",
+                                    "ypar_masked_declaration": false,
+                                    "method": "native_fields_only",
+                                    "beds": [],
+                                    "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                                }
+                            }
+                        }
+                    ]
+                ],
+                "table": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "bcftools"
+                        },
+                        {
+                            "name": "metrics.tsv",
+                            "lines": [
+                                "bcftools\t5\t2\t2\t1\t0\t4\t0.5\t0.8\tpreserve\tforked_native_annotations\txy-native-v1\trecords",
+                                "tool\ttotal\tconsistent\tviolation\tnot_evaluable\tunsupported\tevaluable\tconsistency_rate\tevaluable_fraction\tmissing_policy\tevaluation_method\tpolicy_version\tcount_unit"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "bcftools"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.04.6"
+        },
+        "timestamp": "1970-01-01T00:00:00Z"
+    },
+    "XY inheritance and boundaries in sm adapter": {
+        "content": [
+            {
+                "annotated": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "male",
+                            "tool": "bcftools",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "trio.annotated.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother\tfather\tchild",
+                                "chrX\t1\t.\tA\tC\t60\tPASS\tXY_STATUS=not_evaluable;XY_REASON=unclassified_region;XY_REGION=unclassified;MERR=0;MGOOD=0;MMISS=1;MNORULE=0;MC_STATUS=not_evaluable;MC_REASON=unclassified_region;MC_TOOL=bcftools\tGT\t0/1\t0/1\t0/1",
+                                "chrX\t100\t.\tAA\tA\t60\tPASS\tXY_STATUS=not_evaluable;XY_REASON=boundary_crossing;XY_REGION=unclassified;MERR=0;MGOOD=0;MMISS=1;MNORULE=0;MC_STATUS=not_evaluable;MC_REASON=boundary_crossing;MC_TOOL=bcftools\tGT\t0/1\t0/1\t0/1",
+                                "chrX\t201\t.\tA\tC\t60\tPASS\tXY_STATUS=consistent;XY_REASON=pass;XY_REGION=X_nonPAR;MERR=0;MGOOD=1;MMISS=0;MNORULE=0;MC_STATUS=consistent;MC_REASON=pass;MC_TOOL=bcftools\tGT\t0/1\t.\t1",
+                                "chrX\t250\t.\tA\tC\t60\tPASS\tXY_STATUS=violation;XY_REASON=mendelian_violation;XY_REGION=X_nonPAR;MERR=1;MGOOD=0;MMISS=0;MNORULE=0;MC_STATUS=violation;MC_REASON=mendelian_violation;MC_TOOL=bcftools\tGT\t0/0\t0\t1",
+                                "chrX\t301\t.\tA\tC\t60\tPASS\tXY_STATUS=not_evaluable;XY_REASON=required_gt_missing;XY_REGION=X_nonPAR;MERR=0;MGOOD=0;MMISS=1;MNORULE=0;MC_STATUS=not_evaluable;MC_REASON=required_gt_missing;MC_TOOL=bcftools\tGT\t./.\t0\t1",
+                                "chrX\t40\t.\tA\tC\t60\tPASS\tXY_STATUS=not_evaluable;XY_REASON=par_requires_ypar_masked;XY_REGION=X_PAR;MERR=0;MGOOD=0;MMISS=1;MNORULE=0;MC_STATUS=not_evaluable;MC_REASON=par_requires_ypar_masked;MC_TOOL=bcftools\tGT\t0/1\t0/1\t0/1",
+                                "chrX\t501\t.\tA\tC\t60\tPASS\tXY_STATUS=not_evaluable;XY_REASON=haploid_heterozygous;XY_REGION=X_nonPAR;MERR=0;MGOOD=0;MMISS=1;MNORULE=0;MC_STATUS=not_evaluable;MC_REASON=haploid_heterozygous;MC_TOOL=bcftools\tGT\t0/1\t1\t0/1",
+                                "chrY\t201\t.\tA\tC\t60\tPASS\tXY_STATUS=consistent;XY_REASON=pass;XY_REGION=Y_nonPAR;MERR=0;MGOOD=1;MMISS=0;MNORULE=0;MC_STATUS=consistent;MC_REASON=pass;MC_TOOL=bcftools\tGT\t.\t1\t1",
+                                "chrY\t401\t.\tA\tC\t60\tPASS\tXY_STATUS=violation;XY_REASON=mendelian_violation;XY_REGION=Y_nonPAR;MERR=1;MGOOD=0;MMISS=0;MNORULE=0;MC_STATUS=violation;MC_REASON=mendelian_violation;MC_TOOL=bcftools\tGT\t.\t0\t1"
+                            ]
+                        },
+                        {
+                            "name": "trio.annotated.vcf.gz.tbi"
+                        }
+                    ]
+                ],
+                "metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "male",
+                            "tool": "bcftools",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "metrics.json",
+                            "content": {
+                                "tool": "bcftools",
+                                "total": 9,
+                                "consistent": 2,
+                                "violation": 2,
+                                "not_evaluable": 5,
+                                "unsupported": 0,
+                                "evaluable": 4,
+                                "consistency_rate": 0.5,
+                                "evaluable_fraction": 0.4444444444444444,
+                                "missing_policy": "preserve",
+                                "evaluation_method": "forked_native_annotations",
+                                "policy_version": "xy-native-v1",
+                                "native_source_counts": {},
+                                "count_unit": "records",
+                                "strata": {
+                                    "reason:unclassified_region": {
+                                        "not_evaluable": 1
+                                    },
+                                    "type:SNV": {
+                                        "not_evaluable": 4,
+                                        "violation": 2,
+                                        "consistent": 2
+                                    },
+                                    "chrX": {
+                                        "not_evaluable": 5,
+                                        "consistent": 1,
+                                        "violation": 1
+                                    },
+                                    "region:unclassified": {
+                                        "not_evaluable": 2
+                                    },
+                                    "reason:haploid_heterozygous": {
+                                        "not_evaluable": 1
+                                    },
+                                    "chrY": {
+                                        "consistent": 1,
+                                        "violation": 1
+                                    },
+                                    "reason:required_gt_missing": {
+                                        "not_evaluable": 1
+                                    },
+                                    "type:INDEL": {
+                                        "not_evaluable": 1
+                                    },
+                                    "reason:mendelian_violation": {
+                                        "violation": 2
+                                    },
+                                    "region:X_nonPAR": {
+                                        "consistent": 1,
+                                        "violation": 1,
+                                        "not_evaluable": 2
+                                    },
+                                    "reason:par_requires_ypar_masked": {
+                                        "not_evaluable": 1
+                                    },
+                                    "reason:pass": {
+                                        "consistent": 2
+                                    },
+                                    "reason:boundary_crossing": {
+                                        "not_evaluable": 1
+                                    },
+                                    "region:X_PAR": {
+                                        "not_evaluable": 1
+                                    },
+                                    "region:Y_nonPAR": {
+                                        "consistent": 1,
+                                        "violation": 1
+                                    }
+                                },
+                                "xy_evaluation": {
+                                    "enabled": true,
+                                    "child_sex": "male",
+                                    "ypar_masked_declaration": false,
+                                    "method": "native_fields_only",
+                                    "beds": [
+                                        {
+                                            "file": "chrX_PAR.bed",
+                                            "sha256": "ca24f78f674e3a9d9ccbf202f0bf2074158ec5f58874760ee63e091d1debe7db"
+                                        },
+                                        {
+                                            "file": "chrX_nonPAR.bed",
+                                            "sha256": "1e655246f23e533769e5cd872ea3dcebab3a3495a3a49f54eed8ea4b2e9edb75"
+                                        },
+                                        {
+                                            "file": "chrY_PAR.bed",
+                                            "sha256": "0d6949e2169dc9c7b3573bf1c08450579755f3b4ea7af4710c9615bbcedfd224"
+                                        },
+                                        {
+                                            "file": "chrY_nonPAR.bed",
+                                            "sha256": "6a352c173e784f244b4d5355ae93363acfc8fce805af4a2cdad620cf533c560c"
+                                        }
+                                    ],
+                                    "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                                }
+                            }
+                        }
+                    ]
+                ],
+                "table": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "male",
+                            "tool": "bcftools",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "metrics.tsv",
+                            "lines": [
+                                "bcftools\t9\t2\t2\t5\t0\t4\t0.5\t0.4444444444444444\tpreserve\tforked_native_annotations\txy-native-v1\trecords",
+                                "tool\ttotal\tconsistent\tviolation\tnot_evaluable\tunsupported\tevaluable\tconsistency_rate\tevaluable_fraction\tmissing_policy\tevaluation_method\tpolicy_version\tcount_unit"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "male",
+                            "tool": "bcftools",
+                            "outdir": "<analysis-output-directory>"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.04.6"
+        },
+        "timestamp": "1970-01-01T00:00:00Z"
+    },
+    "XY inheritance and boundaries in sv adapter": {
+        "content": [
+            {
+                "annotated": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "male",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "trio.annotated.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother\tfather\tchild",
+                                "chrX\t1\t.\tA\tC\t60\tPASS\tSUPP_VEC=111;MC_STATUS=not_evaluable;MC_REASON=unclassified_region;MC_TOOL=survivor\tGT\t0/1\t0/1\t0/1",
+                                "chrX\t100\t.\tAA\tA\t60\tPASS\tSUPP_VEC=111;MC_STATUS=not_evaluable;MC_REASON=boundary_crossing;MC_TOOL=survivor\tGT\t0/1\t0/1\t0/1",
+                                "chrX\t201\t.\tA\tC\t60\tPASS\tSUPP_VEC=101;MC_STATUS=consistent;MC_REASON=pass;MC_TOOL=survivor\tGT\t0/1\t./.\t1",
+                                "chrX\t250\t.\tA\tC\t60\tPASS\tSUPP_VEC=111;MC_STATUS=violation;MC_REASON=mendelian_violation;MC_TOOL=survivor\tGT\t0/0\t0\t1",
+                                "chrX\t301\t.\tA\tC\t60\tPASS\tSUPP_VEC=011;MC_STATUS=not_evaluable;MC_REASON=required_gt_missing;MC_TOOL=survivor\tGT\t./.\t0\t1",
+                                "chrX\t40\t.\tA\tC\t60\tPASS\tSUPP_VEC=111;MC_STATUS=not_evaluable;MC_REASON=par_requires_ypar_masked;MC_TOOL=survivor\tGT\t0/1\t0/1\t0/1",
+                                "chrX\t501\t.\tA\tC\t60\tPASS\tSUPP_VEC=111;MC_STATUS=not_evaluable;MC_REASON=haploid_heterozygous;MC_TOOL=survivor\tGT\t0/1\t1\t0/1",
+                                "chrY\t201\t.\tA\tC\t60\tPASS\tSUPP_VEC=011;MC_STATUS=consistent;MC_REASON=pass;MC_TOOL=survivor\tGT\t./.\t1\t1",
+                                "chrY\t401\t.\tA\tC\t60\tPASS\tSUPP_VEC=011;MC_STATUS=violation;MC_REASON=mendelian_violation;MC_TOOL=survivor\tGT\t./.\t0\t1"
+                            ]
+                        },
+                        {
+                            "name": "trio.annotated.vcf.gz.tbi"
+                        }
+                    ]
+                ],
+                "metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "male",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "metrics.json",
+                            "content": {
+                                "tool": "survivor",
+                                "total": 9,
+                                "consistent": 2,
+                                "violation": 2,
+                                "not_evaluable": 5,
+                                "unsupported": 0,
+                                "evaluable": 4,
+                                "consistency_rate": 0.5,
+                                "evaluable_fraction": 0.4444444444444444,
+                                "missing_policy": "preserve",
+                                "evaluation_method": "independent_python_sitewise_after_sv_merge",
+                                "policy_version": "xy-native-v1",
+                                "native_source_counts": {},
+                                "count_unit": "records",
+                                "strata": {
+                                    "reason:unclassified_region": {
+                                        "not_evaluable": 1
+                                    },
+                                    "type:SNV": {
+                                        "not_evaluable": 4,
+                                        "violation": 2,
+                                        "consistent": 2
+                                    },
+                                    "chrX": {
+                                        "not_evaluable": 5,
+                                        "consistent": 1,
+                                        "violation": 1
+                                    },
+                                    "region:unclassified": {
+                                        "not_evaluable": 2
+                                    },
+                                    "reason:haploid_heterozygous": {
+                                        "not_evaluable": 1
+                                    },
+                                    "chrY": {
+                                        "consistent": 1,
+                                        "violation": 1
+                                    },
+                                    "reason:required_gt_missing": {
+                                        "not_evaluable": 1
+                                    },
+                                    "type:INDEL": {
+                                        "not_evaluable": 1
+                                    },
+                                    "reason:mendelian_violation": {
+                                        "violation": 2
+                                    },
+                                    "region:X_nonPAR": {
+                                        "consistent": 1,
+                                        "violation": 1,
+                                        "not_evaluable": 2
+                                    },
+                                    "reason:par_requires_ypar_masked": {
+                                        "not_evaluable": 1
+                                    },
+                                    "reason:pass": {
+                                        "consistent": 2
+                                    },
+                                    "reason:boundary_crossing": {
+                                        "not_evaluable": 1
+                                    },
+                                    "region:X_PAR": {
+                                        "not_evaluable": 1
+                                    },
+                                    "region:Y_nonPAR": {
+                                        "consistent": 1,
+                                        "violation": 1
+                                    }
+                                },
+                                "xy_evaluation": {
+                                    "enabled": true,
+                                    "child_sex": "male",
+                                    "ypar_masked_declaration": false,
+                                    "method": "python_sv",
+                                    "beds": [
+                                        {
+                                            "file": "chrX_PAR.bed",
+                                            "sha256": "ca24f78f674e3a9d9ccbf202f0bf2074158ec5f58874760ee63e091d1debe7db"
+                                        },
+                                        {
+                                            "file": "chrX_nonPAR.bed",
+                                            "sha256": "1e655246f23e533769e5cd872ea3dcebab3a3495a3a49f54eed8ea4b2e9edb75"
+                                        },
+                                        {
+                                            "file": "chrY_PAR.bed",
+                                            "sha256": "0d6949e2169dc9c7b3573bf1c08450579755f3b4ea7af4710c9615bbcedfd224"
+                                        },
+                                        {
+                                            "file": "chrY_nonPAR.bed",
+                                            "sha256": "6a352c173e784f244b4d5355ae93363acfc8fce805af4a2cdad620cf533c560c"
+                                        }
+                                    ],
+                                    "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
+                                }
+                            }
+                        }
+                    ]
+                ],
+                "table": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "male",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "metrics.tsv",
+                            "lines": [
+                                "survivor\t9\t2\t2\t5\t0\t4\t0.5\t0.4444444444444444\tpreserve\tindependent_python_sitewise_after_sv_merge\txy-native-v1\trecords",
+                                "tool\ttotal\tconsistent\tviolation\tnot_evaluable\tunsupported\tevaluable\tconsistency_rate\tevaluable_fraction\tmissing_policy\tevaluation_method\tpolicy_version\tcount_unit"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sv",
+                            "child_sex": "male",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "survivor"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.04.6"
+        },
+        "timestamp": "1970-01-01T00:00:00Z"
+    },
+    "stub wiring": {
+        "content": [
+            {
+                "annotated": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "bcftools"
+                        },
+                        {
+                            "name": "trio.annotated.vcf.gz",
+                            "records": [
+                                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother\tfather\tchild",
+                                "chr1\t1000\t.\tG\tA\t60\tPASS\tAN=6;AC=1;MERR=1;MGOOD=0;MMISS=0;MNORULE=0;MC_STATUS=violation;MC_REASON=native_MERR;MC_TOOL=bcftools\tGT\t0/0\t0/0\t0/1",
+                                "chr1\t1500\t.\tT\tA\t60\tPASS\tAN=6;AC=4;MERR=0;MGOOD=1;MMISS=0;MNORULE=0;MC_STATUS=consistent;MC_REASON=native_MERR;MC_TOOL=bcftools\tGT\t1/1\t0/1\t0/1",
+                                "chr1\t2000\t.\tG\tA\t60\tPASS\tAN=4;AC=2;MERR=0;MGOOD=0;MMISS=1;MNORULE=0;MC_STATUS=not_evaluable;MC_REASON=missing_GT;MC_TOOL=bcftools\tGT\t0/1\t0/1\t./.",
+                                "chr1\t2500\t.\tC\tA\t60\tPASS\tAN=6;AC=5;MERR=1;MGOOD=0;MMISS=0;MNORULE=0;MC_STATUS=violation;MC_REASON=native_MERR;MC_TOOL=bcftools\tGT\t1/1\t1/1\t0/1",
+                                "chr1\t500\t.\tG\tA\t60\tPASS\tAN=6;AC=2;MERR=0;MGOOD=1;MMISS=0;MNORULE=0;MC_STATUS=consistent;MC_REASON=native_MERR;MC_TOOL=bcftools\tGT\t0/1\t0/0\t0/1"
+                            ]
+                        },
+                        {
+                            "name": "trio.annotated.vcf.gz.tbi"
+                        }
+                    ]
+                ],
+                "metrics": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "bcftools"
+                        },
+                        {
+                            "name": "metrics.json",
+                            "content": {
+                                "tool": "bcftools",
+                                "total": 5,
+                                "consistent": 2,
+                                "violation": 2,
+                                "not_evaluable": 1,
+                                "unsupported": 0,
+                                "evaluable": 4,
+                                "consistency_rate": 0.5,
+                                "evaluable_fraction": 0.8,
+                                "missing_policy": "preserve",
+                                "strata": {
+                                    "chr1": {
+                                        "consistent": 2,
+                                        "violation": 2,
+                                        "not_evaluable": 1
+                                    },
+                                    "type:SNV": {
+                                        "consistent": 2,
+                                        "violation": 2,
+                                        "not_evaluable": 1
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                ],
+                "table": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "bcftools"
+                        },
+                        {
+                            "name": "metrics.tsv",
+                            "lines": [
+                                "bcftools\t5",
+                                "tool\ttotal"
+                            ]
+                        }
+                    ]
+                ],
+                "versions": [
+                    [
+                        {
+                            "id": "trio",
+                            "type": "sm",
+                            "child_sex": "female",
+                            "outdir": "<analysis-output-directory>",
+                            "tool": "bcftools"
+                        },
+                        {
+                            "name": "task_versions.yml"
+                        }
+                    ]
+                ]
+            }
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "26.10.0"
+        },
+        "timestamp": "1970-01-01T00:00:00Z"
+    }
+}

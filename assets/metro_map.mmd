@@ -1,10 +1,12 @@
 %%metro title: TrioMendelian
-%%metro style: light
-%%metro diamond_style: symmetric
+%%metro style: nyc-subway
+%%metro mode: light
+%%metro diamond_style: straight
 %%metro line: sm_vbt | SM: VBT | #0570b0
 %%metro line: sm_bcf | SM: bcftools mendelian2 | #7b3294
 %%metro line: sm_rtg | SM: RTG mendelian | #d95f02
 %%metro line: sv | Structural variants | #2db572
+%%metro line: strata | Optional BED stratification | #397670
 %%metro legend: bl
 %%metro file: inputs | VCF, FASTA
 %%metro file: report | TSV, MD
@@ -25,9 +27,16 @@
 %%metro process: split             | TRIOMENDELIAN:SV_HARMONIZE_MERGE:SPLIT_SV
 %%metro process: survivor          | TRIOMENDELIAN:SV_HARMONIZE_MERGE:SURVIVOR_MERGE
 %%metro process: jasmine           | TRIOMENDELIAN:SV_HARMONIZE_MERGE:JASMINE_MERGE
-%%metro process: annotate          | TRIOMENDELIAN:EVALUATE_TRIO:ANNOTATE
+%%metro process: assess          | TRIOMENDELIAN:EVALUATE_TRIO:ASSESS_CONSISTENCY
+%%metro process: bed_prepare       | TRIOMENDELIAN:STRATIFY_PREPARE
+%%metro process: count             | TRIOMENDELIAN:EVALUATE_TRIO:STRATIFY_COUNT
 %%metro process: summary           | TRIOMENDELIAN:EVALUATE_TRIO:SUMMARY
 
+%%metro grid: prep | 0,0,2
+%%metro grid: sm | 1,0
+%%metro grid: sv | 1,1
+%%metro grid: final | 2,0
+%%metro grid: strata_panel | 2,1
 graph LR
     subgraph prep [Preparation]
         %%metro exit: right | sm_vbt, sm_bcf, sm_rtg, sv
@@ -46,6 +55,7 @@ graph LR
         normalize[Decompose & left-align SM]
         rename[Rename samples]
         merge[Merge trio]
+        merged_sm[Merged trio VCF]
         ped[Pedigree]
         _vbt_input[hidden]
         vbt[VBT]
@@ -56,9 +66,10 @@ graph LR
         rename -->|sm_bcf,sm_rtg| merge
         rename -->|sm_vbt| _vbt_input
         _vbt_input -->|sm_vbt| vbt
-        merge -->|sm_bcf| bcf
+        merge -->|sm_bcf,sm_rtg| merged_sm
+        merged_sm -->|sm_bcf| bcf
         ped -->|sm_bcf| bcf
-        merge -->|sm_rtg| rtg
+        merged_sm -->|sm_rtg| rtg
         ped -->|sm_rtg| rtg
     end
 
@@ -70,30 +81,51 @@ graph LR
         split[Split samples]
         survivor[SURVIVOR]
         jasmine[Jasmine]
+        survivor_vcf[SURVIVOR merged VCF]
+        jasmine_vcf[Jasmine merged VCF]
 
         sv_prepare -->|sv| phab
         phab -->|sv| split
         split -->|sv| survivor
         split -->|sv| jasmine
+        survivor -->|sv| survivor_vcf
+        jasmine -->|sv| jasmine_vcf
     end
 
     subgraph final [Evaluation]
         %%metro entry: left | sm_vbt, sm_bcf, sm_rtg, sv
-        annotate[Annotate & evaluate]
+        assess[Assess Mendelian consistency]
+        annotated_vcf[Annotated VCF per tool]
         summary[Summary]
-        run_info[Run provenance]
+        run_info[Run parameters & versions]
         report[ ]
 
-        annotate -->|sm_vbt,sm_bcf,sm_rtg,sv| summary
+        assess -->|sm_vbt,sm_bcf,sm_rtg,sv| summary
+        assess -->|strata| annotated_vcf
         summary -->|sm_vbt,sm_bcf,sm_rtg,sv| run_info
-        run_info -->|sm_vbt,sm_bcf,sm_rtg,sv| report
+        summary -->|sm_vbt,sm_bcf,sm_rtg,sv| report
     end
+
+    subgraph strata_panel [Optional BED stratification]
+        manifest[TSV manifest + BEDs]
+        bed_prepare[Build shared BED index]
+        prebuilt[Existing Parquet index]
+        count[Count overlaps]
+        strata_tsv[One TSV per tool]
+
+        manifest -->|strata| bed_prepare
+        bed_prepare -->|strata| count
+        prebuilt -->|strata| count
+        count -->|strata| strata_tsv
+    end
+
 
     %% Inter-section edges
     prepare_sample -->|sm_vbt,sm_bcf,sm_rtg| normalize
     prepare_sample -->|sv| sv_prepare
-    vbt -->|sm_vbt| annotate
-    bcf -->|sm_bcf| annotate
-    rtg -->|sm_rtg| annotate
-    survivor -->|sv| annotate
-    jasmine -->|sv| annotate
+    vbt -->|sm_vbt| assess
+    bcf -->|sm_bcf| assess
+    rtg -->|sm_rtg| assess
+    survivor_vcf -->|sv| assess
+    jasmine_vcf -->|sv| assess
+    annotated_vcf -->|strata| count

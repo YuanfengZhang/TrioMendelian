@@ -32,6 +32,16 @@ def main() -> None:
     )
     (folder / 'xy.vcf').write_text(header + body)
     (folder / 'xy.original.vcf').write_text(header + body)
+    (folder / 'xy-male.ped').write_text(
+        'trio\tmother\t0\t0\t2\t0\ntrio\tfather\t0\t0\t1\t0\ntrio\tchild\tfather\tmother\t1\t0\n'
+    )
+    sv_header = header.replace('#CHROM', '##INFO=<ID=SUPP_VEC,Number=1,Type=String,Description="Sample support">\n#CHROM')
+    sv_rows = []
+    for row in body.splitlines():
+        fields = row.split('\t')
+        fields[7] = 'SUPP_VEC=' + ''.join('0' if '.' in gt else '1' for gt in fields[9:])
+        sv_rows.append('\t'.join(fields))
+    (folder / 'xy.survivor.vcf').write_text(sv_header + '\n'.join(sv_rows) + '\n')
     empty: str = (root / 'tests/data/modules/sv/jasmine.empty.vcf').read_text()
     for role in ('mother', 'father', 'child'):
         (folder / f'{role}.empty.vcf').write_text(empty)

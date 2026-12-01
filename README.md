@@ -1,30 +1,28 @@
 # TrioMendelian
 
-## Introduction
+TrioMendelian checks whether a child's whole-genome variant calls are compatible with inheritance from the mother and father. Give it three single-sample VCFs and the reference FASTA used to call them. It reports which calls each method could assess, which violated its inheritance rules, and why other calls were left out.
 
-TrioMendelian evaluates Mendelian consistency in whole-genome variant calls from a mother, father, and child. It takes three single-sample VCFs and a reference FASTA and produces annotated VCFs and a consistency report for each selected method.
+![Workflow map showing the small-variant and structural-variant branches](docs/images/triomendelian_metro_map_animated.svg)
 
-![TrioMendelian workflow](docs/images/triomendelian_metro_map_animated.svg)
+## Analysis routes
 
-- **Small variants:** Normalize calls and assess inheritance with VBT, bcftools mendelian2, or RTG mendelian.
-- **Structural variants:** Harmonize sequence-resolved insertions and deletions with Truvari phab, merge with SURVIVOR or Jasmine, and assess inheritance in the merged calls.
+| Input | How the trio is compared |
+| --- | --- |
+| Small variants (`sm`) | Normalize calls against the reference. VBT compares haplotypes; bcftools mendelian2 and RTG mendelian assess merged trio records. |
+| Structural variants (`sv`) | Harmonize sequence-resolved insertions and deletions with Truvari phab. Cluster the harmonized calls with SURVIVOR, Jasmine, or both, then assess inheritance separately for each merger. |
 
-## Usage
+Either route can report counts by BED region. Methods can assess different records, so compare the number evaluable as well as the consistency rate. A violation is not proof of a de novo mutation.
 
-Install Nextflow 25.10 or later and Docker. For small variants, [build the evaluator image](docker/xy-tools/README.md) first. Run from the repository root:
+## Try the pipeline
+
+Install Nextflow 25.10 or later and Docker, then [build the runtime image](docker/triomendelian/README.md). Run the bundled small-variant trio from the repository root:
 
 ```bash
-nextflow run main.nf -profile docker \
-  --fasta reference.fa --mother mother.vcf.gz --father father.vcf.gz \
-  --child child.vcf.gz --outdir results
+nextflow run main.nf -profile test,docker --outdir results/test-sm
 ```
 
-See the [usage guide](docs/usage.md) for samplesheets, tool selection, and sex chromosome analysis.
+Open `results/test-sm/summary.tsv` for one row per evaluator. The synthetic trio tests the workflow, not whole-genome performance or clinical accuracy.
 
-## Pipeline output
-
-Open `results/summary.tsv` for per-method counts and consistency rates. See the [output guide](docs/output.md) for annotated calls, exclusions, and metric definitions.
-
-## Citations
-
-See [CITATIONS.md](CITATIONS.md) for software references.
+- [Usage](docs/usage.md): run your own trio or a samplesheet, select tools, and configure sex chromosomes or BED strata.
+- [Output](docs/output.md): locate annotated calls, check exclusions, and interpret the denominators.
+- [Citations](CITATIONS.md): cite Nextflow and the software used for your analysis.

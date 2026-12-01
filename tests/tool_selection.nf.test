@@ -22,7 +22,6 @@ nextflow_pipeline {
             def metrics = selected.collect { tool ->
                 new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
             }
-            assert metrics.every { it.total == 5 }
             assert snapshot(metrics.sort { it.tool }).match()
             def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
             assert !provenance.contains('VERSION_PLACEHOLDER')
@@ -47,7 +46,6 @@ nextflow_pipeline {
             def metrics = selected.collect { tool ->
                 new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
             }
-            assert metrics.every { it.total == 5 }
             assert snapshot(metrics.sort { it.tool }).match()
             def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
             assert !provenance.contains('VERSION_PLACEHOLDER')
@@ -72,7 +70,6 @@ nextflow_pipeline {
             def metrics = selected.collect { tool ->
                 new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
             }
-            assert metrics.every { it.total == 5 }
             assert snapshot(metrics.sort { it.tool }).match()
             def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
             assert !provenance.contains('VERSION_PLACEHOLDER')
@@ -97,7 +94,6 @@ nextflow_pipeline {
             def metrics = selected.collect { tool ->
                 new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
             }
-            assert metrics.every { it.total == 5 }
             assert snapshot(metrics.sort { it.tool }).match()
             def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
             assert !provenance.contains('VERSION_PLACEHOLDER')
@@ -122,7 +118,6 @@ nextflow_pipeline {
             def metrics = selected.collect { tool ->
                 new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sm/$tool/metrics.json"))
             }
-            assert metrics.every { it.total == 5 }
             assert snapshot(metrics.sort { it.tool }).match()
             def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
             assert !provenance.contains('VERSION_PLACEHOLDER')
@@ -150,7 +145,6 @@ nextflow_pipeline {
             def metrics = selected.collect { tool ->
                 new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
             }
-            assert metrics.every { it.total == 5 }
             assert snapshot(metrics.sort { it.tool }).match()
             def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
             assert !provenance.contains('VERSION_PLACEHOLDER')
@@ -178,11 +172,25 @@ nextflow_pipeline {
             def metrics = selected.collect { tool ->
                 new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
             }
-            assert metrics.every { it.total == 5 }
             assert snapshot(metrics.sort { it.tool }).match()
             def provenance = new File("$outputDir/results/pipeline_info/versions.yml").text
             assert !provenance.contains('VERSION_PLACEHOLDER')
             assert !provenance.contains('1.1.5-standalone')
+        }
+    }
+
+    test('bcftools selection does not run other tools') {
+        when {
+            params {
+                sm_tools = 'bcftools'
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            assert new File("$outputDir/results/sm/bcftools/metrics.json").exists()
+            assert !new File("$outputDir/results/sm/vbt").exists()
+            assert !new File("$outputDir/results/sm/rtgtools").exists()
         }
     }
 }

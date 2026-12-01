@@ -1,0 +1,22 @@
+{
+  "image": "triomendelian:v0.1",
+  "bcftools": {
+    "source": "https://github.com/YuanfengZhang/bcftools",
+    "version": "1.25",
+    "htslib_revision": "36ef0a191cf1c9ec2b2236640384926454a503fe",
+    "htscodecs_revision": "b9fc194f772e45bb0a1f44b08cbf8697a1384bae",
+    "revision": "feaa8bcb7c909f0b2d75116ec9881fd333fdb2ba"
+  },
+  "rtg-tools": {
+    "source": "https://github.com/YuanfengZhang/rtg-tools",
+    "version": "3.13",
+    "revision": "4374d9e00abc5902c59db1e5a53d3bfba8e5722f"
+  },
+  "vbt": {
+    "source": "https://github.com/YuanfengZhang/VBT-TrioAnalysis",
+    "htslib_version": "1.22.1",
+    "htslib_source": "https://github.com/samtools/htslib/releases/download/1.22.1/htslib-1.22.1.tar.bz2",
+    "htslib_source_sha256": "3dfa6eeb71db719907fe3ef7c72cb2ec9965b20b58036547c858c89b58c342f7",
+    "revision": "6b610dea1aa670774afb47fc497c4a12a148981b"
+  }
+}

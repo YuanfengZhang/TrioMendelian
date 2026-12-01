@@ -1,15 +1,23 @@
 process STRATIFY_COUNT {
     tag { "${meta.label}:${meta.tool}" }
-    cpus { params.stratification_workers as int }
+
     input:
     tuple val(meta), path(vcf), path(tbi), path(child, stageAs: 'child.xy.vcf')
-    path index, stageAs: 'intervals.tsv'
+    path index, stageAs: 'bed-index/*'
+
     output:
     tuple val(meta), path('stratification.tsv'), emit: table
+
     script:
     def xy = child ? '--child-xy child.xy.vcf' : ''
-    def workers = Math.min(task.cpus as int, params.stratification_workers as int)
+    def workers = task.cpus as int
     """
-    stratify-count --index intervals.tsv --vcf ${vcf} ${xy} --workers ${workers} --output stratification.tsv
+    set -o pipefail
+    bash "${projectDir}/bin/stratify-index" unpack bed-index/* |
+        stratify-count \\
+            --index /dev/stdin \\
+            --vcf ${vcf} ${xy} \\
+            --workers ${workers} \\
+            --output stratification.tsv
     """
 }

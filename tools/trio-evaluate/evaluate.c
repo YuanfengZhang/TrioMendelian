@@ -1,8 +1,8 @@
 #include "vbt.h"
 
 KHASH_MAP_INIT_STR(counts, uint64_t)
-static void count(khash_t(counts) * counts, const char *group,
-                  const char *label, const char *state) {
+static void count(khash_t(counts) * counts, const char *group, const char *label,
+                  const char *state) {
   kstring_t key = {0, 0, NULL};
   CHECK(ksprintf(&key, "%s%s\t%s", group, label, state) >= 0);
   int added;
@@ -19,8 +19,7 @@ static int autosome(const char *s) {
     return 0;
   if (!s[1])
     return 1;
-  return (s[0] == '1' || s[0] == '2') && s[1] >= '0' &&
-         s[1] <= (s[0] == '1' ? '9' : '2') && !s[2];
+  return (s[0] == '1' || s[0] == '2') && s[1] >= '0' && s[1] <= (s[0] == '1' ? '9' : '2') && !s[2];
 }
 /* MCP truth follows the Python scalar FORMAT contract (missing is false). */
 static int mismatch(Input *v) {
@@ -41,8 +40,7 @@ static int mismatch(Input *v) {
     int n = bcf_get_format_int32(v->h, v->r, "MCP", &a, &cap);
     CHECK(n > 0);
     for (int i = 0; i < n; i++)
-      truth |= a[i] != bcf_int32_missing && a[i] != bcf_int32_vector_end &&
-               a[i] != 0;
+      truth |= a[i] != bcf_int32_missing && a[i] != bcf_int32_vector_end && a[i] != 0;
     free(a);
   } else
     fail("unexpected MCP type");
@@ -53,8 +51,7 @@ static void header(Input *v, const char *name, const char *desc) {
   if (bcf_hdr_idinfo_exists(v->h, BCF_HL_INFO, id))
     return;
   kstring_t s = {0, 0, NULL};
-  CHECK(ksprintf(&s, "##INFO=<ID=%s,Number=1,Type=String,Description=\"%s\">",
-                 name, desc) >= 0);
+  CHECK(ksprintf(&s, "##INFO=<ID=%s,Number=1,Type=String,Description=\"%s\">", name, desc) >= 0);
   CHECK(!bcf_hdr_append(v->h, s.s));
   free(s.s);
 }
@@ -85,8 +82,7 @@ int main(int argc, char **argv) {
   Input v = open_input(argv[1]);
   CHECK(bcf_hdr_nsamples(v.h) == 3);
   const char *tool = argv[3];
-  int vbt = EQ(tool, "vbt"), bc = EQ(tool, "bcftools"),
-      rtg = EQ(tool, "rtgtools"),
+  int vbt = EQ(tool, "vbt"), bc = EQ(tool, "bcftools"), rtg = EQ(tool, "rtgtools"),
       sv = EQ(tool, "survivor") || EQ(tool, "jasmine");
   Original o = {.path = vbt && *argv[4] ? argv[4] : NULL, .dbpath = argv[5]};
   if (o.path)
@@ -135,9 +131,8 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 3; i++)
           for (int j = 0; j < nw; j++) {
             int k = v.role[i];
-            a[k * nw + j] =
-                vec[i] == '0' ? (j < 2 ? 0 : bcf_int32_vector_end)
-                              : (j < w ? gt[k * w + j] : bcf_int32_vector_end);
+            a[k * nw + j] = vec[i] == '0' ? (j < 2 ? 0 : bcf_int32_vector_end)
+                                          : (j < w ? gt[k * w + j] : bcf_int32_vector_end);
           }
         free(gt);
         gt = a;
@@ -147,8 +142,7 @@ int main(int argc, char **argv) {
       }
       free(vec);
     }
-    const char *state = "not_evaluable", *why = "missing_GT",
-               *region = "autosome";
+    const char *state = "not_evaluable", *why = "missing_GT", *region = "autosome";
     int len[3] = {0}, missing = 0;
     for (int i = 0; i < 3; i++) {
       for (int j = 0; j < w; j++) {
@@ -201,9 +195,8 @@ int main(int argc, char **argv) {
           CHECK((last_decision = strdup(reply)));
         }
       } else
-        strcpy(
-            reply,
-            last_decision); // Same saved reply, buffer is still large enough.
+        strcpy(reply,
+               last_decision); // Same saved reply, buffer is still large enough.
       char *p = strchr(reply, '\t');
       CHECK(p);
       *p++ = 0;
@@ -224,18 +217,14 @@ int main(int argc, char **argv) {
         why = "non_diploid";
       } else if (vbt) {
         int md = integer(&v, "MD");
-        state = md == 1   ? "consistent"
-                : md == 2 ? "violation"
-                          : "not_evaluable";
+        state = md == 1 ? "consistent" : md == 2 ? "violation" : "not_evaluable";
         why = "native_MD";
       } else if (bc) {
         bcf_info_t *e = bcf_get_info(v.h, r, "MERR");
         if (!e)
           why = "native_annotation_absent";
         else {
-          state = (e->type == BCF_BT_NULL || integer(&v, "MERR"))
-                      ? "violation"
-                      : "consistent";
+          state = (e->type == BCF_BT_NULL || integer(&v, "MERR")) ? "violation" : "consistent";
           why = "native_MERR";
         }
       } else if (rtg) {
@@ -250,12 +239,10 @@ int main(int argc, char **argv) {
         }
       } else {
         int good = 0;
-        int c0 = bcf_gt_allele(gt[v.role[2] * w]),
-            c1 = bcf_gt_allele(gt[v.role[2] * w + 1]);
+        int c0 = bcf_gt_allele(gt[v.role[2] * w]), c1 = bcf_gt_allele(gt[v.role[2] * w + 1]);
         for (int i = 0; i < 2; i++)
           for (int j = 0; j < 2; j++) {
-            int m = bcf_gt_allele(gt[v.role[0] * w + i]),
-                f = bcf_gt_allele(gt[v.role[1] * w + j]);
+            int m = bcf_gt_allele(gt[v.role[0] * w + i]), f = bcf_gt_allele(gt[v.role[1] * w + j]);
             good |= (m == c0 && f == c1) || (m == c1 && f == c0);
           }
         state = good ? "consistent" : "violation";

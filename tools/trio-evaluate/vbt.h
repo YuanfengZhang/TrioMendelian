@@ -13,10 +13,10 @@ static void fail(const char *message) {
   fprintf(stderr, "trio-evaluate: %s\n", message);
   exit(1);
 }
-#define CHECK(x)                                                               \
-  do {                                                                         \
-    if (!(x))                                                                  \
-      fail(#x);                                                                \
+#define CHECK(x)                                                                                   \
+  do {                                                                                             \
+    if (!(x))                                                                                      \
+      fail(#x);                                                                                    \
   } while (0)
 #define EQ(a, b) (!strcmp((a), (b)))
 static const char *roles[] = {"mother", "father", "child"};
@@ -96,10 +96,9 @@ static GT *load_gt(Input *v) {
   for (int i = 0; i < 3; i++)
     for (int j = 0; j < w; j++) {
       int a = n > 0 ? x[v->role[i] * w + j] : bcf_gt_missing;
-      g->a[i * w + j] =
-          a == bcf_int32_vector_end
-              ? a
-              : (bcf_gt_is_missing(a) ? 0 : bcf_gt_unphased(bcf_gt_allele(a)));
+      g->a[i * w + j] = a == bcf_int32_vector_end
+                            ? a
+                            : (bcf_gt_is_missing(a) ? 0 : bcf_gt_unphased(bcf_gt_allele(a)));
     }
   free(x);
   return g;
@@ -115,8 +114,7 @@ static void clear_site(Original *o) {
 /* Both keys use the original dictionary RID, zero-based position, and ordered
  * alleles. */
 static void disk_index(Original *o) {
-  fprintf(stderr,
-          "trio-evaluate: input order differs; using on-disk VBT mapping\n");
+  fprintf(stderr, "trio-evaluate: input order differs; using on-disk VBT mapping\n");
   clear_site(o);
   close_input(&o->v);
   o->v = open_input(o->path);
@@ -127,23 +125,22 @@ static void disk_index(Original *o) {
                      "KEY(r,p,k)) WITHOUT ROWID; BEGIN",
                      NULL, NULL, NULL) == SQLITE_OK);
   sqlite3_stmt *ins;
-  CHECK(sqlite3_prepare_v2(o->db, "INSERT OR REPLACE INTO gt VALUES(?,?,?,?)",
-                           -1, &ins, NULL) == SQLITE_OK);
+  CHECK(sqlite3_prepare_v2(o->db, "INSERT OR REPLACE INTO gt VALUES(?,?,?,?)", -1, &ins, NULL) ==
+        SQLITE_OK);
   while (advance(&o->v)) {
     char *k = alleles(o->v.r);
     GT *g = load_gt(&o->v);
     CHECK(sqlite3_bind_int(ins, 1, o->v.r->rid) == SQLITE_OK &&
           sqlite3_bind_int64(ins, 2, o->v.r->pos) == SQLITE_OK &&
           sqlite3_bind_text(ins, 3, k, -1, free) == SQLITE_OK &&
-          sqlite3_bind_blob64(ins, 4, g,
-                              sizeof(*g) + 3ULL * g->n * sizeof(int32_t),
-                              free) == SQLITE_OK);
+          sqlite3_bind_blob64(ins, 4, g, sizeof(*g) + 3ULL * g->n * sizeof(int32_t), free) ==
+              SQLITE_OK);
     CHECK(sqlite3_step(ins) == SQLITE_DONE && sqlite3_reset(ins) == SQLITE_OK);
   }
   CHECK(sqlite3_finalize(ins) == SQLITE_OK);
   CHECK(sqlite3_exec(o->db, "COMMIT", NULL, NULL, NULL) == SQLITE_OK);
-  CHECK(sqlite3_prepare_v2(o->db, "SELECT g FROM gt WHERE r=? AND p=? AND k=?",
-                           -1, &o->get, NULL) == SQLITE_OK);
+  CHECK(sqlite3_prepare_v2(o->db, "SELECT g FROM gt WHERE r=? AND p=? AND k=?", -1, &o->get,
+                           NULL) == SQLITE_OK);
 }
 /* Verify the entire original before trusting a merge: a late duplicate can
  * override an early match. */
@@ -186,8 +183,7 @@ static const GT *lookup(Original *o, Input *q) {
   char *k = alleles(q->r);
   if (o->db) {
     sqlite3_stmt *s = o->get;
-    CHECK(sqlite3_reset(s) == SQLITE_OK &&
-          sqlite3_bind_int(s, 1, rid) == SQLITE_OK &&
+    CHECK(sqlite3_reset(s) == SQLITE_OK && sqlite3_bind_int(s, 1, rid) == SQLITE_OK &&
           sqlite3_bind_int64(s, 2, pos) == SQLITE_OK &&
           sqlite3_bind_text(s, 3, k, -1, free) == SQLITE_OK);
     int rc = sqlite3_step(s);

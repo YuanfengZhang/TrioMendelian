@@ -86,7 +86,7 @@
     },
     "max-memory": {
       "type": "string",
-      "default": "55410065408 B",
+      "default": "64 GB",
       "description": "Shared local-executor memory budget and hard per-task memory upper bound. RTG or Jasmine requires at least 2 GB for heap and non-heap headroom."
     },
     "sv-min-size": {
@@ -205,12 +205,7 @@
     },
     "stratification": {
       "type": "string",
-      "description": "Manifest of label and BED path pairs."
-    },
-    "stratification-workers": {
-      "type": "integer",
-      "minimum": 1,
-      "default": 1
+      "description": "TSV manifest or prebuilt project LZ4 Parquet index."
     }
   },
   "oneOf": [

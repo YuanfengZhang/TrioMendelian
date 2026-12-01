@@ -19,8 +19,10 @@ workflow TRIOMENDELIAN {
     main:
     def gate = csvGate
     def index = Channel.empty()
-    if (strata) {
-        STRATIFY_PREPARE(strata.manifest, strata.beds, file("${projectDir}/bin/stratify_prepare.py"))
+    if (strata?.index) {
+        index = Channel.value(strata.index)
+    } else if (strata) {
+        STRATIFY_PREPARE(strata.manifest, strata.beds, file("${projectDir}/bin/stratify_prepare.py"), file("${projectDir}/bin/parallel_prepare.py"))
         index = STRATIFY_PREPARE.out.index.first()
         gate = csvGate.combine(index).map { ignored, prepared -> true }.first()
     }

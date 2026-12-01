@@ -13,24 +13,40 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.4,
                     "missing_policy": "preserve",
+                    "evaluation_method": "independent_python_sitewise_after_sv_merge",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
+                        "region:autosome": {
+                            "not_evaluable": 3,
+                            "violation": 1,
+                            "consistent": 1
+                        },
+                        "reason:transmission": {
+                            "consistent": 1,
+                            "violation": 1
+                        },
+                        "reason:missing_GT": {
+                            "not_evaluable": 3
+                        },
                         "chr1": {
                             "not_evaluable": 3,
                             "consistent": 1,
                             "violation": 1
                         },
                         "type:INS": {
+                            "violation": 1,
                             "not_evaluable": 3,
-                            "consistent": 1,
-                            "violation": 1
+                            "consistent": 1
                         }
                     },
                     "xy_evaluation": {
                         "enabled": false,
-                        "gender": "female",
-                        "beds": [
-
-                        ],
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "python_sv",
+                        "beds": [],
                         "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 },
@@ -45,32 +61,49 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.4,
                     "missing_policy": "preserve",
+                    "evaluation_method": "independent_python_sitewise_after_sv_merge",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
+                        "region:autosome": {
+                            "not_evaluable": 3,
+                            "violation": 1,
+                            "consistent": 1
+                        },
+                        "reason:transmission": {
+                            "consistent": 1,
+                            "violation": 1
+                        },
+                        "reason:missing_GT": {
+                            "not_evaluable": 3
+                        },
                         "chr1": {
                             "not_evaluable": 3,
                             "consistent": 1,
                             "violation": 1
                         },
                         "type:INS": {
+                            "violation": 1,
                             "not_evaluable": 3,
-                            "consistent": 1,
-                            "violation": 1
+                            "consistent": 1
                         }
                     },
                     "xy_evaluation": {
                         "enabled": false,
-                        "gender": "female",
-                        "beds": [
-
-                        ],
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "python_sv",
+                        "beds": [],
                         "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

@@ -27,4 +27,25 @@ nextflow_pipeline {
             }
         }
     }
+
+    test('Half-open overlapping BED intervals count a missing trio genotype once') {
+        when {
+            params {
+                sm_tools = 'bcftools'
+                stratification = "$projectDir/tests/data/edges/count-regions.tsv"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            def rows = new File("$outputDir/results/sm/bcftools/stratification.tsv").readLines().collect { it.split('\t') as List }
+            def header = rows.remove(0)
+            assert rows.size() == 2
+            def strata = rows.collectEntries { row -> [(row[0]): [header, row].transpose().collectEntries { [(it[0]): it[1]] }] }
+            def hit = strata.missing
+            assert [hit.total, hit.not_evaluable, hit.evaluable, hit.evaluable_fraction.toBigDecimal(), hit.consistency_rate] == ['1', '1', '0', 0, 'NA']
+            def adjacent = strata.adjacent
+            assert [adjacent.total, adjacent.evaluable_fraction, adjacent.consistency_rate] == ['0', 'NA', 'NA']
+        }
+    }
 }

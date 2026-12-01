@@ -1,0 +1,118 @@
+nextflow_process {
+    name 'Module ASSESS_CONSISTENCY'
+    script '../main.nf'
+    process 'ASSESS_CONSISTENCY'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'assess_consistency'
+
+    test('synthetic trio') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir, tool: "bcftools"], file("$projectDir/tests/data/modules/sm/bcftools.vcf.gz"), file("$projectDir/tests/data/modules/sm/merged.vcf.gz")]
+                input[1] = []                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            def metrics = new groovy.json.JsonSlurper().parse(new File(process.out.metrics[0][1].toString()))
+            assert [metrics.total, metrics.consistent, metrics.violation, metrics.not_evaluable, metrics.evaluable, metrics.consistency_rate] == [5, 2, 2, 1, 4, 0.5]
+            assert metrics.strata['reason:missing_GT'] == [not_evaluable: 1]
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('stub wiring') {
+        options '-stub'
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir, tool: "bcftools"], file("$projectDir/tests/data/modules/sm/bcftools.vcf.gz"), file("$projectDir/tests/data/modules/sm/merged.vcf.gz")]
+                input[1] = []                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('XY inheritance and boundaries in sm adapter') {
+
+        setup {
+            run('BCF_MENDEL') {
+                script '../../bcftools/mendelian2/main.nf'
+                process {
+                    """
+                    input[0] = [[id: 'trio', type: 'sm', child_sex: 'male'], file('$projectDir/tests/data/edges/xy.vcf'), [], file('$projectDir/tests/data/edges/xy-male.ped')]
+                    input[1] = ['X', 'Y'].collectMany { chrom -> ['PAR', 'nonPAR'].collect { region -> file("$projectDir/tests/data/edges/chr\${chrom}_\${region}.bed") } }
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = BCF_MENDEL.out.result.map { meta, vcf -> [meta + [outdir: params.outdir], vcf, file("$projectDir/tests/data/edges/xy.original.vcf")] }
+                input[1] = ['X', 'Y'].collectMany { chrom -> ['PAR', 'nonPAR'].collect { region -> file("$projectDir/tests/data/edges/chr\${chrom}_\${region}.bed") } }                """
+            }
+        }
+
+        then {
+            assert process.success
+            def metrics = new groovy.json.JsonSlurper().parse(new File(process.out.metrics[0][1].toString()))
+            assert metrics.total == 9
+            assert metrics.consistent == 2
+            assert metrics.violation == 2
+            assert metrics.not_evaluable == 5
+            assert metrics.unsupported == 0
+            assert metrics.xy_evaluation.enabled
+            TrioSnapshot.assertXYDecisions(process.out.annotated[0][1])
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('XY inheritance and boundaries in sv adapter') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: 'sv', child_sex: 'male', outdir: params.outdir, tool: 'survivor'], file("$projectDir/tests/data/edges/xy.survivor.vcf"), file("$projectDir/tests/data/edges/xy.original.vcf")]
+                input[1] = ['X', 'Y'].collectMany { chrom -> ['PAR', 'nonPAR'].collect { region -> file("$projectDir/tests/data/edges/chr\${chrom}_\${region}.bed") } }                """
+            }
+        }
+
+        then {
+            assert process.success
+            def metrics = new groovy.json.JsonSlurper().parse(new File(process.out.metrics[0][1].toString()))
+            assert metrics.total == 9
+            assert metrics.consistent == 2
+            assert metrics.violation == 2
+            assert metrics.not_evaluable == 5
+            assert metrics.unsupported == 0
+            assert metrics.xy_evaluation.enabled
+            TrioSnapshot.assertXYDecisions(process.out.annotated[0][1])
+            assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+}

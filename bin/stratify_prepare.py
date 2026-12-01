@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Build a tagged interval index using stratify-prepare-sort from PATH."""
+
+from contextlib import nullcontext
 import gzip
 import os
 from pathlib import Path
@@ -23,9 +25,13 @@ def stream_bed(bed: Path, source: str, idx: int, pipe: BinaryIO) -> None:
             if raw.startswith('#') or not raw.strip():
                 continue
             fields = raw.rstrip('\r\n').split('\t', 3)
-            if (len(fields) < 3 or not fields[0].strip() or
-                    not DECIMAL.fullmatch(fields[1]) or not DECIMAL.fullmatch(fields[2]) or
-                    not (lo := int(fields[1])) < (hi := int(fields[2])) <= 2**63 - 1):
+            if (
+                len(fields) < 3
+                or not fields[0].strip()
+                or not DECIMAL.fullmatch(fields[1])
+                or not DECIMAL.fullmatch(fields[2])
+                or not (lo := int(fields[1])) < (hi := int(fields[2])) <= 2**63 - 1
+            ):
                 raise ValueError(f'{source}:{line}: invalid BED interval')
             chrom = fields[0].encode()
             pipe.write(HEADER.pack(len(chrom), lo, hi, idx) + chrom)
@@ -40,8 +46,14 @@ def prepare(manifest: Path, output: Path, beds: list[Path]) -> None:
     rows = manifest.read_text().splitlines()
     if not rows or len(rows) != len(beds):
         raise ValueError('Empty manifest or BED count mismatch')
-    with tempfile.TemporaryDirectory(dir='.', prefix='.stratify-') as work, \
-            tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as out:
+    with (
+        tempfile.TemporaryDirectory(dir='.', prefix='.stratify-') as work,
+        (
+            nullcontext(sys.stdout.buffer)
+            if output == Path('/dev/stdout')
+            else tempfile.NamedTemporaryFile(dir=output.parent, delete=False)
+        ) as out,
+    ):
         try:
             sources: list[str] = []
             for row in rows:
@@ -52,7 +64,9 @@ def prepare(manifest: Path, output: Path, beds: list[Path]) -> None:
                 sources.append(source)
                 out.write(f'L\t{label}\n'.encode())
             out.flush()
-            with subprocess.Popen([kernel], cwd=work, stdin=subprocess.PIPE, stdout=out) as proc:
+            with subprocess.Popen(
+                [kernel], cwd=work, stdin=subprocess.PIPE, stdout=out
+            ) as proc:
                 assert proc.stdin is not None
                 try:
                     for idx, bed in enumerate(beds):
@@ -63,10 +77,13 @@ def prepare(manifest: Path, output: Path, beds: list[Path]) -> None:
                 except BaseException:
                     proc.kill()
                     raise
+            if output == Path('/dev/stdout'):
+                return
             out.close()
             os.replace(out.name, output)
         finally:
-            Path(out.name).unlink(missing_ok=True)
+            if output != Path('/dev/stdout'):
+                Path(out.name).unlink(missing_ok=True)
 
 
 if __name__ == '__main__':

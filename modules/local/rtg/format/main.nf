@@ -27,8 +27,8 @@ process RTG_FORMAT {
 
     """
     mkdir -p .tmp
-    rtg RTG_MEM=${Math.max(1, task.memory.toGiga() - 1)}g \\
-        RTG_JAVA_OPTS="-Djava.io.tmpdir=\$PWD/.tmp" format ${args} \\
+    RTG_MEM=${Math.max(1, task.memory.toGiga() - 1)}g \\
+        RTG_JAVA_OPTS="-Djava.io.tmpdir=\$PWD/.tmp" rtg format ${args} \\
         -o reference.sdf ${fasta}
     detected=\$(rtg version | sed -n 's/^Product: RTG Tools \\([^ ]*\\).*/\\1/p' || true)
     [ -n "\$detected" ] || detected=unavailable

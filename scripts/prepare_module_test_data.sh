@@ -2,8 +2,8 @@
 # Generate small module inputs from the repository's synthetic trio fixtures.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p .work/module-fixtures/tmp
-export TMPDIR="$PWD/.work/module-fixtures/tmp"
+mkdir -p .local/module-fixtures/tmp
+export TMPDIR="$PWD/.local/module-fixtures/tmp"
 for mode in sm sv; do
     args=()
     if [[ "$mode" == sv ]]; then
@@ -14,8 +14,8 @@ for mode in sm sv; do
         )
     fi
     scripts/run_nextflow.sh run main.nf -profile test,docker --type "$mode" \
-        --outdir "$PWD/.work/module-fixtures/$mode" \
-        -work-dir "$PWD/.work/module-fixtures/work-$mode" "${args[@]}"
+        --outdir "$PWD/.local/module-fixtures/$mode" \
+        -work-dir "$PWD/.local/module-fixtures/work-$mode" "${args[@]}"
 done
 PYTHON="${PYTHON:-python}"
 "$PYTHON" - <<'PY'
@@ -26,7 +26,7 @@ root = Path.cwd()
 destination = root / 'tests/data/modules'
 destination.mkdir(parents=True, exist_ok=True)
 for mode in ('sm', 'sv'):
-    source = root / '.work/module-fixtures' / mode
+    source = root / '.local/module-fixtures' / mode
     target = destination / mode
     target.mkdir(exist_ok=True)
     for path in (source / 'preprocess').glob('*.vcf.gz*'):

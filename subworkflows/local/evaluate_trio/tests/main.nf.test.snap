@@ -49,17 +49,41 @@
                                 "consistency_rate": 0.5,
                                 "evaluable_fraction": 0.8,
                                 "missing_policy": "preserve",
+                                "evaluation_method": "forked_native_annotations",
+                                "policy_version": "xy-native-v1",
+                                "native_source_counts": {},
+                                "count_unit": "records",
                                 "strata": {
-                                    "chr1": {
-                                        "consistent": 2,
+                                    "region:autosome": {
                                         "violation": 2,
-                                        "not_evaluable": 1
+                                        "not_evaluable": 1,
+                                        "consistent": 2
                                     },
                                     "type:SNV": {
-                                        "consistent": 2,
                                         "violation": 2,
+                                        "not_evaluable": 1,
+                                        "consistent": 2
+                                    },
+                                    "reason:native_MERR": {
+                                        "violation": 2,
+                                        "consistent": 2
+                                    },
+                                    "reason:missing_GT": {
                                         "not_evaluable": 1
+                                    },
+                                    "chr1": {
+                                        "not_evaluable": 1,
+                                        "violation": 2,
+                                        "consistent": 2
                                     }
+                                },
+                                "xy_evaluation": {
+                                    "enabled": false,
+                                    "child_sex": "female",
+                                    "ypar_masked_declaration": false,
+                                    "method": "native_fields_only",
+                                    "beds": [],
+                                    "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                                 }
                             }
                         }
@@ -76,11 +100,11 @@
                         {
                             "name": "summary.md",
                             "lines": [
-                                "",
-                                "",
                                 "# TrioMendelian",
                                 "- bcftools: consistent=2, violation=2, not_evaluable=1, unsupported=0, rate=0.5",
-                                "Missing calls stay missing; the consistency rate denominator only includes evaluable records. The native tools use different semantics, so values across tools are not directly comparable."
+                                "<blank-line>",
+                                "<blank-line>",
+                                "Missing calls stay missing; the consistency rate denominator only includes evaluable records. Forked native SM annotations and independent merger-plus-Python SV evaluation are reported separately. Tool algorithms differ, so values across tools are not directly comparable. Region and exclusion reason strata remain in per-tool metrics.json."
                             ]
                         }
                     ]
@@ -96,8 +120,8 @@
                         {
                             "name": "summary.tsv",
                             "lines": [
-                                "bcftools\t5\t2\t2\t1\t0\t4\t0.5\t0.8\tpreserve",
-                                "tool\ttotal\tconsistent\tviolation\tnot_evaluable\tunsupported\tevaluable\tconsistency_rate\tevaluable_fraction\tmissing_policy"
+                                "bcftools\t5\t2\t2\t1\t0\t4\t0.5\t0.8\tpreserve\tforked_native_annotations\txy-native-v1\trecords",
+                                "tool\ttotal\tconsistent\tviolation\tnot_evaluable\tunsupported\tevaluable\tconsistency_rate\tevaluable_fraction\tmissing_policy\tevaluation_method\tpolicy_version\tcount_unit"
                             ]
                         }
                     ]
@@ -114,8 +138,8 @@
                         {
                             "name": "metrics.tsv",
                             "lines": [
-                                "bcftools\t5\t2\t2\t1\t0\t4\t0.5\t0.8\tpreserve",
-                                "tool\ttotal\tconsistent\tviolation\tnot_evaluable\tunsupported\tevaluable\tconsistency_rate\tevaluable_fraction\tmissing_policy"
+                                "bcftools\t5\t2\t2\t1\t0\t4\t0.5\t0.8\tpreserve\tforked_native_annotations\txy-native-v1\trecords",
+                                "tool\ttotal\tconsistent\tviolation\tnot_evaluable\tunsupported\tevaluable\tconsistency_rate\tevaluable_fraction\tmissing_policy\tevaluation_method\tpolicy_version\tcount_unit"
                             ]
                         }
                     ]
@@ -147,9 +171,10 @@
                 ]
             }
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }
