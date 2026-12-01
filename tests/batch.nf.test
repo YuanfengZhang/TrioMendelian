@@ -17,7 +17,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('no analysis rows')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -34,7 +34,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('CSV header')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -51,7 +51,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('CSV header')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -68,7 +68,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('CSV header')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -85,7 +85,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('empty value')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -102,7 +102,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('expected sm or sv')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -119,7 +119,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('child_gender: invalid')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -136,7 +136,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('not a readable regular file')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -153,7 +153,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('overlaps row')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -170,7 +170,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('overlaps batch reports')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -187,7 +187,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('overlaps source/work')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -204,7 +204,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('expected sm or sv')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -221,7 +221,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('must contain exactly one sample')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 
@@ -238,7 +238,7 @@ nextflow_pipeline {
         then {
             assert !workflow.success
             assert workflow.stdout.join('\n').contains('Unterminated CSV quote')
-            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ANNOTATE') }
+            assert !workflow.trace.tasks().any { it.name.contains('PREPARE_SAMPLE') || it.name.contains('PREPARE_REFERENCE') || it.name.contains('ASSESS_CONSISTENCY') }
         }
     }
 

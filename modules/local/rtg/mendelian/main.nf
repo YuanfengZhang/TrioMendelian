@@ -56,7 +56,7 @@ process RTG_MENDEL {
 END_VERSIONS
     sed -i "s/VERSION_PLACEHOLDER/\$detected/" task_versions.yml
     revision=unavailable
-    [ ! -f /opt/xy-tools/revisions/rtg-tools ] || revision=\$(cat /opt/xy-tools/revisions/rtg-tools)
+    [ ! -f /opt/triomendelian/revisions/rtg-tools ] || revision=\$(cat /opt/triomendelian/revisions/rtg-tools)
     printf '  source_revision: "%s"\\n  xy_policy_version: "xy-native-v1"\\n' "\$revision" >> task_versions.yml
     """
 

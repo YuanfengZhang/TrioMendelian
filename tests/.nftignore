@@ -1,5 +1,5 @@
 work/**
-.work/**
+.local/**
 resources/**
 .nextflow/**
 .nf-test/**

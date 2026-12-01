@@ -14,7 +14,9 @@ nextflow_process {
             }
             process {
                 """
-                input[0] = [[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/merged.vcf.gz"), file("$projectDir/tests/data/modules/sm/merged.vcf.gz.tbi"), file("$projectDir/tests/data/modules/trio.ped")]                """
+                input[0] = [[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/merged.vcf.gz"), file("$projectDir/tests/data/modules/sm/merged.vcf.gz.tbi"), file("$projectDir/tests/data/modules/trio.ped")]
+                input[1] = []
+                """
             }
         }
 
@@ -34,7 +36,9 @@ nextflow_process {
             }
             process {
                 """
-                input[0] = [[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/merged.vcf.gz"), file("$projectDir/tests/data/modules/sm/merged.vcf.gz.tbi"), file("$projectDir/tests/data/modules/trio.ped")]                """
+                input[0] = [[id: "trio", type: "sm", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sm/merged.vcf.gz"), file("$projectDir/tests/data/modules/sm/merged.vcf.gz.tbi"), file("$projectDir/tests/data/modules/trio.ped")]
+                input[1] = []
+                """
             }
         }
 

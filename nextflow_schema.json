@@ -69,10 +69,6 @@
       "default": false,
       "description": "Input VCF Y-PAR masking declaration; not inferred from FASTA. False omits native flag. Requires par-dir when true."
     },
-    "xy-tools-image": {
-      "type": "string",
-      "description": "Locally validated unified fork image with immutable tag or digest; no published image is assumed."
-    },
     "regions": {
       "type": "string",
       "description": "Regions to restrict analysis to, given as a bcftools target expression such as chr1:10000-20000. Not a BED path."
@@ -90,7 +86,7 @@
     },
     "max-memory": {
       "type": "string",
-      "default": "55410065408 B",
+      "default": "64 GB",
       "description": "Shared local-executor memory budget and hard per-task memory upper bound. RTG or Jasmine requires at least 2 GB for heap and non-heap headroom."
     },
     "sv-min-size": {
@@ -206,6 +202,10 @@
     "input": {
       "type": "string",
       "description": "CSV with exactly child,mother,father,child_gender,type,outdir columns; each VCF contains one sample. Paths are relative to the CSV parent."
+    },
+    "stratification": {
+      "type": "string",
+      "description": "TSV manifest or prebuilt project LZ4 Parquet index."
     }
   },
   "oneOf": [

@@ -1,3 +1,4 @@
+include { STRATIFY_PREPARE } from '../modules/local/stratify_prepare'
 include { RUN_INFO           } from '../modules/local/run_info'
 include { BATCH_PREFLIGHT    } from '../modules/local/batch_preflight'
 include { PREPARE_TRIO       } from '../subworkflows/local/prepare_trio'
@@ -13,9 +14,19 @@ workflow TRIOMENDELIAN {
     mergers
     parBeds
     csvGate
+    strata
 
     main:
-    BATCH_PREFLIGHT(analyses, analyses.collectMany { row -> ['mother', 'father', 'child'].collect { file(row[it]) } }.unique(), csvGate)
+    def gate = csvGate
+    def index = Channel.empty()
+    if (strata?.index) {
+        index = Channel.value(strata.index)
+    } else if (strata) {
+        STRATIFY_PREPARE(strata.manifest, strata.beds, file("${projectDir}/bin/stratify_prepare.py"), file("${projectDir}/bin/parallel_prepare.py"))
+        index = STRATIFY_PREPARE.out.index.first()
+        gate = csvGate.combine(index).map { ignored, prepared -> true }.first()
+    }
+    BATCH_PREFLIGHT(analyses, analyses.collectMany { row -> ['mother', 'father', 'child'].collect { file(row[it]) } }.unique(), gate)
     rows = Channel.fromList(analyses).combine(BATCH_PREFLIGHT.out.ready.first()).map { meta, ready -> meta }
     samples = rows.flatMap { meta ->
         ['mother', 'father', 'child'].collect { role -> tuple(meta + [role: role], file(meta[role]), '') }
@@ -43,7 +54,7 @@ workflow TRIOMENDELIAN {
         originals = originals.mix(SV_HARMONIZE_MERGE.out.original)
         branchVersions = branchVersions.mix(SV_HARMONIZE_MERGE.out.versions)
     }
-    EVALUATE_TRIO(results, originals, Channel.value(parBeds), tools, mergers)
+    EVALUATE_TRIO(results, originals, Channel.value(parBeds), tools, mergers, index)
     shared = PREPARE_TRIO.out.reference_versions.toList().map { [files: it] }
     sdf = sharedSmVersions.toList().map { [files: it] }
     versions = PREPARE_TRIO.out.versions.mix(branchVersions, EVALUATE_TRIO.out.versions)

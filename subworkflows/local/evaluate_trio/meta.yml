@@ -4,7 +4,7 @@ keywords:
 - trio
 - mendelian
 components:
-- annotate
+- assess_consistency
 - summary
 input:
 - results:

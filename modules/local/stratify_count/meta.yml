@@ -1,0 +1,4 @@
+name: stratify_count
+input: [meta,vcf,tbi,child,index]
+output:
+  table: Stratification table.

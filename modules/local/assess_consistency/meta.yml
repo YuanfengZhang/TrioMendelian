@@ -1,0 +1,70 @@
+name: assess_consistency
+description: Consume native SM XY fields and independently evaluate SV inheritance.
+keywords:
+- trio
+- mendelian
+input:
+- - meta:
+      type: map
+      description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+        added by producers.'
+  - vcf:
+      type: file
+      description: Native VCF, or complete VBT native directory including source XY outputs.
+  - original:
+      type: file
+      description: Original merged trio VCF for exact-allele VBT GT recovery.
+- - parBeds:
+      type: file
+      description: Four X/Y PAR/nonPAR BEDs and optional canonical manifest, or an empty collection.
+output:
+  annotated:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - trio.annotated.vcf.gz:
+        type: file
+        description: Annotated output.
+        pattern: trio.annotated.vcf.gz
+    - trio.annotated.vcf.gz.tbi:
+        type: file
+        description: Annotated output.
+        pattern: trio.annotated.vcf.gz.tbi
+  metrics:
+  - - meta:
+        type: map
+        description: 'Metadata map: sample id and role, or trio id and producing tool.'
+    - metrics.json:
+        type: file
+        description: Metrics output.
+        pattern: metrics.json
+  table:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - metrics.tsv:
+        type: file
+        description: Table output.
+        pattern: metrics.tsv
+  versions:
+  - - meta:
+        type: map
+        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
+          added by producers.'
+    - task_versions.yml:
+        type: file
+        description: Versions output.
+        pattern: task_versions.yml
+notes:
+- 'Local helpers: bin/evaluate_mendelian.py, bin/prepare_native.py, bin/trio_utils.py, bin/xy_inheritance.py'
+- Helper content digests are included in the task script for cache invalidation.
+tools:
+- pysam:
+    description: Consume native SM XY fields and independently evaluate SV inheritance.
+    homepage: https://pysam.readthedocs.io/
+arguments:
+  annotate_sort_args:
+    extension: task.ext.args
+    command: bcftools sort
+    protected_options: -T,--temp-dir,-o,--output,-O,--output-type

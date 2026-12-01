@@ -56,7 +56,7 @@ process BCF_MENDEL {
 END_VERSIONS
     sed -i "s/VERSION_PLACEHOLDER/\$detected/" task_versions.yml
     revision=unavailable
-    [ ! -f /opt/xy-tools/revisions/bcftools ] || revision=\$(cat /opt/xy-tools/revisions/bcftools)
+    [ ! -f /opt/triomendelian/revisions/bcftools ] || revision=\$(cat /opt/triomendelian/revisions/bcftools)
     printf '  source_revision: "%s"\\n  xy_policy_version: "xy-native-v1"\\n' "\$revision" >> task_versions.yml
     """
 

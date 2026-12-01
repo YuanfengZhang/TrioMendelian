@@ -1,6 +1,4 @@
 ["ghcr.io/sacgf/jasmine:sha-8d58486"] sha256:401cf5653d8412b1b172947fe8ce4e0f0b631d1909b14d549fe07b7c58651f4f ["ghcr.io/sacgf/jasmine@sha256:c87a40cfe88b433171dc6e1602d3d5c65a1a4236d15490e1677a7d00f84762f8"]
-["ghcr.io/theboutroslab/rtg-tools:3.13"] sha256:26dfbb80d1932d5cd738251353d48530bf0b5525ca3ac71226a790b7fe892d5a ["ghcr.io/theboutroslab/rtg-tools@sha256:270cd7f2b02531fafde5e604b55c00191af36a935fe43dfd8f8888f19d998d56"]
-["ghcr.io/yuanfengzhang/hap.py:v0.3.16-alpha"] sha256:264846dd08b307836a43a7e54ebb30760f3c6a30fab9d5238087ca8dcba679a6 ["ghcr.io/yuanfengzhang/hap.py@sha256:bb1bfade63d8af72c159170663cd77ed8f45d850525ff6987ebcc7f87b4eb15c"]
 ["quay.io/biocontainers/survivor:1.0.7--h9a82719_1"] sha256:2abed6ee529ede00d41c034b39272a7346265a5332c1ddc3c6bc9bec885ae1dc ["quay.io/biocontainers/survivor@sha256:1ba2593f90a462a78e3bdff6564c056b904221ed808770407993304653b38d6a"]
 ["quay.io/biocontainers/truvari:5.4.0--pyhdfd78af_0"] sha256:c6ad95701b7362b463f9aea5bdbda44e185224bff00b310b1440b5a32a3b035e ["quay.io/biocontainers/truvari@sha256:99e8fbad20526f6dd3477113cdda6083982fece9e2ea2b9f58016b02ae038ea0"]
-["triomendelian:local"] sha256:cf0abb52dc4d162c848ea30bf3ade598e699895e49ae8e1daa20063fd75bb73b []
+["triomendelian:v0.1"] sha256:776ed04ce3b0017158df88d687eb8f14fe16a2816a15bf3c0d708620d8632024 []

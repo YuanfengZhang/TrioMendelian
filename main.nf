@@ -4,10 +4,38 @@ include { TRIOMENDELIAN } from './workflows/triomendelian'
 
 workflow {
     if (params.help) {
-        log.info 'TrioMendelian [--input samples.csv | --mother VCF --father VCF --child VCF --type sm|sv] --fasta FASTA [--sm-tools vbt,bcftools,rtgtools] [--sv-merge survivor,jasmine] [--gender female|male|unknown] [--par-dir DIR] [--ypar-masked true|false] [--xy-tools-image LOCAL_IMAGE] [--phab-align mafft|poa|wfa] [--phab-args OPTIONS] (tool-specific extra arguments also accept process selector ext.args)'
+        log.info 'TrioMendelian [--input samples.csv | --mother VCF --father VCF --child VCF --type sm|sv] --fasta FASTA [--sm-tools vbt,bcftools,rtgtools] [--sv-merge survivor,jasmine] [--gender female|male|unknown] [--par-dir DIR] [--ypar-masked true|false] [--stratification FILE] [--phab-align mafft|poa|wfa] [--phab-args OPTIONS] (tool-specific extra arguments also accept process selector ext.args)'
         log.info 'Tool options: --samtools-faidx-args, --prepare-view-args, --prepare-norm-args, --prepare-sort-args, --bcftools-norm-args, --bcftools-reheader-args, --bcftools-merge-args, --split-norm-args, --annotate-sort-args, --rtg-format-args, --rtg-mendelian-args, --vbt-args, --jasmine-args, --phab-args, --bcftools-mendelian-args, --bcftools-mendelian-plugin-args. Quote each option string. Managed inputs, outputs, sample order, GT rules, threads and PHAB backend cannot be overridden.'
     } else {
-        def aliases = ['sm-tools': 'sm_tools', 'sv-merge': 'sv_merge', 'child-sex': 'child_sex', 'par-dir': 'par_dir', 'ypar-masked': 'ypar_masked', 'xy-tools-image': 'xy_tools_image', 'max-cpus': 'max_cpus', 'max-memory': 'max_memory', 'sv-min-size': 'sv_min_size', 'sv-max-size': 'sv_max_size', 'sv-distance': 'sv_distance', 'phab-align': 'phab_align', 'samtools-faidx-args': 'samtools_faidx_args', 'prepare-view-args': 'prepare_view_args', 'prepare-norm-args': 'prepare_norm_args', 'prepare-sort-args': 'prepare_sort_args', 'bcftools-norm-args': 'bcftools_norm_args', 'bcftools-reheader-args': 'bcftools_reheader_args', 'bcftools-merge-args': 'bcftools_merge_args', 'split-norm-args': 'split_norm_args', 'annotate-sort-args': 'annotate_sort_args', 'rtg-format-args': 'rtg_format_args', 'rtg-mendelian-args': 'rtg_mendelian_args', 'vbt-args': 'vbt_args', 'jasmine-args': 'jasmine_args', 'phab-args': 'phab_args', 'bcftools-mendelian-args': 'bcftools_mendelian_args', 'bcftools-mendelian-plugin-args': 'bcftools_mendelian_plugin_args']
+        def aliases = [
+            'sm-tools'                      : 'sm_tools',
+            'sv-merge'                      : 'sv_merge',
+            'child-sex'                     : 'child_sex',
+            'par-dir'                       : 'par_dir',
+            'ypar-masked'                   : 'ypar_masked',
+            'max-cpus'                      : 'max_cpus',
+            'max-memory'                    : 'max_memory',
+            'sv-min-size'                   : 'sv_min_size',
+            'sv-max-size'                   : 'sv_max_size',
+            'sv-distance'                   : 'sv_distance',
+            'phab-align'                    : 'phab_align',
+            'samtools-faidx-args'           : 'samtools_faidx_args',
+            'prepare-view-args'             : 'prepare_view_args',
+            'prepare-norm-args'             : 'prepare_norm_args',
+            'prepare-sort-args'             : 'prepare_sort_args',
+            'bcftools-norm-args'            : 'bcftools_norm_args',
+            'bcftools-reheader-args'        : 'bcftools_reheader_args',
+            'bcftools-merge-args'           : 'bcftools_merge_args',
+            'split-norm-args'               : 'split_norm_args',
+            'annotate-sort-args'            : 'annotate_sort_args',
+            'rtg-format-args'               : 'rtg_format_args',
+            'rtg-mendelian-args'            : 'rtg_mendelian_args',
+            'vbt-args'                      : 'vbt_args',
+            'jasmine-args'                  : 'jasmine_args',
+            'phab-args'                     : 'phab_args',
+            'bcftools-mendelian-args'       : 'bcftools_mendelian_args',
+            'bcftools-mendelian-plugin-args': 'bcftools_mendelian_plugin_args'
+        ]
         // Nextflow normalizes parameter names; conflict checks must read the CLI before normalization.
         def rawCommand = workflow.commandLine ?: System.getenv('NXF_CLI')
         def cliTokens = TrioInputs.commandTokens(rawCommand)
@@ -83,6 +111,22 @@ workflow {
         ['motherSample', 'fatherSample', 'childSample', 'mother-sample', 'father-sample', 'child-sample'].each { key ->
             if (params.containsKey(key) && params[key] != null) error "Sample selectors are no longer supported; --mother, --father and --child must each contain one VCF sample"
         }
+        def strata = null
+        if (params.stratification != null) {
+            def manifest = TrioInputs.inputFile(params.stratification, launchDir, '--stratification')
+            if (manifest.name.endsWith('.parquet')) {
+                strata = [index: manifest]
+            } else if (manifest.name.endsWith('.tsv')) {
+                def labels = [] as Set
+                def beds = manifest.readLines('UTF-8').withIndex().collect { line, i ->
+                    def fields = line.split('\t', -1)
+                    if (fields.size() != 2 || !fields[0].trim() || !labels.add(fields[0])) error "Invalid or duplicate stratification label at row ${i + 1}"
+                    TrioInputs.inputFile(fields[1], manifest.parent, "Stratification row ${i + 1}")
+                }
+                if (!beds) error 'Empty stratification manifest'
+                strata = [manifest: manifest, beds: beds]
+            } else error 'Expected a .tsv manifest or project .parquet index'
+        }
         def analyses
         def csvGate = Channel.value(true)
         if (params.input) {
@@ -109,7 +153,7 @@ workflow {
                 def row = [records[0], values].transpose().collectEntries { key, value -> [(key): value] }
                 TrioInputs.analysis(row, sheet.toAbsolutePath().parent, index + 2)
             }
-            def sharedInputs = [params.fasta, params.input] + parBeds.collect { it.toString() }
+            def sharedInputs = [params.fasta, params.input] + (strata?.index ? [strata.index] : strata ? [strata.manifest] + strata.beds : []) + parBeds.collect { it.toString() }
             TrioInputs.destinations(analyses, file(params.outdir), projectDir, file(workflow.workDir), sharedInputs)
             // Nextflow's line-based CSV dialect cannot read RFC doubled quotes or embedded newlines.
             // Transport validated cells as Base64, then decode before the whole-sheet channel barrier.
@@ -142,6 +186,6 @@ workflow {
         if (javaSelected && nextflow.util.MemoryUnit.of(params.max_memory.toString()) < 2.GB) {
             error '--max-memory must be at least 2 GB for RTG or Jasmine (1 GB minimum heap plus 1 GB non-heap headroom)'
         }
-        TRIOMENDELIAN(analyses, fasta, tools, mergers, parBeds, csvGate)
+        TRIOMENDELIAN(analyses, fasta, tools, mergers, parBeds, csvGate, strata)
     }
 }

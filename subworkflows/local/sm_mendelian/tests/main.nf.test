@@ -18,6 +18,7 @@ nextflow_workflow {
                     ['mother', 'father', 'child'].collect { role -> file("$projectDir/tests/data/modules/sm/\${role}.vcf.gz.tbi") }])
                 input[1] = Channel.value([file("$projectDir/tests/data/modules/reference.fa"), file("$projectDir/tests/data/modules/reference.fa.fai")])
                 input[2] = ["vbt", "bcftools", "rtgtools"]
+                input[3] = []
                 """
             }
         }

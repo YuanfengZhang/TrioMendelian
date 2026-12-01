@@ -13,15 +13,17 @@
                     "consistency_rate": null,
                     "evaluable_fraction": null,
                     "missing_policy": "preserve",
-                    "strata": {
-
-                    },
+                    "evaluation_method": "independent_python_sitewise_after_sv_merge",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
+                    "strata": {},
                     "xy_evaluation": {
                         "enabled": false,
-                        "gender": "female",
-                        "beds": [
-
-                        ],
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "python_sv",
+                        "beds": [],
                         "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 },
@@ -36,23 +38,26 @@
                     "consistency_rate": null,
                     "evaluable_fraction": null,
                     "missing_policy": "preserve",
-                    "strata": {
-
-                    },
+                    "evaluation_method": "independent_python_sitewise_after_sv_merge",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
+                    "strata": {},
                     "xy_evaluation": {
                         "enabled": false,
-                        "gender": "female",
-                        "beds": [
-
-                        ],
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "python_sv",
+                        "beds": [],
                         "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

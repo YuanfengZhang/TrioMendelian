@@ -1,0 +1,4 @@
+name: stratify_prepare
+input: [manifest,beds,builder]
+output:
+  index: Stratification index.

@@ -29,11 +29,11 @@
                             "name": "bcftools.vcf.gz",
                             "records": [
                                 "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tmother\tfather\tchild",
-                                "chr1\t1000\t.\tG\tA\t60\tPASS\tAN=6;AC=1;MERR=1;MGOOD=0;MMISS=0;MNORULE=0\tGT\t0/0\t0/0\t0/1",
-                                "chr1\t1500\t.\tT\tA\t60\tPASS\tAN=6;AC=4;MERR=0;MGOOD=1;MMISS=0;MNORULE=0\tGT\t1/1\t0/1\t0/1",
-                                "chr1\t2000\t.\tG\tA\t60\tPASS\tAN=4;AC=2;MERR=0;MGOOD=0;MMISS=1;MNORULE=0\tGT\t0/1\t0/1\t./.",
-                                "chr1\t2500\t.\tC\tA\t60\tPASS\tAN=6;AC=5;MERR=1;MGOOD=0;MMISS=0;MNORULE=0\tGT\t1/1\t1/1\t0/1",
-                                "chr1\t500\t.\tG\tA\t60\tPASS\tAN=6;AC=2;MERR=0;MGOOD=1;MMISS=0;MNORULE=0\tGT\t0/1\t0/0\t0/1"
+                                "chr1\t1000\t.\tG\tA\t60\tPASS\tAN=6;AC=1;XY_STATUS=violation;XY_REASON=mendelian_violation;XY_REGION=autosome;MERR=1;MGOOD=0;MMISS=0;MNORULE=0\tGT\t0/0\t0/0\t0/1",
+                                "chr1\t1500\t.\tT\tA\t60\tPASS\tAN=6;AC=4;XY_STATUS=consistent;XY_REASON=pass;XY_REGION=autosome;MERR=0;MGOOD=1;MMISS=0;MNORULE=0\tGT\t1/1\t0/1\t0/1",
+                                "chr1\t2000\t.\tG\tA\t60\tPASS\tAN=4;AC=2;XY_STATUS=not_evaluable;XY_REASON=required_gt_missing;XY_REGION=autosome;MERR=0;MGOOD=0;MMISS=1;MNORULE=0\tGT\t0/1\t0/1\t./.",
+                                "chr1\t2500\t.\tC\tA\t60\tPASS\tAN=6;AC=5;XY_STATUS=violation;XY_REASON=mendelian_violation;XY_REGION=autosome;MERR=1;MGOOD=0;MMISS=0;MNORULE=0\tGT\t1/1\t1/1\t0/1",
+                                "chr1\t500\t.\tG\tA\t60\tPASS\tAN=6;AC=2;XY_STATUS=consistent;XY_REASON=pass;XY_REGION=autosome;MERR=0;MGOOD=1;MMISS=0;MNORULE=0\tGT\t0/1\t0/0\t0/1"
                             ]
                         }
                     ]
@@ -54,9 +54,10 @@
                 ]
             }
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "stub wiring": {
@@ -114,6 +115,7 @@
                 ]
             }
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "26.10.0"

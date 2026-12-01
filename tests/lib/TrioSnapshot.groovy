@@ -22,7 +22,14 @@ class TrioSnapshot {
         File candidate = new File(value.toString())
         if (!candidate.exists()) return value
         if (candidate.isDirectory()) {
-            return [name: candidate.name, entries: candidate.list().sort()]
+            def projection = [name: candidate.name, entries: candidate.list().sort()]
+            // VBT now emits a directory. Keep the trio genotypes and native decisions under test.
+            def trio = candidate.listFiles().findAll { it.name.endsWith('trio.vcf') }
+            if (trio) {
+                assert trio.size() == 1
+                projection.trio = stable(trio.first())
+            }
+            return projection
         }
         if (candidate.name.endsWith('.vcf.gz') || candidate.name.endsWith('.vcf')) {
             InputStream stream = candidate.name.endsWith('.gz') ?
@@ -46,12 +53,35 @@ class TrioSnapshot {
             ]
         }
         if (['.tsv', '.md', '.ped', '.bed', '.fai'].any { candidate.name.endsWith(it) }) {
-            return [name: candidate.name, lines: candidate.readLines().sort()]
+            return [name: candidate.name, lines: candidate.readLines().collect { it == '' ? '<blank-line>' : it }.sort()]
         }
         return [name: candidate.name]
     }
 
+    static void assertXYDecisions(Object path) {
+        def expected = [
+            'chrX:1':   ['not_evaluable', 'unclassified_region'],
+            'chrX:40':  ['not_evaluable', 'par_requires_ypar_masked'],
+            'chrX:100': ['not_evaluable', 'boundary_crossing'],
+            'chrX:201': ['consistent', 'pass'],
+            'chrX:250': ['violation', 'mendelian_violation'],
+            'chrX:301': ['not_evaluable', 'required_gt_missing'],
+            'chrX:501': ['not_evaluable', 'haploid_heterozygous'],
+            'chrY:201': ['consistent', 'pass'],
+            'chrY:401': ['violation', 'mendelian_violation']
+        ]
+        def rows = stable(path).records.findAll { !it.startsWith('#') }
+        assert rows.size() == expected.size()
+        def observed = rows.collectEntries { row ->
+            def fields = row.split('\t')
+            def info = fields[7].split(';').findAll { it.contains('=') }.collectEntries { it.split('=', 2).toList() }
+            [(fields[0] + ':' + fields[1]): [info.MC_STATUS, info.MC_REASON]]
+        }
+        assert observed == expected
+    }
+
     static void assertVersions(Map outputs) {
+        assert outputs.versions
         outputs.versions.each { item ->
             def path = item instanceof Collection && item[0] instanceof Map ? item[1] : item
             String text = new File(path.toString()).text

@@ -1,6 +1,5 @@
 /.local/
 /work/
-/.work/
 /.nextflow/
 /.nextflow.log*
 /.nf-test/

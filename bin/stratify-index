@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Bridge the tagged C counter stream and the portable Parquet index.
+set -euo pipefail
+if [[ $# != 2 || $2 != *.parquet || ! $1 =~ ^(pack|unpack)$ ]]; then
+    echo 'Usage: stratify-index {pack|unpack} FILE.parquet' >&2
+    exit 2
+fi
+exec "${ARROW_PYTHON:-python3}" "$(dirname "$0")/stratify_arrow.py" "$@"

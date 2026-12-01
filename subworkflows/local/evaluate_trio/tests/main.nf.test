@@ -18,6 +18,7 @@ nextflow_workflow {
                 input[2] = []
                 input[3] = ["bcftools"]
                 input[4] = []
+                input[5] = Channel.empty()
                 """
             }
         }

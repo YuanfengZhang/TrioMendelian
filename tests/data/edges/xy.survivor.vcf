@@ -1,0 +1,15 @@
+##fileformat=VCFv4.2
+##contig=<ID=chrX,length=1200>
+##contig=<ID=chrY,length=1200>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##INFO=<ID=SUPP_VEC,Number=1,Type=String,Description="Sample support">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	mother	father	child
+chrX	1	.	A	C	60	PASS	SUPP_VEC=111	GT	0/1	0/1	0/1
+chrX	40	.	A	C	60	PASS	SUPP_VEC=111	GT	0/1	0/1	0/1
+chrX	100	.	AA	A	60	PASS	SUPP_VEC=111	GT	0/1	0/1	0/1
+chrX	201	.	A	C	60	PASS	SUPP_VEC=101	GT	0/1	.	1
+chrX	250	.	A	C	60	PASS	SUPP_VEC=111	GT	0/0	0	1
+chrX	301	.	A	C	60	PASS	SUPP_VEC=011	GT	./.	0	1
+chrX	501	.	A	C	60	PASS	SUPP_VEC=111	GT	0/1	1	0/1
+chrY	201	.	A	C	60	PASS	SUPP_VEC=011	GT	.	1	1
+chrY	401	.	A	C	60	PASS	SUPP_VEC=011	GT	.	0	1

@@ -1,0 +1,25 @@
+nextflow_process {
+    name 'PREPARE_SAMPLE reference boundaries'
+    script '../main.nf'
+    process 'PREPARE_SAMPLE'
+
+    test('retain a variant at the first reference base') {
+        when {
+            params { outdir = "$outputDir/results" }
+            process {
+                """
+                input[0] = [[id: 'first', role: 'child', type: 'sm', outdir: params.outdir], file('$projectDir/tests/data/edges/first-base.vcf'), '']
+                input[1] = [file('$projectDir/tests/data/modules/reference.fa'), file('$projectDir/tests/data/modules/reference.fa.fai')]
+                """
+            }
+        }
+        then {
+            assert process.success
+            def vcf = new File(process.out.vcf[0][1].toString())
+            def records = new java.util.zip.GZIPInputStream(vcf.newInputStream()).withCloseable {
+                it.getText('UTF-8').readLines().findAll { !it.startsWith('#') }
+            }
+            assert records.collect { it.split('\t')[0..1] } == [['chr1', '1']]
+        }
+    }
+}

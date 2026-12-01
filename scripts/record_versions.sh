@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p .work/provenance
+mkdir -p .local/provenance
 mapfile -t images < <("${PYTHON:-python}" - <<'PYTHON'
 from pathlib import Path
 import re
@@ -13,4 +13,4 @@ PYTHON
 )
 for image in "${images[@]}"; do
     docker image inspect "$image" --format '{{json .RepoTags}} {{.Id}} {{json .RepoDigests}}'
-done > .work/provenance/images.txt
+done > .local/provenance/images.txt

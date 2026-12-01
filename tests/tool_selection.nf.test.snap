@@ -13,17 +13,41 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.8,
                     "missing_policy": "preserve",
+                    "evaluation_method": "forked_native_annotations",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
-                        "chr1": {
-                            "consistent": 2,
+                        "region:autosome": {
                             "violation": 2,
-                            "not_evaluable": 1
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "type:SNV": {
-                            "consistent": 2,
                             "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:missing_GT": {
                             "not_evaluable": 1
+                        },
+                        "reason:native_MCV": {
+                            "consistent": 2,
+                            "violation": 2
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "native_fields_only",
+                        "beds": [],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 },
                 {
@@ -37,24 +61,53 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.8,
                     "missing_policy": "preserve",
+                    "evaluation_method": "forked_native_annotations",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {
+                        "mother": {},
+                        "father": {},
+                        "child": {}
+                    },
+                    "count_unit": "autosomal_adapter_records_plus_native_child_xy_source_records",
                     "strata": {
-                        "chr1": {
-                            "consistent": 2,
+                        "region:autosome": {
                             "violation": 2,
-                            "not_evaluable": 1
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "type:SNV": {
-                            "consistent": 2,
                             "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:native_MD": {
+                            "consistent": 2,
+                            "violation": 2
+                        },
+                        "reason:missing_GT": {
                             "not_evaluable": 1
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "native_fields_only",
+                        "beds": [],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "sm: vbt": {
@@ -71,24 +124,53 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.8,
                     "missing_policy": "preserve",
+                    "evaluation_method": "forked_native_annotations",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {
+                        "mother": {},
+                        "father": {},
+                        "child": {}
+                    },
+                    "count_unit": "autosomal_adapter_records_plus_native_child_xy_source_records",
                     "strata": {
-                        "chr1": {
-                            "consistent": 2,
+                        "region:autosome": {
                             "violation": 2,
-                            "not_evaluable": 1
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "type:SNV": {
-                            "consistent": 2,
                             "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:native_MD": {
+                            "consistent": 2,
+                            "violation": 2
+                        },
+                        "reason:missing_GT": {
                             "not_evaluable": 1
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "native_fields_only",
+                        "beds": [],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "sm: rtgtools": {
@@ -105,24 +187,49 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.8,
                     "missing_policy": "preserve",
+                    "evaluation_method": "forked_native_annotations",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
-                        "chr1": {
-                            "consistent": 2,
+                        "region:autosome": {
                             "violation": 2,
-                            "not_evaluable": 1
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "type:SNV": {
-                            "consistent": 2,
                             "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:missing_GT": {
                             "not_evaluable": 1
+                        },
+                        "reason:native_MCV": {
+                            "consistent": 2,
+                            "violation": 2
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "native_fields_only",
+                        "beds": [],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "sm: vbt,bcftools": {
@@ -139,17 +246,41 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.8,
                     "missing_policy": "preserve",
+                    "evaluation_method": "forked_native_annotations",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
-                        "chr1": {
-                            "consistent": 2,
+                        "region:autosome": {
                             "violation": 2,
-                            "not_evaluable": 1
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "type:SNV": {
-                            "consistent": 2,
                             "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:native_MERR": {
+                            "violation": 2,
+                            "consistent": 2
+                        },
+                        "reason:missing_GT": {
                             "not_evaluable": 1
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "native_fields_only",
+                        "beds": [],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 },
                 {
@@ -163,24 +294,53 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.8,
                     "missing_policy": "preserve",
+                    "evaluation_method": "forked_native_annotations",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {
+                        "mother": {},
+                        "father": {},
+                        "child": {}
+                    },
+                    "count_unit": "autosomal_adapter_records_plus_native_child_xy_source_records",
                     "strata": {
-                        "chr1": {
-                            "consistent": 2,
+                        "region:autosome": {
                             "violation": 2,
-                            "not_evaluable": 1
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "type:SNV": {
-                            "consistent": 2,
                             "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:native_MD": {
+                            "consistent": 2,
+                            "violation": 2
+                        },
+                        "reason:missing_GT": {
                             "not_evaluable": 1
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "native_fields_only",
+                        "beds": [],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "sv: jasmine": {
@@ -197,32 +357,49 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.4,
                     "missing_policy": "preserve",
+                    "evaluation_method": "independent_python_sitewise_after_sv_merge",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
+                        "region:autosome": {
+                            "not_evaluable": 3,
+                            "violation": 1,
+                            "consistent": 1
+                        },
+                        "reason:transmission": {
+                            "consistent": 1,
+                            "violation": 1
+                        },
+                        "reason:missing_GT": {
+                            "not_evaluable": 3
+                        },
                         "chr1": {
                             "not_evaluable": 3,
                             "consistent": 1,
                             "violation": 1
                         },
                         "type:INS": {
+                            "violation": 1,
                             "not_evaluable": 3,
-                            "consistent": 1,
-                            "violation": 1
+                            "consistent": 1
                         }
                     },
                     "xy_evaluation": {
                         "enabled": false,
-                        "gender": "female",
-                        "beds": [
-
-                        ],
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "python_sv",
+                        "beds": [],
                         "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "sm: bcftools,rtgtools": {
@@ -239,17 +416,41 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.8,
                     "missing_policy": "preserve",
+                    "evaluation_method": "forked_native_annotations",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
-                        "chr1": {
-                            "consistent": 2,
+                        "region:autosome": {
                             "violation": 2,
-                            "not_evaluable": 1
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "type:SNV": {
-                            "consistent": 2,
                             "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:native_MERR": {
+                            "violation": 2,
+                            "consistent": 2
+                        },
+                        "reason:missing_GT": {
                             "not_evaluable": 1
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "native_fields_only",
+                        "beds": [],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 },
                 {
@@ -263,24 +464,49 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.8,
                     "missing_policy": "preserve",
+                    "evaluation_method": "forked_native_annotations",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
-                        "chr1": {
-                            "consistent": 2,
+                        "region:autosome": {
                             "violation": 2,
-                            "not_evaluable": 1
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "type:SNV": {
-                            "consistent": 2,
                             "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:missing_GT": {
                             "not_evaluable": 1
+                        },
+                        "reason:native_MCV": {
+                            "consistent": 2,
+                            "violation": 2
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
+                    },
+                    "xy_evaluation": {
+                        "enabled": false,
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "native_fields_only",
+                        "beds": [],
+                        "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "sv: survivor": {
@@ -297,32 +523,49 @@
                     "consistency_rate": 0.5,
                     "evaluable_fraction": 0.4,
                     "missing_policy": "preserve",
+                    "evaluation_method": "independent_python_sitewise_after_sv_merge",
+                    "policy_version": "xy-native-v1",
+                    "native_source_counts": {},
+                    "count_unit": "records",
                     "strata": {
+                        "region:autosome": {
+                            "not_evaluable": 3,
+                            "violation": 1,
+                            "consistent": 1
+                        },
+                        "reason:transmission": {
+                            "consistent": 1,
+                            "violation": 1
+                        },
+                        "reason:missing_GT": {
+                            "not_evaluable": 3
+                        },
                         "chr1": {
                             "not_evaluable": 3,
                             "consistent": 1,
                             "violation": 1
                         },
                         "type:INS": {
+                            "violation": 1,
                             "not_evaluable": 3,
-                            "consistent": 1,
-                            "violation": 1
+                            "consistent": 1
                         }
                     },
                     "xy_evaluation": {
                         "enabled": false,
-                        "gender": "female",
-                        "beds": [
-
-                        ],
+                        "child_sex": "female",
+                        "ypar_masked_declaration": false,
+                        "method": "python_sv",
+                        "beds": [],
                         "coordinate_policy": "full_reference_span; insertion_anchor; no_XY_remapping"
                     }
                 }
             ]
         ],
+        "timestamp": "1970-01-01T00:00:00Z",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "26.10.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }
