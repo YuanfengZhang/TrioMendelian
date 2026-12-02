@@ -1,6 +1,6 @@
 include { STRATIFY_PREPARE } from '../modules/local/stratify_prepare'
 include { RUN_INFO           } from '../modules/local/run_info'
-include { BATCH_PREFLIGHT    } from '../modules/local/batch_preflight'
+include { BATCH_PRECHECK    } from '../modules/local/batch_precheck'
 include { PREPARE_TRIO       } from '../subworkflows/local/prepare_trio'
 include { SM_MENDELIAN       } from '../subworkflows/local/sm_mendelian'
 include { SV_HARMONIZE_MERGE } from '../subworkflows/local/sv_harmonize_merge'
@@ -26,12 +26,16 @@ workflow TRIOMENDELIAN {
         index = STRATIFY_PREPARE.out.index.first()
         gate = csvGate.combine(index).map { ignored, prepared -> true }.first()
     }
-    BATCH_PREFLIGHT(analyses, analyses.collectMany { row -> ['mother', 'father', 'child'].collect { file(row[it]) } }.unique(), gate)
-    rows = Channel.fromList(analyses).combine(BATCH_PREFLIGHT.out.ready.first()).map { meta, ready -> meta }
+    // Keep the first row/role for diagnostics; shared VCF headers need only one check.
+    def checks = analyses.collectMany { row ->
+        ['mother', 'father', 'child'].collect { role -> [source: row[role], row: row.csv_row, role: role] }
+    }.unique { it.source }
+    BATCH_PRECHECK(checks, checks.collect { file(it.source) }, gate)
+    rows = Channel.fromList(analyses).combine(BATCH_PRECHECK.out.ready.first()).map { meta, ready -> meta }
     samples = rows.flatMap { meta ->
         ['mother', 'father', 'child'].collect { role -> tuple(meta + [role: role], file(meta[role]), '') }
     }
-    gatedReference = BATCH_PREFLIGHT.out.ready.map { ready -> fasta }.first()
+    gatedReference = BATCH_PRECHECK.out.ready.map { ready -> fasta }.first()
     PREPARE_TRIO(samples, gatedReference)
     modes = PREPARE_TRIO.out.trios.branch { meta, vcfs, indices ->
         sm: meta.type == 'sm'

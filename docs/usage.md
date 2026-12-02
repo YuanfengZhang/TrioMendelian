@@ -6,6 +6,8 @@
 
 Provide one single-sample VCF per family member, uncompressed or bgzip-compressed. Input VCF indexes are optional. Contigs absent from the FASTA are dropped; a mismatched REF allele stops the run. An absent genotype is not evidence for a reference call.
 
+**Check family roles before running.** For each trio, verify against your sample records that the mother, father, and child VCFs belong to three distinct individuals and that each is assigned to the correct role. The pipeline checks that each VCF contains one sample, but it does not reject the same VCF in two roles. Such a run can finish with misleading Mendelian consistency results.
+
 ## Running one trio
 
 From the repository root, use Nextflow 25.10 or later with Docker. [Build the TrioMendelian runtime image](../docker/triomendelian/README.md) before running either analysis mode.

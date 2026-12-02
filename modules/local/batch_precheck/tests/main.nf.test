@@ -1,0 +1,40 @@
+nextflow_process {
+    name 'Module BATCH_PRECHECK'
+    script '../main.nf'
+    process 'BATCH_PRECHECK'
+    tag 'batch_precheck'
+
+    test('large manifest uses staged input without opening diagnostic path') {
+        when {
+            process {
+                """
+                input[0] = [[row: 2, role: 'mother', source: '/unmounted/' + ('x' * 150000)]]
+                input[1] = [file('$projectDir/tests/data/mother.vcf')]
+                input[2] = true
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert new File(process.out.ready.get(0)).name == 'precheck.ok'
+        }
+    }
+
+    test('second staged VCF reports its original row and role') {
+        when {
+            process {
+                """
+                input[0] = [[row: 2, role: 'mother', source: '/absent/a/input.vcf'],
+                            [row: 9, role: 'child', source: '/absent/b/input.vcf']]
+                input[1] = [file('$projectDir/tests/data/mother.vcf'), file('$projectDir/tests/data/modules/sm/merged.vcf.gz')]
+                input[2] = true
+                """
+            }
+        }
+        then {
+            assert !process.success
+            assert process.stdout.join('\n').contains('Row 9, child:')
+            assert process.stdout.join('\n').contains('/absent/b/input.vcf')
+        }
+    }
+}

@@ -1,19 +1,19 @@
-name: batch_preflight
+name: batch_precheck
 description: Validate every input VCF sample header before releasing any analysis task.
 keywords: [trio, validation, csv]
 input:
-  - analyses:
+  - checks:
       type: list
-      description: Fully validated row metadata with absolute input paths.
+      description: First row, role and original path for each distinct input VCF, in staging order.
   - inputs:
       type: file
-      description: All input VCFs, staged to mount their source directories.
+      description: Distinct input VCFs in the same order as checks.
   - csvGate:
       type: boolean
       description: Whole-sheet CSV parsing validation barrier.
 output:
   ready:
-    - preflight.ok:
+    - precheck.ok:
         type: file
         description: Successful whole-batch header validation sentinel.
-        pattern: preflight.ok
+        pattern: precheck.ok
