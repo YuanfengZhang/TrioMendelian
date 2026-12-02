@@ -7,6 +7,7 @@ process SPLIT_SV {
     tuple val(meta), path(vcf)
 
     output:
+    tuple val(meta), path('split.vcf.gz'), emit: evidence
     tuple val(meta), path('mother.vcf'), path('father.vcf'), path('child.vcf'),                            emit: vcfs
     tuple val(meta), path('phab.split.metrics.json'),                                                             emit: metrics
     tuple val(meta), path('mother.vcf'), path('father.vcf'), path('child.vcf'), path('jasmine.empty.vcf'), emit: jasmine
@@ -31,7 +32,7 @@ process SPLIT_SV {
     """
     # helper-content: ${helperHash}
     bcftools norm ${args} -m -any ${vcf} -Oz -o split.vcf.gz
-    python3 ${projectDir}/bin/trio_utils.py sv-split --input split.vcf.gz --min-size ${(params.svMinSize != null ? params.svMinSize : params.sv_min_size)}
+    python3 ${projectDir}/bin/trio_utils.py sv-split --input split.vcf.gz
     python3 ${projectDir}/bin/empty_trio.py --template mother.vcf --output jasmine.empty.vcf --jasmine-names
     detected=\$(bcftools --version | sed -n '1s/.* //p' || true)
     [ -n "\$detected" ] || detected=unavailable
@@ -48,6 +49,7 @@ END_VERSIONS
     """
     cp ${projectDir}/tests/data/modules/sv/mother.vcf ${projectDir}/tests/data/modules/sv/father.vcf ${projectDir}/tests/data/modules/sv/child.vcf .
     cp ${projectDir}/tests/data/modules/sv/jasmine.empty.vcf jasmine.empty.vcf
+    cp ${vcf} split.vcf.gz
     echo '{}' > phab.split.metrics.json
     cat > task_versions.yml <<'END_VERSIONS'
     "${task.process}":

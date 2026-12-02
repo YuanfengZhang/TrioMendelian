@@ -32,6 +32,7 @@ process ASSESS_CONSISTENCY {
         'bin/trio_utils.py',
         'bin/evaluate_mendelian.py',
         'bin/prepare_native.py',
+        'bin/sv_reference.py',
         'bin/xy_inheritance.py',
         'tools/trio-evaluate',
         'scripts/install_native_cli.sh',
@@ -40,6 +41,7 @@ process ASSESS_CONSISTENCY {
     def maskedArgs = meta.ypar_masked ? '--ypar-masked' : ''
     def nativeXyArgs = tool == 'vbt' ? "--native-xy-dir ${vcf}" : ''
     def orig       = tool == 'vbt' ? "--original ${original}" : ''
+    def recover = mode == 'sv' && original instanceof Collection
     def entry      = mode == 'sv' ? "${projectDir}/bin/evaluate_mendelian.py" : "${projectDir}/bin/trio_utils.py evaluate"
 
     """
@@ -51,7 +53,11 @@ process ASSESS_CONSISTENCY {
         bash "${projectDir}/scripts/install_native_cli.sh" trio-evaluate .native-bin
         export PATH="\$PWD/.native-bin:\$PATH"
     fi
-    if [ '${tool}' = 'vbt' ] || [ '${tool}' = 'jasmine' ]; then
+    if [ '${recover}' = 'true' ]; then
+        python3 ${projectDir}/bin/prepare_native.py --input ${vcf} --tool ${tool} --output renamed.vcf
+        python3 ${projectDir}/bin/sv_reference.py ${tool} renamed.vcf split.vcf.gz scoring.vcf
+        bcftools sort ${args} scoring.vcf -T .tmp/sort -Oz -o sorted.vcf.gz
+    elif [ '${tool}' = 'vbt' ] || [ '${tool}' = 'jasmine' ]; then
         python3 ${projectDir}/bin/prepare_native.py --input ${tool == 'vbt' ? "${vcf}/*trio.vcf" : vcf} --tool ${tool} --output renamed.vcf
         bcftools sort ${args} renamed.vcf -T .tmp/sort -Oz -o sorted.vcf.gz
     else

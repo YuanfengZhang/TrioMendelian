@@ -55,7 +55,7 @@ workflow TRIOMENDELIAN {
     if (analyses.any { it.type == 'sv' }) {
         SV_HARMONIZE_MERGE(modes.sv, PREPARE_TRIO.out.reference, mergers)
         results = results.mix(SV_HARMONIZE_MERGE.out.results)
-        originals = originals.mix(SV_HARMONIZE_MERGE.out.original)
+        originals = originals.mix(SV_HARMONIZE_MERGE.out.scoring_evidence)
         branchVersions = branchVersions.mix(SV_HARMONIZE_MERGE.out.versions)
     }
     EVALUATE_TRIO(results, originals, Channel.value(parBeds), tools, mergers, index)

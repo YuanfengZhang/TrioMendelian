@@ -46,6 +46,7 @@ process PREPARE_SAMPLE {
         }
     }) error 'Reserved option in prepare_sort_args; use the pipeline parameter instead'
     def role   = meta.role
+    def sourceTag = meta.type == 'sv' ? '--old-rec-tag TRIO_ORIG' : ''
     def region = params.regions ? "-t '${params.regions}'" : ''
 
     """
@@ -69,7 +70,7 @@ for line in sys.stdin:
         -T keep.bed \\
         -Ou \\
         | bcftools norm ${args_norm} \\
-        -c e \\
+        -c e ${sourceTag} \\
         -f ${fasta} \\
         -Ou \\
         | bcftools sort ${args_sort} \\

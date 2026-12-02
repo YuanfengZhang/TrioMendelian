@@ -5,7 +5,7 @@ include { TRIOMENDELIAN } from './workflows/triomendelian'
 workflow {
     if (params.help) {
         log.info 'TrioMendelian [--input samples.csv | --mother VCF --father VCF --child VCF --type sm|sv] --fasta FASTA [--sm-tools vbt,bcftools,rtgtools] [--sv-merge survivor,jasmine] [--gender female|male|unknown] [--par-dir DIR] [--ypar-masked true|false] [--stratification FILE] [--phab-align mafft|poa|wfa] [--phab-args OPTIONS] (tool-specific extra arguments also accept process selector ext.args)'
-        log.info 'Tool options: --samtools-faidx-args, --prepare-view-args, --prepare-norm-args, --prepare-sort-args, --bcftools-norm-args, --bcftools-reheader-args, --bcftools-merge-args, --split-norm-args, --annotate-sort-args, --rtg-format-args, --rtg-mendelian-args, --vbt-args, --jasmine-args, --phab-args, --bcftools-mendelian-args, --bcftools-mendelian-plugin-args. Quote each option string. Managed inputs, outputs, sample order, GT rules, threads and PHAB backend cannot be overridden.'
+        log.info 'Tool options: --samtools-faidx-args, --prepare-view-args, --prepare-norm-args, --prepare-sort-args, --bcftools-reheader-args, --bcftools-merge-args, --split-norm-args, --annotate-sort-args, --rtg-format-args, --rtg-mendelian-args, --vbt-args, --jasmine-args, --phab-args, --bcftools-mendelian-args, --bcftools-mendelian-plugin-args. Quote each option string. Managed inputs, outputs, sample order, GT rules, threads and PHAB backend cannot be overridden.'
     } else {
         def aliases = [
             'sm-tools'                      : 'sm_tools',
@@ -23,7 +23,6 @@ workflow {
             'prepare-view-args'             : 'prepare_view_args',
             'prepare-norm-args'             : 'prepare_norm_args',
             'prepare-sort-args'             : 'prepare_sort_args',
-            'bcftools-norm-args'            : 'bcftools_norm_args',
             'bcftools-reheader-args'        : 'bcftools_reheader_args',
             'bcftools-merge-args'           : 'bcftools_merge_args',
             'split-norm-args'               : 'split_norm_args',

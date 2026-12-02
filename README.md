@@ -2,6 +2,8 @@
 
 TrioMendelian checks whether a child's whole-genome variant calls are compatible with inheritance from the mother and father. Give it three single-sample VCFs and the reference FASTA used to call them. It reports which calls each method could assess, which violated its inheritance rules, and why other calls were left out.
 
+Both routes split multiallelic records with `bcftools norm -m -any`: after `pre.py` for small variants and before size filtering and PHAB for structural variants. This step does not left-align, atomize or deduplicate records.
+
 ![Workflow map showing the small-variant and structural-variant branches](docs/images/triomendelian_metro_map_animated.svg)
 
 ## Analysis routes

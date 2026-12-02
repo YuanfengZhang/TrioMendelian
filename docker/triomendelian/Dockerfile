@@ -105,6 +105,11 @@ COPY --from=evaluate-src / /src/trio-evaluate/
 COPY --from=prepare-src /prepare.c /src/stratify-prepare/prepare.c
 RUN mkdir -p /build/tmp /build/bin && TMPDIR=/build/tmp HTSLIB_PREFIX=/opt/bootstrap-source/.pixi/envs/default bash /src/trio-evaluate/build.sh /build/bin/trio-evaluate && TMPDIR=/build/tmp cc -std=c11 -O3 -Wall -Wextra -Werror /src/stratify-prepare/prepare.c -o /build/bin/stratify-prepare-sort
 
+# Drop only development resources after native compilation, before the runtime COPY.
+RUN cd /opt/bootstrap-source/.pixi/envs/default && \
+    rm -rf include/boost share/cmake-4.4 lib/python3.14/site-packages/pandas/tests && \
+    rm -f bin/cmake bin/ccmake bin/ctest bin/cpack lib/jvm/lib/src.zip
+
 FROM ${NATIVE_RUNTIME} AS unified
 COPY --from=native-builder /opt/bootstrap-source/.pixi/envs/default /opt/bootstrap-source/.pixi/envs/default
 COPY --from=native-builder /opt/happy/bin/bcftools /opt/happy/bin/tabix /opt/happy/bin/

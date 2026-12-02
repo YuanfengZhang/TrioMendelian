@@ -18,8 +18,11 @@ process SV_PREPARE {
 
     """
     # helper-content: ${helperHash}
+    for role in mother father child; do
+        bcftools norm --no-version -m -any -Oz -o "\${role}.split.vcf.gz" "\${role}.vcf.gz"
+    done
     python3 ${projectDir}/bin/trio_utils.py sv-prepare \\
-        --inputs mother.vcf.gz father.vcf.gz child.vcf.gz \\
+        --inputs mother.split.vcf.gz father.split.vcf.gz child.split.vcf.gz \\
         --reference ${fasta} \\
         --min-size ${(params.svMinSize != null ? params.svMinSize : params.sv_min_size)} \\
         --max-size ${(params.svMaxSize != null ? params.svMaxSize : params.sv_max_size)}

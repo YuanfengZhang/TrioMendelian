@@ -1,5 +1,5 @@
 name: normalize_sm
-description: Decompose multiallelic small variants and left-align against the reference.
+description: Left-align and atomize with pre.py, then split multiallelic records with bcftools.
 keywords:
 - trio
 - mendelian
@@ -43,13 +43,11 @@ output:
         description: Versions output.
         pattern: task_versions.yml
 tools:
+- hap.py:
+    description: Left-align and decompose small variants into primitives with pre.py.
+    homepage: https://github.com/Illumina/hap.py
 - bcftools:
-    description: Decompose multiallelic small variants and left-align against the reference.
+    description: Correct the FORMAT/AD header, split multiallelic records and index the normalized VCF.
     homepage: https://samtools.github.io/bcftools/
     license: MIT OR GPL-3.0-or-later
     license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE
-arguments:
-  bcftools_norm_args:
-    extension: task.ext.args
-    command: bcftools norm -m
-    protected_options: -m,--multiallelics,-f,--fasta-ref,-c,--check-ref,-o,--output,-O,--output-type,--threads

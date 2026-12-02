@@ -139,11 +139,6 @@
       "default": "",
       "description": "Optional tool options for prepare_sort. Mapped to task.ext.args_sort; managed input, output and scientific options are rejected."
     },
-    "bcftools-norm-args": {
-      "type": "string",
-      "default": "",
-      "description": "Optional tool options for bcftools_norm. Mapped to task.ext.args; managed input, output and scientific options are rejected."
-    },
     "bcftools-reheader-args": {
       "type": "string",
       "default": "",

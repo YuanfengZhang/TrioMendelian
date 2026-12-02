@@ -1,5 +1,5 @@
 name: split_sv
-description: Split PHAB calls by sample name, filter small events and write an empty Jasmine template.
+description: Split PHAB calls by sample name and write an empty Jasmine template.
 keywords:
 - trio
 - mendelian
@@ -73,7 +73,7 @@ notes:
 - Helper content digests are included in the task script for cache invalidation.
 tools:
 - bcftools:
-    description: Split PHAB calls by sample name, filter small events and write an empty Jasmine template.
+    description: Split PHAB calls by sample name and write an empty Jasmine template.
     homepage: https://samtools.github.io/bcftools/
     license: MIT OR GPL-3.0-or-later
     license_source: https://github.com/samtools/bcftools/blob/develop/LICENSE

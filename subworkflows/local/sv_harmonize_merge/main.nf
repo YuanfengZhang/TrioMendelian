@@ -27,7 +27,12 @@ workflow SV_HARMONIZE_MERGE {
         versions = versions.mix(JASMINE_MERGE.out.versions)
     }
 
+    evidence = SPLIT_SV.out.evidence.map { meta, split -> tuple(meta.id, meta, split) }
+        .join(trios.map { meta, vcfs, indices -> tuple(meta.id, vcfs, indices) })
+        .map { id, meta, split, vcfs, indices -> tuple(meta, [split] + vcfs + indices) }
+
     emit:
+    scoring_evidence = evidence
     versions = versions
     results = results
     original = PHAB.out.vcf

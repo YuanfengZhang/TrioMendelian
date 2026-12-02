@@ -124,6 +124,9 @@ int main(int argc, char **argv) {
       char *vec = info(&v, "SUPP_VEC");
       if (!vec || strlen(vec) != 3 || strspn(vec, "01") != 3)
         fail("Missing or invalid three-sample SUPP_VEC");
+      char *refs = info(&v, "SV_REF_VEC");
+      if (refs && (strlen(refs) != 3 || strspn(refs, "01") != 3))
+        fail("Invalid SV_REF_VEC");
       if (strchr(vec, '0')) {
         int nw = w < 2 ? 2 : w;
         int32_t *a = malloc(3 * (size_t)nw * sizeof(*a));
@@ -131,7 +134,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 3; i++)
           for (int j = 0; j < nw; j++) {
             int k = v.role[i];
-            a[k * nw + j] = vec[i] == '0' ? (j < 2 ? 0 : bcf_int32_vector_end)
+            a[k * nw + j] = vec[i] == '0' && !(refs && refs[i] == '1') ? (j < 2 ? 0 : bcf_int32_vector_end)
                                           : (j < w ? gt[k * w + j] : bcf_int32_vector_end);
           }
         free(gt);
@@ -140,6 +143,7 @@ int main(int argc, char **argv) {
         cap = 3 * w;
         CHECK(!bcf_update_genotypes(v.h, r, gt, 3 * w));
       }
+      free(refs);
       free(vec);
     }
     const char *state = "not_evaluable", *why = "missing_GT", *region = "autosome";
@@ -154,7 +158,9 @@ int main(int argc, char **argv) {
       }
       missing |= !len[i];
     }
-    if (xy) {
+    if (sv && bcf_get_info(v.h, r, "SV_MIXED_MEMBERS"))
+      why = "distinct_source_alleles";
+    else if (xy) {
       if (vbt && EQ(argv[6], "1"))
         fail("VBT legacy trio stream must exclude XY");
       int cached = 0;

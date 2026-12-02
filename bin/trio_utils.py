@@ -327,13 +327,10 @@ def sv_split(args: Any) -> None:
                         'SV merger requires biallelic phab records; split with bcftools norm -m -any'
                     )
                 size = len(rec.alts[0]) - len(rec.ref)
-                if abs(size) < args.min_size:
-                    counts['below_min_size'] += 1
-                    continue
                 rec.translate(h)
                 rec.id = f'{role}_{i}'
                 rec.info['SVTYPE'], rec.info['SVLEN'] = (
-                    ('INS' if size > 0 else 'DEL'),
+                    ('INS' if size > 0 else 'DEL' if size < 0 else 'SUB'),
                     size,
                 )
                 out.write(rec)
@@ -368,7 +365,6 @@ def main() -> None:
     s.add_argument('--max-size', type=int, default=50000)
     t = sub.add_parser('sv-split')
     t.add_argument('--input', required=True)
-    t.add_argument('--min-size', type=int, default=50)
     args = p.parse_args()
     {'evaluate': evaluate, 'sv-prepare': sv_prepare, 'sv-split': sv_split}[
         args.command

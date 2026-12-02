@@ -42,4 +42,4 @@ tools:
     license: MIT
     license_source: https://github.com/fritzsedlazeck/SURVIVOR/blob/master/LICENSE
 notes:
-- SURVIVOR merge uses fixed positional arguments. Configure sv_distance and sv_min_size; ext.args is rejected.
+- SURVIVOR merge uses fixed positional arguments. Configure sv_distance; ext.args is rejected.

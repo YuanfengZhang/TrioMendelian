@@ -77,6 +77,9 @@ notes:
 - 'Local helpers: bin/trio_utils.py'
 - Helper content digests are included in the task script for cache invalidation.
 tools:
+- bcftools:
+    description: Split multiallelic input before per-allele SV selection.
+    homepage: https://samtools.github.io/bcftools/
 - pysam:
     description: Select sequence-resolved SVs, retain unsupported records and generate PHAB intervals.
     homepage: https://pysam.readthedocs.io/

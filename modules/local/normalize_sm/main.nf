@@ -12,32 +12,21 @@ process NORMALIZE_SM {
     tuple val(meta), path('task_versions.yml'),                                                              emit: versions
 
     script:
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-m', '--multiallelics', '-f', '--fasta-ref', '-c', '--check-ref', '-o', '--output', '-O',
-            '--output-type', '--threads'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in bcftools_norm_args; use the pipeline parameter instead'
     def role = meta.role
 
     """
-    # hap.py pre.py segfaults on record-dense contigs (chrY DeepVariant ref-call
-    # runs, crash window drifts between runs) and its partial-credit logic drops
-    # QUAL=0 records, both of which lose data for trio analysis. bcftools norm
-    # -m -any gives the same decompose + left-align normalization without
-    # either problem (16,810 in / 16,810 out on the crashing region).
-    bcftools norm ${args} -m -any -f ${fasta} ${vcf} -Oz -o ${role}.pre.vcf.gz
-    bcftools index -t ${role}.pre.vcf.gz
-    detected=\$(bcftools --version | sed -n '1s/.* //p' || true)
-    [ -n "\$detected" ] || detected=unavailable
+    mkdir -p .tmp
+    export TMPDIR="\$PWD/.tmp"
+    pre.py "${vcf}" primitives.vcf.gz -r ${fasta} --leftshift --decompose --keep-hom-ref --gender none --threads 1
+    # pre.py writes REF + ALT depths but declares FORMAT/AD as Number=A.
+    bcftools view --no-version -h primitives.vcf.gz | sed 's/^##FORMAT=<ID=AD,Number=A,/##FORMAT=<ID=AD,Number=R,/' > primitives.hdr
+    bcftools reheader -h primitives.hdr -o primitives.ad.vcf.gz primitives.vcf.gz
+    bcftools norm --no-version -m -any -Oz -o ${role}.pre.vcf.gz primitives.ad.vcf.gz
+    bcftools index -ft ${role}.pre.vcf.gz
+    detected=\$(pre.py --version 2>&1 | tail -1)
     cat > task_versions.yml <<'END_VERSIONS'
 "${task.process}:${meta.role}":
-  tool: bcftools
+  tool: hap.py
   version: "VERSION_PLACEHOLDER"
   container: "${task.container ?: 'none'}"
 END_VERSIONS
