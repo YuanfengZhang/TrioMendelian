@@ -90,7 +90,7 @@ ARG RTG_SHA
 ARG VBT_SHA
 ARG VBT_HTSLIB_SHA
 LABEL org.opencontainers.image.title="TrioMendelian" \
-    org.opencontainers.image.source="https://github.com/YuanfengZhang/TrioAnalysis" \
+    org.opencontainers.image.source="https://github.com/YuanfengZhang/TrioMendelian" \
     org.opencontainers.image.revision="$PIPELINE_SHA" \
     org.triomendelian.xy.policy="xy-native-v1" \
     org.triomendelian.bcftools.revision="$BCFTOOLS_SHA" \
