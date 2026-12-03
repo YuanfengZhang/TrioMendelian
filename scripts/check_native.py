@@ -1,4 +1,4 @@
-"""Fail-closed, resumable full-stream differential audit. Usage: audit_native.py CONFIG OUTPUT.
+"""Fail-closed, resumable full-stream differential check. Usage: check_native.py CONFIG OUTPUT.
 
 CONFIG maps left/right to identically shaped maps of logical artifact IDs to paths.
 Required IDs are returned by required(); optional IDs use prefixes vcf:, json:, bytes:.
@@ -214,7 +214,7 @@ def main() -> None:
                     raise ValueError(f'Missing index: {z}')
                 files.extend(ix)
         identity = {str(z.resolve()): sha(z) for z in files}
-        identity['audit_code'] = sha(Path(__file__))
+        identity['check_code'] = sha(Path(__file__))
         identity['workdir_pairs'] = cfg.get('workdir_pairs', [])
         if key in done and done[key]['identity'] == identity:
             continue
