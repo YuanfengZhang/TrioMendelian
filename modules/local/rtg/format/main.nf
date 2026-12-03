@@ -13,17 +13,7 @@ process RTG_FORMAT {
     if (task.memory < 2.GB) {
         error 'RTG and Jasmine require task memory of at least 2 GB (1 GB heap plus 1 GB non-heap headroom)'
     }
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            'RTG_MEM', 'RTG_JAVA', 'RTG_JAVA_OPTS', '-o', '--output', '-i', '--input', '-f', '--format',
-            '--sex', '--pedigree'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in rtg_format_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('rtg_format_args', task.ext.args)
 
     """
     mkdir -p .tmp

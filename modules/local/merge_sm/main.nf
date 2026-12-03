@@ -12,17 +12,7 @@ process MERGE_SM {
     tuple val(meta), path('task_versions.yml'), emit: versions
 
     script:
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-o', '--output', '-O', '--output-type', '-l', '--file-list', '-0', '--missing-to-ref',
-            '--force-samples', '--threads'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in bcftools_merge_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('bcftools_merge_args', task.ext.args)
 
     """
     # Header-only indexed inputs are valid when no normalized record overlaps the BED.

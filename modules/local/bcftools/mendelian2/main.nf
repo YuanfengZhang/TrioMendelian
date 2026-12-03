@@ -17,29 +17,8 @@ process BCF_MENDEL {
     def policyArgs = "--child-sex ${meta.child_sex}" +
         (parBeds ? ' --par-dir xy_resources' : '') +
         (meta.ypar_masked ? ' --ypar-masked' : '')
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '--child-sex', '--par-dir', '--ypar-masked',
-            '-o', '--output', '-O', '--output-type', '--threads', '-P', '--ped', '-p', '--pfm', '--rules',
-            '--rules-file', '-m', '--mode', '--'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in bcftools_mendelian_args; use the pipeline parameter instead'
-    def args_plugin = task.ext.args_plugin ?: ''
-    if (args_plugin.toString().split(/[\s'"]+/).any { token ->
-        [
-            '--child-sex', '--par-dir', '--ypar-masked',
-            '-P', '--ped', '-p', '--pfm', '--rules', '--rules-file', '-m', '--mode', '--'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in bcftools_mendelian_plugin_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('bcftools_mendelian_args', task.ext.args)
+    def args_plugin = ToolArgs.render('bcftools_mendelian_plugin_args', task.ext.args_plugin)
     // mendelian2 implements run(), so its own parser rejects the generic plugin -- separator.
     meta = meta + [tool: 'bcftools']
 

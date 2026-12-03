@@ -11,17 +11,7 @@ process PREPARE_REFERENCE {
     path 'task_versions.yml',                             emit: versions
 
     script:
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-o', '--output', '-r', '--region-file', '-n', '--length', '-i', '--reverse-complement', '-f',
-            '--fastq', '--fai-idx', '--gzi-idx', '-@', '--threads'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in samtools_faidx_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('samtools_faidx_args', task.ext.args)
 
     """
     cp -L ${fasta} reference.fa

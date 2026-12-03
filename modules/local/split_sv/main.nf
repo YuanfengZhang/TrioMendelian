@@ -17,16 +17,7 @@ process SPLIT_SV {
 
     script:
     def select = targetBeds ? '-Ou | bcftools view --no-version --targets-overlap 1 -T targets/*' : ''
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-m', '--multiallelics', '-o', '--output', '-O', '--output-type', '--threads'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in split_norm_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('split_norm_args', task.ext.args)
     def helperHash = (
         file("${projectDir}/bin/trio_utils.py").text +
         file("${projectDir}/bin/empty_trio.py").text

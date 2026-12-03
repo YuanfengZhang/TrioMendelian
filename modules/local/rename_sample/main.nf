@@ -11,17 +11,7 @@ process RENAME_SAMPLE {
     tuple val(meta), path('task_versions.yml'),                                                      emit: versions
 
     script:
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-s', '--samples', '-o', '--output', '-h', '--header', '-f', '--fai', '-T', '--temp-prefix',
-            '--threads'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in bcftools_reheader_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('bcftools_reheader_args', task.ext.args)
     def role = meta.role
 
     """

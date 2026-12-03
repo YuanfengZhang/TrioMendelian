@@ -14,18 +14,7 @@ process JASMINE_MERGE {
     if (task.memory < 2.GB) {
         error 'RTG and Jasmine require task memory of at least 2 GB (1 GB heap plus 1 GB non-heap headroom)'
     }
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        token = token.replaceFirst(/^--?/, '');
-        [
-            'file_list', 'out_file', 'max_dist', 'min_support', 'threads', 'output_genotypes',
-            'ignore_genotypes', 'default_zero_genotype', 'preprocess_only', 'postprocess_only'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in jasmine_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('jasmine_args', task.ext.args)
     meta = meta + [tool: 'jasmine']
 
     """

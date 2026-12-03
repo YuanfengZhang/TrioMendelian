@@ -7,36 +7,16 @@ workflow {
         log.info 'TrioMendelian [--input samples.csv | --mother VCF --father VCF --child VCF --type sm|sv] --fasta FASTA [--sm-tools vbt,bcftools,rtgtools] [--sv-merge survivor,jasmine] [--gender female|male|unknown] [--par-dir DIR] [--ypar-masked true|false] [--miss-as-ref true|false] [--regions-bed BED] [--stratification FILE] [--phab-align mafft|poa|wfa] [--phab-args OPTIONS] (tool-specific extra arguments also accept process selector ext.args)'
         log.info 'Tool options: --samtools-faidx-args, --bcftools-view-args (alias --prepare-view-args), --prepare-norm-args, --prepare-sort-args, --bcftools-reheader-args, --bcftools-merge-args, --split-norm-args, --annotate-sort-args, --rtg-format-args, --rtg-mendelian-args, --vbt-args, --jasmine-args, --phab-args, --bcftools-mendelian-args, --bcftools-mendelian-plugin-args. Quote each option string. Managed inputs, outputs, sample order, GT rules, threads and PHAB backend cannot be overridden.'
     } else {
-        def aliases = [
-            'regions-bed': 'regions_bed',
-            'bcftools-view-args': 'bcftools_view_args',
-            'sm-tools'                      : 'sm_tools',
-            'sv-merge'                      : 'sv_merge',
-            'child-sex'                     : 'child_sex',
-            'par-dir'                       : 'par_dir',
-            'miss-as-ref'                   : 'miss_as_ref',
-            'ypar-masked'                   : 'ypar_masked',
-            'max-cpus'                      : 'max_cpus',
-            'max-memory'                    : 'max_memory',
-            'sv-min-size'                   : 'sv_min_size',
-            'sv-max-size'                   : 'sv_max_size',
-            'sv-distance'                   : 'sv_distance',
-            'phab-align'                    : 'phab_align',
-            'samtools-faidx-args'           : 'samtools_faidx_args',
-            'prepare-view-args'             : 'prepare_view_args',
-            'prepare-norm-args'             : 'prepare_norm_args',
-            'prepare-sort-args'             : 'prepare_sort_args',
-            'bcftools-reheader-args'        : 'bcftools_reheader_args',
-            'bcftools-merge-args'           : 'bcftools_merge_args',
-            'split-norm-args'               : 'split_norm_args',
-            'annotate-sort-args'            : 'annotate_sort_args',
-            'rtg-format-args'               : 'rtg_format_args',
-            'rtg-mendelian-args'            : 'rtg_mendelian_args',
-            'vbt-args'                      : 'vbt_args',
-            'jasmine-args'                  : 'jasmine_args',
-            'phab-args'                     : 'phab_args',
-            'bcftools-mendelian-args'       : 'bcftools_mendelian_args',
-            'bcftools-mendelian-plugin-args': 'bcftools_mendelian_plugin_args'
+        // The public spelling is kebab-case; internal parameter keys use underscores.
+        def publicNames = [
+            'regions-bed', 'bcftools-view-args', 'sm-tools', 'sv-merge',
+            'child-sex', 'par-dir', 'miss-as-ref', 'ypar-masked',
+            'max-cpus', 'max-memory', 'sv-min-size', 'sv-max-size',
+            'sv-distance', 'phab-align', 'samtools-faidx-args', 'prepare-view-args',
+            'prepare-norm-args', 'prepare-sort-args', 'bcftools-reheader-args', 'bcftools-merge-args',
+            'split-norm-args', 'annotate-sort-args', 'rtg-format-args', 'rtg-mendelian-args',
+            'vbt-args', 'jasmine-args', 'phab-args', 'bcftools-mendelian-args',
+            'bcftools-mendelian-plugin-args',
         ]
         // Nextflow normalizes parameter names; conflict checks must read the CLI before normalization.
         def rawCommand = workflow.commandLine ?: System.getenv('NXF_CLI')
@@ -55,7 +35,8 @@ workflow {
             ypar_masked: params.ypar_masked,
             phab_align: params.phab_align
         ]
-        aliases.each { hyphen, underscore ->
+        publicNames.each { hyphen ->
+            def underscore = hyphen.replace('-', '_')
             def hasHyphen = cliTokens.any { it == "--${hyphen}" || it.startsWith("--${hyphen}=") }
             def camel = underscore.replaceAll(/_([a-z])/) { all, letter -> letter.toUpperCase() }
             if (hasHyphen || params.containsKey(camel)) {

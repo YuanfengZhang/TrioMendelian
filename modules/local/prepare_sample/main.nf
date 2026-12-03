@@ -14,38 +14,9 @@ process PREPARE_SAMPLE {
     tuple val(meta), path('task_versions.yml'),                                                                  emit: versions
 
     script:
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-s', '--samples', '-S', '--samples-file', '-o', '--output', '-O', '--output-type',
-            '-T', '--targets-file', '--threads', '--force-samples'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in prepare_view_args; use the pipeline parameter instead'
-    def args_norm = task.ext.args_norm ?: ''
-    if (args_norm.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-c', '--check-ref', '-f', '--fasta-ref', '-o', '--output', '-O', '--output-type', '--threads',
-            '-m', '--multiallelics'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in prepare_norm_args; use the pipeline parameter instead'
-    def args_sort = task.ext.args_sort ?: ''
-    if (args_sort.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-T', '--temp-dir', '-o', '--output', '-O', '--output-type'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in prepare_sort_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('prepare_view_args', task.ext.args)
+    def args_norm = ToolArgs.render('prepare_norm_args', task.ext.args_norm)
+    def args_sort = ToolArgs.render('prepare_sort_args', task.ext.args_sort)
     def role   = meta.role
     def sourceTag = meta.type == 'sv' ? '--old-rec-tag TRIO_ORIG' : ''
 

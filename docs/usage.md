@@ -58,7 +58,7 @@ The hap.py `v0.3.16-beta` container retains explicit reference genotypes at the 
 
 - **Small variants:** `--sm-tools` accepts a comma-separated subset of `vbt,bcftools,rtgtools`; all three run by default. VBT assesses haplotypes, while bcftools and RTG assess record-level inheritance. Interpret rates within each method.
 - **Structural variants:** `--sv-merge` accepts `survivor`, `jasmine`, or both (default). Truvari phab harmonizes sequence-resolved insertions and deletions from `--sv-min-size` to `--sv-max-size` (defaults: 50 and 50000 bp). These size limits apply only before phab. Harmonized records are passed to the mergers without a second size cutoff. Symbolic input alleles and breakends are excluded. `--phab-align` selects `mafft` (default), `poa`, or `wfa`. The aligner can change allele representation; `--sv-distance` (default: 1000 bp) controls how closely events must lie to be considered for merging.
-- **Tool-specific options:** Pass additional flags as one quoted value, for example `--phab-args '--buffer 50'`. Changing the buffer changes harmonization regions. See the [parameter schema](../nextflow_schema.json) for available options.
+- **Tool-specific options:** Pass additional flags as one quoted value, for example `--phab-args '--buffer 50'`. To keep a value containing spaces together, quote it inside the option string. Options are passed as literal arguments: shell variables, command substitutions, and wildcards are not expanded. Unbalanced quotes and multiline values are rejected. Changing the buffer changes harmonization regions. See the [parameter schema](../nextflow_schema.json) for available options.
 
 ### Allow one missing parental genotype (`--miss-as-ref`)
 

@@ -22,19 +22,7 @@ process RTG_MENDEL {
     def policyArgs = "--child-sex ${meta.child_sex}" +
         (parBeds ? ' --par-dir xy_resources' : '') +
         (meta.ypar_masked ? ' --ypar-masked' : '')
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            'RTG_MEM', 'RTG_JAVA', 'RTG_JAVA_OPTS', '-i', '--input', '-o', '--output', '-t', '--template',
-            '--child-sex', '--par-dir', '--ypar-masked',
-            '--pedigree', '--all-records', '--remove', '--output-consistent', '--output-inconsistent', '-l',
-            '--lenient', '-Z', '--no-gzip'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in rtg_mendelian_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('rtg_mendelian_args', task.ext.args)
     meta = meta + [tool: 'rtgtools']
 
     """

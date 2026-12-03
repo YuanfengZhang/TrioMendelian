@@ -16,16 +16,7 @@ process ASSESS_CONSISTENCY {
     tuple val(meta), path('task_versions.yml'),                                        emit: versions
 
     script:
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-T', '--temp-dir', '-o', '--output', '-O', '--output-type'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in annotate_sort_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('annotate_sort_args', task.ext.args)
     def childSex   = meta.child_sex
     def mode       = meta.type
     def tool       = meta.tool

@@ -18,17 +18,7 @@ process VBT_MENDEL {
     def policyArgs = "--child-sex ${meta.child_sex}" +
         (parBeds ? ' --par-dir xy_resources' : '') +
         (meta.ypar_masked ? ' --ypar-masked' : '')
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '--child-sex', '--par-dir', '--ypar-masked',
-            '-mother', '-father', '-child', '-ref', '-outDir', '-filter', '-no-call', '-thread-count'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in vbt_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('vbt_args', task.ext.args)
     meta = meta + [tool: 'vbt']
 
     """

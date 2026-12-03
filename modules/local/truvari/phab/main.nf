@@ -13,17 +13,7 @@ process PHAB {
     tuple val(meta), path('task_versions.yml'), emit: versions
 
     script:
-    def args = task.ext.args ?: ''
-    if (args.toString().split(/[\s'"]+/).any { token ->
-        [
-            '-r', '--region', '-f', '--reference', '-o', '--output', '--threads', '--maxsize', '--align',
-            '--samples', '--mafft-params'
-        ].any { option ->
-            token == option ||
-                token.startsWith(option + '=') ||
-                (option ==~ /-[A-Za-z@0-9]/ && token.startsWith(option))
-        }
-    }) error 'Reserved option in phab_args; use the pipeline parameter instead'
+    def args = ToolArgs.render('phab_args', task.ext.args)
     def align = (params.phabAlign != null ? params.phabAlign : params.phab_align) ?: 'mafft'
     if (!(align in ['mafft', 'poa', 'wfa'])) error 'Invalid phab_align'
     def helperHash = (
