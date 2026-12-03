@@ -2,8 +2,6 @@
 
 TrioMendelian checks whether a child's whole-genome variant calls are compatible with inheritance from the mother and father. Give it three single-sample VCFs and the reference FASTA used to call them. It reports which calls each method could assess, which violated its inheritance rules, and why other calls were left out.
 
-Both routes split multiallelic records with `bcftools norm -m -any`: after `pre.py` for small variants and before size filtering and PHAB for structural variants. This step does not left-align, atomize or deduplicate records.
-
 ![Workflow map showing the small-variant and structural-variant branches](docs/images/triomendelian_metro_map_animated.svg)
 
 ## Analysis routes
@@ -13,7 +11,7 @@ Both routes split multiallelic records with `bcftools norm -m -any`: after `pre.
 | Small variants (`sm`) | Normalize calls against the reference. VBT compares haplotypes; bcftools mendelian2 and RTG mendelian assess merged trio records. |
 | Structural variants (`sv`) | Harmonize sequence-resolved insertions and deletions with Truvari phab. Cluster the harmonized calls with SURVIVOR, Jasmine, or both, then assess inheritance separately for each merger. |
 
-Either route can report counts by BED region. Methods can assess different records, so compare the number evaluable as well as the consistency rate. A violation is not proof of a de novo mutation.
+Either route can report counts by BED region. Methods can assess different records, so compare the number evaluable as well as the consistency rate. With `--miss-as-ref`, a second rate includes traceable events scored by assuming one missing parent is `0/0`. GTs are unchanged; `no_record` does not imply coverage. A violation is not proof of a de novo mutation.
 
 ## Try the pipeline
 
@@ -28,3 +26,80 @@ Open `results/test-sm/summary.tsv` for one row per evaluator. The synthetic trio
 - [Usage](docs/usage.md): run your own trio or a samplesheet, select tools, and configure sex chromosomes or BED strata.
 - [Output](docs/output.md): locate annotated calls, check exclusions, and interpret the denominators.
 - [Citations](CITATIONS.md): cite Nextflow and the software used for your analysis.
+
+## Pipeline parameters
+
+Supply `--fasta` and choose **one** input mode. For one trio, pass `--mother`, `--father` and `--child`. For a batch, pass `--input` instead; each row specifies its own analysis type, child sex and output directory. The [usage guide](docs/usage.md) includes runnable examples for both modes.
+
+### Required inputs
+
+| Parameter | Type | Required for | Value |
+| --- | --- | --- | --- |
+| `--fasta` | String (path) | Both modes | Reference FASTA used to call the variants; shared by all batch rows. |
+| `--mother` | String (path) | One trio | Mother's single-sample VCF or bgzip-compressed VCF. |
+| `--father` | String (path) | One trio | Father's single-sample VCF or bgzip-compressed VCF. |
+| `--child` | String (path) | One trio | Child's single-sample VCF or bgzip-compressed VCF. |
+| `--input` | String (path) | Batch | CSV with columns `child,mother,father,child_gender,type,outdir`. Relative row paths resolve against the CSV directory. Do not combine with direct VCF inputs or explicit `--type`, `--child-sex` or `--gender`. |
+
+### Analysis and output
+
+| Parameter | Type | Default | What it controls |
+| --- | --- | --- | --- |
+| `--type` | Single choice | `sm` | Single-trio analysis route: `sm` or `sv`. Does not separate a mixed VCF. |
+| `--sm-tools` | Multiple choice (comma-separated) | `vbt,bcftools,rtgtools` | Comma-separated subset of small-variant evaluators. |
+| `--sv-merge` | Multiple choice (comma-separated) | `survivor,jasmine` | Comma-separated subset of SV mergers. Each yields a separate assessment. |
+| `--regions-bed` | String (path) | No restriction | Keep normalized records whose reference span overlaps a target in a `.bed` or `.bed.gz` file (including the anchor base). |
+| `--stratification` | String (path) | Off | Report MCR by BED region using a stratification TSV or a reusable `regions.parquet` index. Unlike `--regions-bed`, this groups results rather than restricting the input. |
+| `--miss-as-ref` | Boolean | `false` | For eligible diploid events, score exactly one missing parental GT as `0/0` for transmission only. `true` enables separate assumed-reference states; it does not replace a GT or imply coverage. |
+| `--outdir` | String (path) | `results` | Single trio: analysis output directory. Batch: run reports and shared stratification index; each row's `outdir` controls its analysis outputs. A relative CLI path resolves against the launch directory. |
+| `--help` | Boolean | `false` | Print command-line help and exit without analysing inputs. |
+
+### Sex chromosomes
+
+| Parameter | Type | Default | What it controls |
+| --- | --- | --- | --- |
+| `--child-sex` | Single choice | `unknown` | `female`, `male` or `unknown` for a single trio. Known sex and matching region definitions are needed to assess X/Y. In batch mode use the `child_gender` column. |
+| `--gender` | Single choice | Unset | Alias for `--child-sex`. Conflicting explicit values are rejected. |
+| `--par-dir` | String (path) | Unset | Directory containing the four assembly-matched X/Y PAR and nonPAR BED files. See [sex chromosome analysis](docs/usage.md#sex-chromosome-analysis) for filenames. |
+| `--ypar-masked` | Boolean | `false` | Set `true` only for calls made with Y-PAR masking and diploid X-PAR calling. Requires `--par-dir`; does not mask the reference. |
+
+### Structural variants
+
+| Parameter | Type | Default | What it controls |
+| --- | --- | --- | --- |
+| `--sv-min-size` | Integer | `50` bp | Minimum absolute REF/ALT length difference before PHAB, inclusive. |
+| `--sv-max-size` | Integer | `50000` bp | Maximum absolute REF/ALT length difference before PHAB, inclusive. |
+| `--sv-distance` | Integer | `1000` bp | Maximum distance used for clustering SV calls. |
+| `--phab-align` | Single choice | `mafft` | PHAB alignment backend: `mafft`, `poa` or `wfa`. |
+
+### Resources and Nextflow options
+
+| Parameter | Type | Default | What it controls |
+| --- | --- | --- | --- |
+| `--max-cpus` | Integer | `14` | Local executor CPU budget and upper bound per task; minimum 1. |
+| `--max-memory` | String (memory size) | `64 GB` | Local executor memory budget and upper bound per task. RTG and Jasmine require at least `2 GB`. Quote values containing a space. |
+
+Nextflow's own options use a single dash: `-profile docker` runs with containers, `-profile local` uses host tools, and `-profile test,docker` supplies bundled example inputs. Use `-resume` to reuse completed tasks, `-w DIR` to choose the work directory, `-c FILE` for an additional Nextflow configuration, or `-params-file FILE` to load pipeline parameters from YAML or JSON.
+
+### Extra tool arguments
+
+All options below are optional strings and default to an empty string. Pass each as one quoted value. The workflow rejects overrides of managed settings such as input/output paths, sample order and thread counts.
+
+| Parameter | Type | Command or step receiving the arguments |
+| --- | --- | --- |
+| `--samtools-faidx-args` | String | `samtools faidx` reference indexing |
+| `--bcftools-view-args` | String | `bcftools view` during input preparation; use `'-t chr1:10000-20000'` to select an interval by input POS before normalization. |
+| `--prepare-view-args` | String | Compatibility alias for `--bcftools-view-args`. |
+| `--prepare-norm-args` | String | `bcftools norm` during input preparation |
+| `--prepare-sort-args` | String | `bcftools sort` during input preparation |
+| `--bcftools-reheader-args` | String | `bcftools reheader` for sample renaming |
+| `--bcftools-merge-args` | String | `bcftools merge` for the SM trio |
+| `--split-norm-args` | String | `bcftools norm` when splitting PHAB output |
+| `--annotate-sort-args` | String | Sorting records for annotation |
+| `--rtg-format-args` | String | `rtg format` reference preparation |
+| `--rtg-mendelian-args` | String | `rtg mendelian` evaluation |
+| `--vbt-args` | String | VBT trio analysis |
+| `--jasmine-args` | String | Jasmine SV merging |
+| `--phab-args` | String | Truvari PHAB harmonization; select the backend with `--phab-align` |
+| `--bcftools-mendelian-args` | String | Extra options for the `bcftools +mendelian2` invocation |
+| `--bcftools-mendelian-plugin-args` | String | Extra `mendelian2` plugin options; its parser does not use a `--` separator |

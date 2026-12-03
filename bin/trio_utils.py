@@ -4,6 +4,8 @@
 import argparse
 import collections
 import csv
+from contextlib import ExitStack
+from vbt_child_xy import key as vbt_key, par_decisions
 import json
 import os
 import pathlib
@@ -23,7 +25,8 @@ from xy_inheritance import (
 )
 
 ROLES = ('mother', 'father', 'child')
-STATES = ('consistent', 'violation', 'not_evaluable', 'unsupported')
+STATES = ('consistent', 'violation', 'not_evaluable', 'unsupported',
+          'consistent_assumed_ref', 'violation_assumed_ref')
 
 
 def basic_status(chrom: str, gts: list[tuple], sex: str) -> tuple[str, str]:
@@ -101,6 +104,8 @@ def evaluate(args: Any) -> None:
             str(pathlib.Path(scratch) / 'mapping.sqlite'),
             str(int(bool(getattr(args, 'native_xy_dir', None)))),
         ]
+        if getattr(args, 'miss_as_ref', False):
+            command.append('--miss-as-ref')
         with subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
         ) as proc:
@@ -165,7 +170,15 @@ def evaluate(args: Any) -> None:
                 raise ValueError(f'VBT requires one {role} XY source VCF')
             source_counts: collections.Counter = collections.Counter()
             seen: set[str] = set()
-            with pysam.VariantFile(files[0]) as native:
+            with ExitStack() as stack:
+                native = stack.enter_context(pysam.VariantFile(files[0]))
+                scored = None
+                if role == 'child' and getattr(args, 'miss_as_ref', False):
+                    decisions = par_decisions(files[0], args.original, regions, args.sex, args.ypar_masked)
+                    h = add_header(native.header)
+                    h.info.add('MC_ASSUMED_PARENT', 1, 'String', 'Parent provisionally treated as reference')
+                    h.info.add('MC_ASSUMED_SOURCE', 1, 'String', 'Original genotype evidence')
+                    scored = stack.enter_context(pysam.VariantFile('child.xy.scored.vcf', 'w', header=h))
                 for record in native:
                     state, reason, region = native_status(record)
                     source_id = (
@@ -185,6 +198,18 @@ def evaluate(args: Any) -> None:
                     source_counts[state] += 1
                     observed[(role, region, state, reason)] += 1
                     if role == 'child':
+                        if scored is not None:
+                            record.translate(scored.header)
+                            decision = decisions.get(vbt_key(record))
+                            if decision:
+                                state, parent, source = decision
+                                reason = 'trio_assumed_ref_transmission'
+                                record.info['MC_ASSUMED_PARENT'] = parent
+                                record.info['MC_ASSUMED_SOURCE'] = source
+                            record.info['MC_STATUS'] = state
+                            record.info['MC_REASON'] = reason
+                            record.info['MC_TOOL'] = 'vbt'
+                            scored.write(record)
                         counts[state] += 1
                         strata[f'region:{region}'][state] += 1
                         strata[f'reason:{reason}'][state] += 1
@@ -206,6 +231,7 @@ def evaluate(args: Any) -> None:
             raise ValueError('Native VBT XY summary/source annotation counts differ')
     n = sum(counts.values())
     denom = counts['consistent'] + counts['violation']
+    combined = denom + counts['consistent_assumed_ref'] + counts['violation_assumed_ref']
     result = {
         'tool': args.tool,
         'total': n,
@@ -213,7 +239,9 @@ def evaluate(args: Any) -> None:
         'evaluable': denom,
         'consistency_rate': counts['consistent'] / denom if denom else None,
         'evaluable_fraction': denom / n if n else None,
-        'missing_policy': 'preserve',
+        'evaluable_with_assumed_ref': combined,
+        'consistency_rate_with_assumed_ref': (counts['consistent'] + counts['consistent_assumed_ref']) / combined if combined else None,
+        'missing_policy': 'miss_as_ref' if getattr(args, 'miss_as_ref', False) else 'preserve',
         'evaluation_method': 'independent_python_sitewise_after_sv_merge'
         if xy_enabled
         else 'forked_native_annotations',
@@ -353,6 +381,7 @@ def main() -> None:
         '--original',
         help='Original VCF for legacy autosomal VBT mapping only; native XY GTs are preserved',
     )
+    e.add_argument('--miss-as-ref', action='store_true')
     e.add_argument('--ypar-masked', action='store_true')
     e.add_argument(
         '--native-xy-dir', help='VBT per-source XY outputs and native summary directory'

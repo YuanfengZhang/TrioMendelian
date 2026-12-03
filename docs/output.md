@@ -7,7 +7,6 @@ Start with `summary.tsv` in the analysis output directory. Each row describes on
 | File | Contents |
 | --- | --- |
 | `summary.tsv` | Record counts by status, evaluable fraction, and Mendelian consistency rate. |
-| `summary.md` | Human-readable summary of counts and rates. |
 | `summary.details.json` | Per-method breakdowns, including sex chromosome regions and source counts where available. |
 
 Read the evaluable fraction alongside the consistency rate. The fraction measures how many records could be assessed; the rate is `consistent / (consistent + violation)`. A zero denominator gives `NA` or `null`, not zero consistency. Missing genotypes can reduce the evaluable fraction, particularly with variant-only VCFs.

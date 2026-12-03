@@ -9,11 +9,12 @@ workflow SV_HARMONIZE_MERGE {
     trios
     reference
     mergers
+    targetBeds
 
     main:
     SV_PREPARE(trios, reference)
     PHAB(SV_PREPARE.out.supported, reference)
-    SPLIT_SV(PHAB.out.vcf)
+    SPLIT_SV(PHAB.out.vcf, targetBeds)
     versions = SV_PREPARE.out.versions.mix(PHAB.out.versions, SPLIT_SV.out.versions)
     results = Channel.empty()
     if ('survivor' in mergers) {

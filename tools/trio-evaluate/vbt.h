@@ -73,19 +73,22 @@ static char *alleles(bcf1_t *r) {
   return s.s;
 }
 typedef struct {
-  int n;
+  int n, unique, proof;
   int32_t a[];
 } GT;
 KHASH_MAP_INIT_STR(site, GT *)
 typedef struct {
   const char *path, *dbpath;
   Input v;
-  int live, rid;
+  int live, rid, exact_unique;
+  const char *missing_proof;
   hts_pos_t pos;
   khash_t(site) * site;
   sqlite3 *db;
   sqlite3_stmt *get;
 } Original;
+static const char *const vbt_proofs[] = {NULL, "mother:no_call", "mother:no_record",
+                                         "father:no_call", "father:no_record"};
 static GT *load_gt(Input *v) {
   int32_t *x = NULL;
   int cap = 0, n = bcf_get_genotypes(v->h, v->r, &x, &cap),
@@ -93,6 +96,12 @@ static GT *load_gt(Input *v) {
   GT *g = malloc(sizeof(*g) + 3 * (size_t)w * sizeof(*x));
   CHECK(g);
   g->n = w;
+  g->unique = 1;
+  g->proof = 0;
+  char *proof = info(v, "TRIO_MISSING_PROOF");
+  for (int i = 1; proof && i <= 4; i++)
+    if (EQ(proof, vbt_proofs[i])) g->proof = i;
+  free(proof);
   for (int i = 0; i < 3; i++)
     for (int j = 0; j < w; j++) {
       int a = n > 0 ? x[v->role[i] * w + j] : bcf_gt_missing;
@@ -121,11 +130,11 @@ static void disk_index(Original *o) {
   CHECK(sqlite3_open(o->dbpath, &o->db) == SQLITE_OK);
   CHECK(sqlite3_exec(o->db,
                      "PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; CREATE "
-                     "TABLE gt(r INTEGER,p INTEGER,k TEXT,g BLOB,PRIMARY "
+                     "TABLE gt(r INTEGER,p INTEGER,k TEXT,g BLOB,dupe INTEGER DEFAULT 0,PRIMARY "
                      "KEY(r,p,k)) WITHOUT ROWID; BEGIN",
                      NULL, NULL, NULL) == SQLITE_OK);
   sqlite3_stmt *ins;
-  CHECK(sqlite3_prepare_v2(o->db, "INSERT OR REPLACE INTO gt VALUES(?,?,?,?)", -1, &ins, NULL) ==
+  CHECK(sqlite3_prepare_v2(o->db, "INSERT INTO gt(r,p,k,g) VALUES(?,?,?,?) ON CONFLICT(r,p,k) DO UPDATE SET g=excluded.g,dupe=1", -1, &ins, NULL) ==
         SQLITE_OK);
   while (advance(&o->v)) {
     char *k = alleles(o->v.r);
@@ -139,7 +148,7 @@ static void disk_index(Original *o) {
   }
   CHECK(sqlite3_finalize(ins) == SQLITE_OK);
   CHECK(sqlite3_exec(o->db, "COMMIT", NULL, NULL, NULL) == SQLITE_OK);
-  CHECK(sqlite3_prepare_v2(o->db, "SELECT g FROM gt WHERE r=? AND p=? AND k=?", -1, &o->get,
+  CHECK(sqlite3_prepare_v2(o->db, "SELECT g,dupe FROM gt WHERE r=? AND p=? AND k=?", -1, &o->get,
                            NULL) == SQLITE_OK);
 }
 /* Verify the entire original before trusting a merge: a late duplicate can
@@ -171,6 +180,8 @@ static void init_original(Original *o) {
   o->rid = -1;
 }
 static const GT *lookup(Original *o, Input *q) {
+  o->exact_unique = 0;
+  o->missing_proof = NULL;
   if (!o->path)
     return NULL;
   const char *chrom = bcf_hdr_id2name(q->h, q->r->rid);
@@ -188,7 +199,10 @@ static const GT *lookup(Original *o, Input *q) {
           sqlite3_bind_text(s, 3, k, -1, free) == SQLITE_OK);
     int rc = sqlite3_step(s);
     CHECK(rc == SQLITE_ROW || rc == SQLITE_DONE);
-    return rc == SQLITE_ROW ? sqlite3_column_blob(s, 0) : NULL;
+    o->exact_unique = rc == SQLITE_ROW && !sqlite3_column_int(s, 1);
+    const GT *g = rc == SQLITE_ROW ? sqlite3_column_blob(s, 0) : NULL;
+    if (o->exact_unique) o->missing_proof = vbt_proofs[g->proof];
+    return g;
   }
   if (o->rid != rid || o->pos != pos) {
     clear_site(o);
@@ -206,11 +220,15 @@ static const GT *lookup(Original *o, Input *q) {
           free(kh_val(o->site, i));
         }
         kh_val(o->site, i) = load_gt(&o->v);
+        kh_val(o->site, i)->unique = added != 0;
       }
       o->live = advance(&o->v);
     }
   }
   khint_t i = kh_get(site, o->site, k);
   free(k);
-  return i == kh_end(o->site) ? NULL : kh_val(o->site, i);
+  o->exact_unique = i != kh_end(o->site) && kh_val(o->site, i)->unique;
+  const GT *g = i == kh_end(o->site) ? NULL : kh_val(o->site, i);
+  if (o->exact_unique) o->missing_proof = vbt_proofs[g->proof];
+  return g;
 }

@@ -76,9 +76,10 @@ static void sync_end(Input *v) {
   }
 }
 int main(int argc, char **argv) {
-  if (argc != 7)
+  int assume = argc == 8 && EQ(argv[7], "--miss-as-ref");
+  if (argc != 7 && !assume)
     fail("usage: trio-evaluate INPUT OUTPUT TOOL ORIGINAL-OR-EMPTY SCRATCH-DB "
-         "NATIVE-XY(0|1)");
+         "NATIVE-XY(0|1) [--miss-as-ref]");
   Input v = open_input(argv[1]);
   CHECK(bcf_hdr_nsamples(v.h) == 3);
   const char *tool = argv[3];
@@ -90,6 +91,10 @@ int main(int argc, char **argv) {
   header(&v, "MC_STATUS", "Common Mendelian status");
   header(&v, "MC_REASON", "Reason for status");
   header(&v, "MC_TOOL", "Native analysis tool");
+  if (assume) {
+    header(&v, "MC_ASSUMED_PARENT", "Parent provisionally treated as reference");
+    header(&v, "MC_ASSUMED_SOURCE", "Original genotype evidence: no_call or no_record");
+  }
   CHECK(!bcf_hdr_sync(v.h));
   htsFile *out = bcf_open(argv[2], "wz");
   CHECK(out && !bcf_hdr_write(out, v.h));
@@ -109,7 +114,8 @@ int main(int argc, char **argv) {
     int xy = EQ(bare, "X") || EQ(bare, "Y");
     int n = bcf_get_genotypes(v.h, r, &gt, &cap);
     int w = n > 0 ? n / 3 : 0;
-    const GT *orig = vbt && !xy ? lookup(&o, &v) : NULL;
+    const GT *mapped = vbt && (!xy || assume) ? lookup(&o, &v) : NULL;
+    const GT *orig = xy ? NULL : mapped;
     if (orig) {
       w = orig->n;
       int32_t *a = realloc(gt, 3 * (size_t)w * sizeof(*a));
@@ -254,6 +260,44 @@ int main(int argc, char **argv) {
         state = good ? "consistent" : "violation";
         why = "transmission";
       }
+    }
+    // Adapter proof describes the unfiltered source and exact event mapping.
+    // Never substitute into the htslib genotype buffer or rewrite native labels.
+    int mapped_proof = vbt && mapped && o.exact_unique && o.missing_proof &&
+                       (autosome(bare) || (xy && !strncmp(region, "X_PAR", 5) &&
+                        (EQ(why, "required_gt_missing") || EQ(state, "consistent") || EQ(state, "violation"))));
+    if (assume && (mapped_proof || (!vbt && EQ(state, "not_evaluable") &&
+        ((autosome(bare) && EQ(why, "missing_GT")) ||
+         (xy && !strncmp(region, "X_PAR", 5) && EQ(why, "required_gt_missing"))))) &&
+        (!vbt || mapped_proof) && (!rtg || !mismatch(&v))) {
+      char *owned = vbt ? NULL : info(&v, "TRIO_MISSING_PROOF");
+      const char *proof = vbt ? o.missing_proof : owned;
+      int parent = proof && !strncmp(proof, "mother:", 7) ? 0 :
+                   proof && !strncmp(proof, "father:", 7) ? 1 : -1;
+      if (parent >= 0 && (EQ(proof + 7, "no_call") || EQ(proof + 7, "no_record"))) {
+        int a[3][2] = {{0}}, valid = 1;
+        for (int i = 0; i < 3 && valid; i++) {
+          valid = mapped_proof ? mapped->n == 2 : len[i] == 2;
+          for (int j = 0; j < 2 && valid; j++) {
+            int32_t value = mapped_proof ? mapped->a[2 * i + j] : gt[w * v.role[i] + j];
+            if (value == bcf_int32_vector_end) { valid = 0; break; }
+            int allele = bcf_gt_allele(value);
+            if (i == parent) valid = allele == -1;
+            else { valid = allele >= 0 && allele < r->n_allele; a[i][j] = allele; }
+          }
+        }
+        if (valid) {
+          int good = 0;
+          for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++)
+            good |= (a[0][i] == a[2][0] && a[1][j] == a[2][1]) ||
+                    (a[0][i] == a[2][1] && a[1][j] == a[2][0]);
+          state = good ? "consistent_assumed_ref" : "violation_assumed_ref";
+          why = "trio_assumed_ref_transmission";
+          CHECK(!bcf_update_info_string(v.h, r, "MC_ASSUMED_PARENT", roles[parent]));
+          CHECK(!bcf_update_info_string(v.h, r, "MC_ASSUMED_SOURCE", proof + 7));
+        }
+      }
+      free(owned);
     }
     CHECK(!bcf_update_info_string(v.h, r, "MC_STATUS", state) &&
           !bcf_update_info_string(v.h, r, "MC_REASON", why) &&

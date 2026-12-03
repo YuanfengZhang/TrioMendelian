@@ -14,7 +14,9 @@ nextflow_process {
             }
             process {
                 """
-                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/phab.vcf.gz")]                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/phab.vcf.gz")]
+                input[1] = []
+                """
             }
         }
 
@@ -22,6 +24,31 @@ nextflow_process {
             assert process.success
             TrioSnapshot.assertVersions(process.out)
             assert snapshot(TrioSnapshot.project(process.out)).match()
+        }
+    }
+
+    test('select normalized records by BED') {
+
+        when {
+            params {
+                outdir = "$outputDir/results"
+            }
+            process {
+                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/phab.vcf.gz")]
+                input[1] = [file("$projectDir/tests/data/normalized-targets.bed")]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            TrioSnapshot.assertVersions(process.out)
+            def vcf = new File(process.out.evidence[0][1].toString())
+            def positions = new java.util.zip.GZIPInputStream(vcf.newInputStream()).withReader { reader ->
+                reader.readLines().findAll { !it.startsWith('#') }.collect { it.split('\t')[1] }
+            }
+            assert positions == ['5499']
         }
     }
 
@@ -34,7 +61,9 @@ nextflow_process {
             }
             process {
                 """
-                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/phab.vcf.gz")]                """
+                input[0] = [[id: "trio", type: "sv", child_sex: "female", outdir: params.outdir], file("$projectDir/tests/data/modules/sv/phab.vcf.gz")]
+                input[1] = []
+                """
             }
         }
 

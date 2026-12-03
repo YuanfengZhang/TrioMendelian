@@ -20,6 +20,9 @@ input:
   - fai:
       type: file
       description: FASTA index matching the reference.
+- targetBeds:
+    type: file
+    description: Optional BED targets applied to normalized records by reference-span overlap.
 output:
   vcf:
   - - meta:

@@ -1,5 +1,5 @@
 name: summary
-description: Aggregate per-tool metrics into stable TSV and Markdown summaries.
+description: Aggregate per-tool metrics into stable TSV and JSON summaries.
 keywords:
 - trio
 - mendelian
@@ -21,15 +21,6 @@ output:
         type: file
         description: Table output.
         pattern: summary.tsv
-  report:
-  - - meta:
-        type: map
-        description: 'Immutable analysis metadata: id, type, child_sex, outdir, trio input paths; role/tool
-          added by producers.'
-    - summary.md:
-        type: file
-        description: Report output.
-        pattern: summary.md
   details:
   - - meta:
         type: map
@@ -52,5 +43,5 @@ notes:
 - Helper content digests are included in the task script for cache invalidation.
 tools:
 - python:
-    description: Aggregate per-tool metrics into stable TSV and Markdown summaries.
+    description: Aggregate per-tool metrics into stable TSV and JSON summaries.
     homepage: https://www.python.org/

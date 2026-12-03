@@ -64,14 +64,15 @@
       "type": "string",
       "description": "Directory containing all four X/Y PAR and nonPAR BED definitions, plus optional par_regions.tsv canonical names. Explicit incomplete resources fail; SM tools evaluate XY natively and SV uses the independent evaluator."
     },
+    "miss-as-ref": {
+      "type": "boolean",
+      "default": false,
+      "description": "Score traceable events with exactly one missing parent provisionally treated as diploid reference. An absent record does not establish coverage."
+    },
     "ypar-masked": {
       "type": "boolean",
       "default": false,
       "description": "Input VCF Y-PAR masking declaration; not inferred from FASTA. False omits native flag. Requires par-dir when true."
-    },
-    "regions": {
-      "type": "string",
-      "description": "Regions to restrict analysis to, given as a bcftools target expression such as chr1:10000-20000. Not a BED path."
     },
     "outdir": {
       "type": "string",
@@ -127,7 +128,7 @@
     "prepare-view-args": {
       "type": "string",
       "default": "",
-      "description": "Optional tool options for prepare_view. Mapped to task.ext.args; managed input, output and scientific options are rejected."
+      "description": "Compatibility alias for bcftools-view-args."
     },
     "prepare-norm-args": {
       "type": "string",
@@ -201,6 +202,15 @@
     "stratification": {
       "type": "string",
       "description": "TSV manifest or prebuilt project LZ4 Parquet index."
+    },
+    "regions-bed": {
+      "type": "string",
+      "description": "BED or bgzip-compressed BED used to select normalized records by reference-span overlap."
+    },
+    "bcftools-view-args": {
+      "type": "string",
+      "default": "",
+      "description": "Extra bcftools view arguments during sample preparation, including inline -t targets."
     }
   },
   "oneOf": [

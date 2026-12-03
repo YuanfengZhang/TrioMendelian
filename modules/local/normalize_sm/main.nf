@@ -7,11 +7,14 @@ process NORMALIZE_SM {
     tuple val(meta), path(vcf), path(tbi)
     tuple path(fasta), path(fai)
 
+    path targetBeds, stageAs: 'targets/*'
+
     output:
     tuple val(meta), path("${meta.role}.pre.vcf.gz"), path("${meta.role}.pre.vcf.gz.tbi"), emit: vcf
     tuple val(meta), path('task_versions.yml'),                                                              emit: versions
 
     script:
+    def select = targetBeds ? '-Ou | bcftools view --no-version --targets-overlap 1 -T targets/*' : ''
     def role = meta.role
 
     """
@@ -21,7 +24,7 @@ process NORMALIZE_SM {
     # pre.py writes REF + ALT depths but declares FORMAT/AD as Number=A.
     bcftools view --no-version -h primitives.vcf.gz | sed 's/^##FORMAT=<ID=AD,Number=A,/##FORMAT=<ID=AD,Number=R,/' > primitives.hdr
     bcftools reheader -h primitives.hdr -o primitives.ad.vcf.gz primitives.vcf.gz
-    bcftools norm --no-version -m -any -Oz -o ${role}.pre.vcf.gz primitives.ad.vcf.gz
+    bcftools norm --no-version -m -any primitives.ad.vcf.gz ${select} -Oz -o ${role}.pre.vcf.gz
     bcftools index -ft ${role}.pre.vcf.gz
     detected=\$(pre.py --version 2>&1 | tail -1)
     cat > task_versions.yml <<'END_VERSIONS'

@@ -10,6 +10,7 @@ process ASSESS_CONSISTENCY {
 
     output:
     tuple val(meta), path('trio.annotated.vcf.gz'), path('trio.annotated.vcf.gz.tbi'), emit: annotated
+    tuple val(meta), path('child.xy.scored.vcf'), optional: true, emit: child_xy
     tuple val(meta), path('metrics.json'),                                             emit: metrics
     tuple val(meta), path('metrics.tsv'),                                              emit: table
     tuple val(meta), path('task_versions.yml'),                                        emit: versions
@@ -33,14 +34,18 @@ process ASSESS_CONSISTENCY {
         'bin/evaluate_mendelian.py',
         'bin/prepare_native.py',
         'bin/sv_reference.py',
+        'bin/sm_reference.py',
+        'bin/vbt_child_xy.py',
         'bin/xy_inheritance.py',
         'tools/trio-evaluate',
         'scripts/install_native_cli.sh',
     ])
     def bedArgs    = parBeds ? '--par-beds ' + parBeds.collect { "'${it}'" }.join(' ') : ''
+    def missArgs = meta.miss_as_ref ? '--miss-as-ref' : ''
     def maskedArgs = meta.ypar_masked ? '--ypar-masked' : ''
     def nativeXyArgs = tool == 'vbt' ? "--native-xy-dir ${vcf}" : ''
-    def orig       = tool == 'vbt' ? "--original ${original}" : ''
+    def smProof = mode == 'sm' && meta.miss_as_ref
+    def orig       = tool == 'vbt' ? "--original ${smProof ? 'merged.proven.vcf.gz' : original}" : ''
     def recover = mode == 'sv' && original instanceof Collection
     def entry      = mode == 'sv' ? "${projectDir}/bin/evaluate_mendelian.py" : "${projectDir}/bin/trio_utils.py evaluate"
 
@@ -55,7 +60,7 @@ process ASSESS_CONSISTENCY {
     fi
     if [ '${recover}' = 'true' ]; then
         python3 ${projectDir}/bin/prepare_native.py --input ${vcf} --tool ${tool} --output renamed.vcf
-        python3 ${projectDir}/bin/sv_reference.py ${tool} renamed.vcf split.vcf.gz scoring.vcf
+        python3 ${projectDir}/bin/sv_reference.py ${tool} renamed.vcf split.vcf.gz scoring.vcf ${missArgs} ${bedArgs}
         bcftools sort ${args} scoring.vcf -T .tmp/sort -Oz -o sorted.vcf.gz
     elif [ '${tool}' = 'vbt' ] || [ '${tool}' = 'jasmine' ]; then
         python3 ${projectDir}/bin/prepare_native.py --input ${tool == 'vbt' ? "${vcf}/*trio.vcf" : vcf} --tool ${tool} --output renamed.vcf
@@ -63,8 +68,14 @@ process ASSESS_CONSISTENCY {
     else
         bcftools sort ${args} ${vcf} -T .tmp/sort -Oz -o sorted.vcf.gz
     fi
+    if [ '${smProof}' = true ]; then
+        bcftools index -ft merged.vcf.gz
+        python3 ${projectDir}/bin/sm_reference.py merged.vcf.gz ${tool == 'vbt' ? 'merged.proven.vcf.gz' : 'scored.vcf.gz'} ${tool == 'vbt' ? '' : '--native sorted.vcf.gz'} ${bedArgs}
+        ${tool == 'vbt' ? 'bcftools index -ft merged.proven.vcf.gz' : 'mv scored.vcf.gz sorted.vcf.gz'}
+    fi
     tabix -f -p vcf sorted.vcf.gz
-    python3 ${entry} --input sorted.vcf.gz --tool ${tool} --sex ${childSex} ${orig} ${bedArgs} ${maskedArgs} ${nativeXyArgs}
+    python3 ${entry} --input sorted.vcf.gz --tool ${tool} --sex ${childSex} ${orig} ${missArgs} ${bedArgs} ${maskedArgs} ${nativeXyArgs}
+    if [ '${smProof && tool == 'vbt'}' = true ]; then test -s child.xy.scored.vcf; fi
     detected=\$(bcftools --version | sed -n '1s/.* //p' || true)
     [ -n "\$detected" ] || detected=unavailable
     cat > task_versions.yml <<'END_VERSIONS'

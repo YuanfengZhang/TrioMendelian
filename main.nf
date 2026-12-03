@@ -4,14 +4,17 @@ include { TRIOMENDELIAN } from './workflows/triomendelian'
 
 workflow {
     if (params.help) {
-        log.info 'TrioMendelian [--input samples.csv | --mother VCF --father VCF --child VCF --type sm|sv] --fasta FASTA [--sm-tools vbt,bcftools,rtgtools] [--sv-merge survivor,jasmine] [--gender female|male|unknown] [--par-dir DIR] [--ypar-masked true|false] [--stratification FILE] [--phab-align mafft|poa|wfa] [--phab-args OPTIONS] (tool-specific extra arguments also accept process selector ext.args)'
-        log.info 'Tool options: --samtools-faidx-args, --prepare-view-args, --prepare-norm-args, --prepare-sort-args, --bcftools-reheader-args, --bcftools-merge-args, --split-norm-args, --annotate-sort-args, --rtg-format-args, --rtg-mendelian-args, --vbt-args, --jasmine-args, --phab-args, --bcftools-mendelian-args, --bcftools-mendelian-plugin-args. Quote each option string. Managed inputs, outputs, sample order, GT rules, threads and PHAB backend cannot be overridden.'
+        log.info 'TrioMendelian [--input samples.csv | --mother VCF --father VCF --child VCF --type sm|sv] --fasta FASTA [--sm-tools vbt,bcftools,rtgtools] [--sv-merge survivor,jasmine] [--gender female|male|unknown] [--par-dir DIR] [--ypar-masked true|false] [--miss-as-ref true|false] [--regions-bed BED] [--stratification FILE] [--phab-align mafft|poa|wfa] [--phab-args OPTIONS] (tool-specific extra arguments also accept process selector ext.args)'
+        log.info 'Tool options: --samtools-faidx-args, --bcftools-view-args (alias --prepare-view-args), --prepare-norm-args, --prepare-sort-args, --bcftools-reheader-args, --bcftools-merge-args, --split-norm-args, --annotate-sort-args, --rtg-format-args, --rtg-mendelian-args, --vbt-args, --jasmine-args, --phab-args, --bcftools-mendelian-args, --bcftools-mendelian-plugin-args. Quote each option string. Managed inputs, outputs, sample order, GT rules, threads and PHAB backend cannot be overridden.'
     } else {
         def aliases = [
+            'regions-bed': 'regions_bed',
+            'bcftools-view-args': 'bcftools_view_args',
             'sm-tools'                      : 'sm_tools',
             'sv-merge'                      : 'sv_merge',
             'child-sex'                     : 'child_sex',
             'par-dir'                       : 'par_dir',
+            'miss-as-ref'                   : 'miss_as_ref',
             'ypar-masked'                   : 'ypar_masked',
             'max-cpus'                      : 'max_cpus',
             'max-memory'                    : 'max_memory',
@@ -48,6 +51,7 @@ workflow {
             sv_merge:   params.sv_merge,
             child_sex:  params.child_sex,
             par_dir:    params.par_dir,
+            miss_as_ref: params.miss_as_ref,
             ypar_masked: params.ypar_masked,
             phab_align: params.phab_align
         ]
@@ -60,6 +64,14 @@ workflow {
                 effective[underscore] = value
                 params[underscore] = value
             }
+        }
+        if (params.containsKey('regions') || params.containsKey('region')) error 'Use --regions-bed FILE or --bcftools-view-args for inline targets instead of --regions/--region'
+        if (params.bcftools_view_args && params.prepare_view_args && params.bcftools_view_args != params.prepare_view_args) error 'Conflicting --bcftools-view-args and --prepare-view-args'
+        def targetBeds = []
+        if (params.regions_bed != null) {
+            def bed = TrioInputs.inputFile(params.regions_bed, launchDir, '--regions-bed')
+            if (!(bed.name.endsWith('.bed') || bed.name.endsWith('.bed.gz'))) error '--regions-bed requires .bed or .bed.gz'
+            targetBeds = [bed]
         }
         if (!(effective.phab_align in ['mafft','poa','wfa'])) error '--phab-align must be mafft, poa or wfa'
         (params.input ? ['fasta'] : ['mother','father','child','fasta']).each { k ->
@@ -78,6 +90,8 @@ workflow {
             error '--ypar-masked must be true or false'
         }
         effective.ypar_masked = effective.ypar_masked.toString() == 'true'
+        if (!(effective.miss_as_ref.toString() in ['true', 'false'])) error '--miss-as-ref must be true or false'
+        effective.miss_as_ref = effective.miss_as_ref.toString() == 'true'
         def parBeds = []
         if (effective.par_dir) {
             def directory = file(effective.par_dir)
@@ -152,7 +166,7 @@ workflow {
                 def row = [records[0], values].transpose().collectEntries { key, value -> [(key): value] }
                 TrioInputs.analysis(row, sheet.toAbsolutePath().parent, index + 2)
             }
-            def sharedInputs = [params.fasta, params.input] + (strata?.index ? [strata.index] : strata ? [strata.manifest] + strata.beds : []) + parBeds.collect { it.toString() }
+            def sharedInputs = [params.fasta, params.input] + targetBeds + (strata?.index ? [strata.index] : strata ? [strata.manifest] + strata.beds : []) + parBeds.collect { it.toString() }
             TrioInputs.destinations(analyses, file(params.outdir), projectDir, file(workflow.workDir), sharedInputs)
             // Nextflow's line-based CSV dialect cannot read RFC doubled quotes or embedded newlines.
             // Transport validated cells as Base64, then decode before the whole-sheet channel barrier.
@@ -177,7 +191,7 @@ workflow {
             def row = TrioInputs.analysis(values, launchDir, 1)
             analyses = [row]
         }
-        analyses = analyses.collect { it + [ypar_masked: effective.ypar_masked, xy_policy_version: 'xy-native-v1'] }
+        analyses = analyses.collect { it + [miss_as_ref: effective.miss_as_ref, ypar_masked: effective.ypar_masked, xy_policy_version: 'xy-native-v1'] }
         // Resolve all common resources before releasing any analysis tasks.
         def fasta = TrioInputs.inputFile(params.fasta, launchDir, '--fasta')
         def javaSelected = analyses.any { row -> (row.type == 'sm' && tools.contains('rtgtools')) ||
@@ -185,6 +199,6 @@ workflow {
         if (javaSelected && nextflow.util.MemoryUnit.of(params.max_memory.toString()) < 2.GB) {
             error '--max-memory must be at least 2 GB for RTG or Jasmine (1 GB minimum heap plus 1 GB non-heap headroom)'
         }
-        TRIOMENDELIAN(analyses, fasta, tools, mergers, parBeds, csvGate, strata)
+        TRIOMENDELIAN(analyses, fasta, tools, mergers, parBeds, csvGate, strata, targetBeds)
     }
 }

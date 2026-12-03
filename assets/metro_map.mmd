@@ -3,20 +3,22 @@
 %%metro mode: light
 %%metro diamond_style: straight
 %%metro line: sm_vbt | SM: VBT | #0570b0
-%%metro line: sm_bcf | SM: bcftools mendelian2 | #7b3294
+%%metro line: sm_bcf | SM: bcftools +mendelian2 | #7b3294
 %%metro line: sm_rtg | SM: RTG mendelian | #d95f02
 %%metro line: sv | Structural variants | #2db572
 %%metro line: strata | Optional BED stratification | #397670
 %%metro legend: bl
 %%metro file: inputs | VCF, FASTA
-%%metro file: report | TSV, MD
+%%metro file: sm_bed | BED
+%%metro file: sv_bed | BED
+%%metro file: prebuilt | INDEX
+%%metro file: manifest | TSV, BEDs
+%%metro file: report | TSV, JSON
 
 %% Process mappings for live-progress mode (nf-metro serve).
 %%metro process: run_info          | TRIOMENDELIAN:RUN_INFO
 %%metro process: prepare_reference | TRIOMENDELIAN:PREPARE_TRIO:PREPARE_REFERENCE
-%%metro process: prepare_sample    | TRIOMENDELIAN:PREPARE_TRIO:PREPARE_SAMPLE
 %%metro process: normalize         | TRIOMENDELIAN:PREPARE_TRIO:NORMALIZE_SM
-%%metro process: rename            | TRIOMENDELIAN:PREPARE_TRIO:RENAME_SAMPLE
 %%metro process: merge             | TRIOMENDELIAN:SM_MENDELIAN:MERGE_SM
 %%metro process: ped               | TRIOMENDELIAN:SM_MENDELIAN:MAKE_PED
 %%metro process: bcf               | TRIOMENDELIAN:SM_MENDELIAN:BCF_MENDEL
@@ -41,30 +43,32 @@ graph LR
     subgraph prep [Preparation]
         %%metro exit: right | sm_vbt, sm_bcf, sm_rtg, sv
         inputs[ ]
-        prepare_reference[Prepare reference]
-        prepare_sample[Select & normalize samples]
+        prepare_reference[samtools faidx]
 
         inputs -->|sm_vbt,sm_bcf,sm_rtg,sv| prepare_reference
-        prepare_reference -->|sm_vbt,sm_bcf,sm_rtg,sv| prepare_sample
     end
 
     %% Each SM tool has its own independent route; tools may be selected together.
-    subgraph sm [Small variants: select one or more tools]
+    subgraph sm [Small variants]
         %%metro entry: left | sm_vbt, sm_bcf, sm_rtg
         %%metro exit: right | sm_vbt, sm_bcf, sm_rtg
-        normalize[Decompose & left-align SM]
-        rename[Rename samples]
-        merge[Merge trio]
+        normalize[pre.py]
+        sm_view[bcftools view]
+        sm_norm[bcftools norm]
+        sm_bed[ ]
+        merge[bcftools merge]
         merged_sm[Merged trio VCF]
         ped[Pedigree]
         _vbt_input[hidden]
         vbt[VBT]
-        bcf[bcftools mendelian2]
+        bcf[bcftools +mendelian2]
         rtg[RTG mendelian]
 
-        normalize -->|sm_vbt,sm_bcf,sm_rtg| rename
-        rename -->|sm_bcf,sm_rtg| merge
-        rename -->|sm_vbt| _vbt_input
+        normalize -->|sm_vbt,sm_bcf,sm_rtg| sm_norm
+        sm_bed -->|sm_vbt,sm_bcf,sm_rtg| sm_view
+        sm_norm -->|sm_vbt,sm_bcf,sm_rtg| sm_view
+        sm_view -->|sm_bcf,sm_rtg| merge
+        sm_view -->|sm_vbt| _vbt_input
         _vbt_input -->|sm_vbt| vbt
         merge -->|sm_bcf,sm_rtg| merged_sm
         merged_sm -->|sm_bcf| bcf
@@ -76,16 +80,22 @@ graph LR
     subgraph sv [Structural variants]
         %%metro entry: left | sv
         %%metro exit: right | sv
-        sv_prepare[Filter SV size & sequence]
+        sv_prepare[sv-prepare]
         phab[Truvari phab]
-        split[Split samples]
+        sv_norm[bcftools norm]
+        sv_view[bcftools view]
+        sv_bed[ ]
+        split[sv-split]
         survivor[SURVIVOR]
         jasmine[Jasmine]
         survivor_vcf[SURVIVOR merged VCF]
         jasmine_vcf[Jasmine merged VCF]
 
         sv_prepare -->|sv| phab
-        phab -->|sv| split
+        phab -->|sv| sv_norm
+        sv_norm -->|sv| sv_view
+        sv_bed -->|sv| sv_view
+        sv_view -->|sv| split
         split -->|sv| survivor
         split -->|sv| jasmine
         survivor -->|sv| survivor_vcf
@@ -96,7 +106,7 @@ graph LR
         %%metro entry: left | sm_vbt, sm_bcf, sm_rtg, sv
         assess[Assess Mendelian consistency]
         annotated_vcf[Annotated VCF per tool]
-        summary[Summary]
+        summary[summarize.py]
         run_info[Run parameters & versions]
         report[ ]
 
@@ -107,10 +117,10 @@ graph LR
     end
 
     subgraph strata_panel [Optional BED stratification]
-        manifest[TSV manifest + BEDs]
-        bed_prepare[Build shared BED index]
-        prebuilt[Existing Parquet index]
-        count[Count overlaps]
+        manifest[ ]
+        bed_prepare[stratify-index pack]
+        prebuilt[ ]
+        count[stratify-count]
         strata_tsv[One TSV per tool]
 
         manifest -->|strata| bed_prepare
@@ -121,8 +131,8 @@ graph LR
 
 
     %% Inter-section edges
-    prepare_sample -->|sm_vbt,sm_bcf,sm_rtg| normalize
-    prepare_sample -->|sv| sv_prepare
+    prepare_reference -->|sm_vbt,sm_bcf,sm_rtg| normalize
+    prepare_reference -->|sv| sv_prepare
     vbt -->|sm_vbt| assess
     bcf -->|sm_bcf| assess
     rtg -->|sm_rtg| assess

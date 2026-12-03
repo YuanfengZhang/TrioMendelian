@@ -18,13 +18,14 @@ workflow EVALUATE_TRIO {
         .map { id, meta, vcf, originalVcf -> tuple(meta, vcf, originalVcf) }
     ASSESS_CONSISTENCY(contexts, parBeds)
     if (params.stratification != null) {
-        def sources = results.map { meta, nativeResult ->
+        def unchanged = results.filter { meta, nativeResult -> !(meta.tool == 'vbt' && meta.miss_as_ref) }.map { meta, nativeResult ->
             def children = meta.tool == 'vbt' ? nativeResult.listFiles().findAll { it.name.endsWith('_child_xy.vcf') } : []
             if (meta.tool == 'vbt' && children.size() != 1) error "Expected one native child XY file for ${meta.id}"
             tuple([meta.id, meta.tool], children)
         }
+        def sources = unchanged.mix(ASSESS_CONSISTENCY.out.child_xy.map { meta, child -> tuple([meta.id, meta.tool], [child]) })
         def inputs = ASSESS_CONSISTENCY.out.annotated.map { meta, vcf, tbi -> tuple([meta.id, meta.tool], meta, vcf, tbi) }
-            .join(sources).map { key, meta, vcf, tbi, children -> tuple(meta, vcf, tbi, children) }
+            .join(sources, failOnDuplicate: true, failOnMismatch: true).map { key, meta, vcf, tbi, children -> tuple(meta, vcf, tbi, children) }
         STRATIFY_COUNT(inputs, index)
     }
     grouped = ASSESS_CONSISTENCY.out.metrics
@@ -47,5 +48,4 @@ workflow EVALUATE_TRIO {
     metrics   = ASSESS_CONSISTENCY.out.metrics
     tables    = ASSESS_CONSISTENCY.out.table
     summary   = SUMMARY.out.table
-    report    = SUMMARY.out.report
 }

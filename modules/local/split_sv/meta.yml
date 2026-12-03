@@ -11,6 +11,9 @@ input:
   - vcf:
       type: file
       description: Input VCF, using the role or tool indicated by metadata where present.
+- targetBeds:
+    type: file
+    description: Optional BED targets applied to normalized records by reference-span overlap.
 output:
   vcfs:
   - - meta:

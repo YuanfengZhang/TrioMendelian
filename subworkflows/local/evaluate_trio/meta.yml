@@ -43,7 +43,3 @@ output:
     type: channel
     description: Analysis-keyed output carrying immutable row metadata. Per-analysis summary.tsv path
       with one row per selected tool, sorted by tool name.
-- report:
-    type: channel
-    description: Analysis-keyed output carrying immutable row metadata. Per-analysis summary.md path with
-      per-tool metric counts.

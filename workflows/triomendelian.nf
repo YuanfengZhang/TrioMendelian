@@ -15,6 +15,7 @@ workflow TRIOMENDELIAN {
     parBeds
     csvGate
     strata
+    targetBeds
 
     main:
     def gate = csvGate
@@ -36,7 +37,7 @@ workflow TRIOMENDELIAN {
         ['mother', 'father', 'child'].collect { role -> tuple(meta + [role: role], file(meta[role]), '') }
     }
     gatedReference = BATCH_PRECHECK.out.ready.map { ready -> fasta }.first()
-    PREPARE_TRIO(samples, gatedReference)
+    PREPARE_TRIO(samples, gatedReference, targetBeds)
     modes = PREPARE_TRIO.out.trios.branch { meta, vcfs, indices ->
         sm: meta.type == 'sm'
         sv: meta.type == 'sv'
@@ -48,14 +49,25 @@ workflow TRIOMENDELIAN {
     if (analyses.any { it.type == 'sm' }) {
         SM_MENDELIAN(modes.sm, PREPARE_TRIO.out.reference, tools, Channel.value(parBeds))
         results = results.mix(SM_MENDELIAN.out.results)
-        originals = originals.mix(SM_MENDELIAN.out.original)
+        smOriginal = SM_MENDELIAN.out.original
+        originals = originals.mix(smOriginal.filter { meta, vcf -> !meta.miss_as_ref })
+        smProof = smOriginal.filter { meta, vcf -> meta.miss_as_ref }
+            .map { meta, vcf -> tuple(meta.id, meta, vcf) }
+            .join(PREPARE_TRIO.out.sm_inputs)
+            .map { id, meta, merged, inputs -> tuple(meta, [merged] + inputs) }
+        originals = originals.mix(smProof)
         branchVersions = branchVersions.mix(SM_MENDELIAN.out.versions)
         sharedSmVersions = SM_MENDELIAN.out.shared_versions
     }
     if (analyses.any { it.type == 'sv' }) {
-        SV_HARMONIZE_MERGE(modes.sv, PREPARE_TRIO.out.reference, mergers)
+        SV_HARMONIZE_MERGE(modes.sv, PREPARE_TRIO.out.reference, mergers, targetBeds)
         results = results.mix(SV_HARMONIZE_MERGE.out.results)
-        originals = originals.mix(SV_HARMONIZE_MERGE.out.scoring_evidence)
+        evidence = SV_HARMONIZE_MERGE.out.scoring_evidence
+        if (analyses.any { it.miss_as_ref }) {
+            evidence = evidence.map { meta, files -> tuple(meta.id, meta, files) }
+                .join(PREPARE_TRIO.out.raw).map { id, meta, files, raw -> tuple(meta, files + raw.flatten()) }
+        }
+        originals = originals.mix(evidence)
         branchVersions = branchVersions.mix(SV_HARMONIZE_MERGE.out.versions)
     }
     EVALUATE_TRIO(results, originals, Channel.value(parBeds), tools, mergers, index)
@@ -76,5 +88,4 @@ workflow TRIOMENDELIAN {
     annotated = EVALUATE_TRIO.out.annotated
     metrics   = EVALUATE_TRIO.out.metrics
     summary   = EVALUATE_TRIO.out.summary
-    report    = EVALUATE_TRIO.out.report
 }

@@ -89,26 +89,6 @@
                         }
                     ]
                 ],
-                "report": [
-                    [
-                        {
-                            "id": "trio",
-                            "type": "sm",
-                            "child_sex": "female",
-                            "outdir": "<analysis-output-directory>"
-                        },
-                        {
-                            "name": "summary.md",
-                            "lines": [
-                                "# TrioMendelian",
-                                "- bcftools: consistent=2, violation=2, not_evaluable=1, unsupported=0, rate=0.5",
-                                "<blank-line>",
-                                "<blank-line>",
-                                "Missing calls stay missing; the consistency rate denominator only includes evaluable records. Forked native SM annotations and independent merger-plus-Python SV evaluation are reported separately. Tool algorithms differ, so values across tools are not directly comparable. Region and exclusion reason strata remain in per-tool metrics.json."
-                            ]
-                        }
-                    ]
-                ],
                 "summary": [
                     [
                         {

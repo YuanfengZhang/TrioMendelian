@@ -121,7 +121,7 @@ static void load(const char *path) {
       build(c.v, 0, c.n);
     }
 }
-typedef uint64_t Counts[4];
+typedef uint64_t Counts[6];
 typedef struct {
   Counts *counts;
   char *seen;
@@ -168,7 +168,8 @@ static int status(Worker *w, bcf_hdr_t *h, bcf1_t *r, int child) {
   if (bad || missing)
     fail("missing or malformed status");
   const char *states[] = {"consistent", "violation", "not_evaluable",
-                          "unsupported", NULL};
+                          "unsupported", "consistent_assumed_ref",
+                          "violation_assumed_ref", NULL};
   int s = lookup(w->info[0], states);
   if (s < 0)
     fail("invalid status");
@@ -309,7 +310,7 @@ static void ratio(FILE *f, uint64_t a, uint64_t b) {
 }
 int main(int argc, char **argv) {
   const char *index = NULL, *child = NULL, *out = NULL;
-  int workers = 0;
+  int workers = 0, child_scored = 0;
   for (int i = 1; i < argc; i += 2) {
     if (i + 1 >= argc)
       fail("missing option value");
@@ -318,8 +319,11 @@ int main(int argc, char **argv) {
       index = v;
     else if (!strcmp(argv[i], "--vcf"))
       primary = v;
-    else if (!strcmp(argv[i], "--child-xy"))
+    else if (!strcmp(argv[i], "--child-xy") || !strcmp(argv[i], "--child-scored")) {
+      if (child) fail("only one child XY stream is allowed");
+      child_scored = !strcmp(argv[i], "--child-scored");
       child = v;
+    }
     else if (!strcmp(argv[i], "--output"))
       out = v;
     else if (!strcmp(argv[i], "--workers")) {
@@ -377,20 +381,20 @@ int main(int argc, char **argv) {
       if (pthread_join(th[j], NULL))
         fail("cannot join thread");
   if (child)
-    scan(w, child, 1, 0);
+    scan(w, child, !child_scored, 0);
   FILE *f = fopen(out, "wb");
   if (!f)
     fail(out);
   fputs("stratum\ttotal\tconsistent\tviolation\tnot_"
         "evaluable\tunsupported\tevaluable\tevaluable_fraction\tconsistency_"
-        "rate\n",
+        "rate\tconsistent_assumed_ref\tviolation_assumed_ref\tevaluable_with_assumed_ref\tconsistency_rate_with_assumed_ref\n",
         f);
   for (size_t i = 0; i < nl; i++) {
     uint64_t *c = w[0].counts[i];
     for (int j = 1; j < workers; j++)
-      for (int s = 0; s < 4; s++)
+      for (int s = 0; s < 6; s++)
         c[s] += w[j].counts[i][s];
-    uint64_t e = c[0] + c[1], n = e + c[2] + c[3];
+    uint64_t e = c[0] + c[1], n = e + c[2] + c[3] + c[4] + c[5];
     fprintf(f, "%s\t%" PRIu64, labels[i], n);
     for (int s = 0; s < 4; s++)
       fprintf(f, "\t%" PRIu64, c[s]);
@@ -398,6 +402,9 @@ int main(int argc, char **argv) {
     ratio(f, e, n);
     fputc('\t', f);
     ratio(f, c[0], e);
+    uint64_t combined = e + c[4] + c[5];
+    fprintf(f, "\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\t", c[4], c[5], combined);
+    ratio(f, c[0] + c[4], combined);
     fputc('\n', f);
     free(labels[i]);
   }

@@ -30,4 +30,39 @@ nextflow_pipeline {
             }
         }
     }
+    test('Traceable SVs distinguish an absent father from a no-call mother') {
+        when {
+            params {
+                type = 'sv'
+                miss_as_ref = true
+                mother = "$projectDir/tests/data/mother.assumed.sv.vcf"
+                father = "$projectDir/tests/data/father.assumed.sv.vcf"
+                child = "$projectDir/tests/data/child.sv.vcf"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            ['survivor', 'jasmine'].each { tool ->
+                def rows = TrioSnapshot.stable(new File("$outputDir/results/sv/$tool/python/trio.annotated.vcf.gz")).records
+                def assumed = rows.findAll { !it.startsWith('#') }.collect { row ->
+                    def fields = row.split('\t')
+                    def info = fields[7].split(';').findAll { it.contains('=') }.collectEntries { it.split('=', 2).toList() }
+                    if (info.MC_STATUS.endsWith('_assumed_ref')) {
+                        def header = rows.find { it.startsWith('#CHROM') }.split('\t').toList()
+                        int sample = header.indexOf(info.MC_ASSUMED_PARENT)
+                        int gt = fields[8].split(':').toList().indexOf('GT')
+                        assert sample >= 9 && gt >= 0
+                        assert fields[sample].split(':')[gt] in ['.', './.', '.|.']
+                        int anchor = info.MC_ASSUMED_PARENT == 'father' ? 4000 : 5500
+                        assert fields[0] == 'chr1' && Math.abs(fields[1].toInteger() - anchor) <= 2
+                        return [info.MC_STATUS, info.MC_ASSUMED_PARENT, info.MC_ASSUMED_SOURCE]
+                    }
+                    assert !info.containsKey('MC_ASSUMED_PARENT') && !info.containsKey('MC_ASSUMED_SOURCE')
+                    return null
+                }.findAll { it }
+                assert assumed.size() == 2 && assumed.toSet() == [['consistent_assumed_ref', 'father', 'no_record'], ['violation_assumed_ref', 'mother', 'no_call']].toSet()
+            }
+        }
+    }
 }

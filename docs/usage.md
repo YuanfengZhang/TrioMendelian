@@ -18,7 +18,7 @@ nextflow run main.nf -profile docker \
   --child inputs/child.vcf.gz --fasta reference.fa --outdir results/family-a
 ```
 
-Small variant analysis is the default. For structural variant VCFs, use the same command with `--type sv`. To restrict the analysis to an interval, use `--regions chr1:10000-20000` with a contig name from your reference.
+Small variant analysis is the default. For structural variant VCFs, use the same command with `--type sv`. Use `--regions-bed targets.bed` (or `.bed.gz`) to select normalized records after hap.py preprocessing for SM or after PHAB for SV. BED coordinates are zero-based, half-open; contig names must match the VCF. A record is kept when its reference span, including the anchor base, overlaps any interval. All three family members use the same targets. For a single interval, `--bcftools-view-args '-t chr1:10000-20000'` selects by original VCF position before normalization. If both options are supplied, both filters apply. `--stratification` groups results for reporting without filtering the analysis.
 
 ## Samplesheet input
 
@@ -49,7 +49,10 @@ Read `results/example-sm/summary.tsv` and `results/example-sv/summary.tsv` for t
 
 **Choosing a branch.** For a single trio, the default is `--type sm`. You may specify it explicitly, but no flag is needed to disable the SV branch. Use `--type sv` to run SV analysis instead. With `--input`, each samplesheet row must set `type` to `sm` or `sv`; do not set a global `--type`. To run only SM analyses in a batch, use `sm` on every row.
 
-**Using a mixed VCF.** A VCF can contain both small and structural variants. Its contents do not trigger a second branch. Selecting `sm` chooses the workflow, not a record filter. SM preprocessing runs hap.py `pre.py --leftshift --decompose --keep-hom-ref` on each family member, then splits multiallelic output with `bcftools norm -m -any` before VBT, bcftools, and RTG, but does not remove records based on size or symbolic ALT. If you want small-variant-only results, filter each input VCF to the intended alleles before running SM analysis. In `sv` mode, bcftools splits multiallelic input before size filtering. Only records with one ALT, sequence-resolved REF and ALT (A/C/G/T/N, case-insensitive), and an absolute allele-length difference within the configured inclusive bounds are passed to phab. Other records go to the unsupported VCFs.
+**Prepare separate SM and SV inputs.** If a family member’s VCF contains both small variants (SM) and structural variants (SV), we recommend separating them before running TrioMendelian. Use the three SM VCFs for the `sm` run and the three SV VCFs for the `sv` run. Selecting a mode does not sort records between workflows.
+
+- In `sm` mode, each sample passes through hap.py `pre.py --leftshift --decompose --keep-hom-ref`, followed by `bcftools norm -m -any` to split multiallelic records before VBT, bcftools, and RTG. The workflow has no size or symbolic-ALT filter to select small variants for you.
+- In `sv` mode, bcftools splits multiallelic records before size filtering. A record passes to PHAB only if it has one ALT, both REF and ALT contain only A/C/G/T/N (case-insensitive), and the absolute difference between their lengths falls within the configured inclusive bounds. Other records go to the unsupported VCFs.
 
 The hap.py `v0.3.16-beta` container retains explicit reference genotypes at the resulting primitive sites and preserves phased allele order. Missing records are not filled as reference calls. Inspect `preprocess/*.pre.vcf.gz` for GT and PS: bcftools and RTG can mark adjacent sites as individually consistent even when the phased child haplotypes cannot be inherited.
 
@@ -57,9 +60,17 @@ The hap.py `v0.3.16-beta` container retains explicit reference genotypes at the 
 - **Structural variants:** `--sv-merge` accepts `survivor`, `jasmine`, or both (default). Truvari phab harmonizes sequence-resolved insertions and deletions from `--sv-min-size` to `--sv-max-size` (defaults: 50 and 50000 bp). These size limits apply only before phab. Harmonized records are passed to the mergers without a second size cutoff. Symbolic input alleles and breakends are excluded. `--phab-align` selects `mafft` (default), `poa`, or `wfa`. The aligner can change allele representation; `--sv-distance` (default: 1000 bp) controls how closely events must lie to be considered for merging.
 - **Tool-specific options:** Pass additional flags as one quoted value, for example `--phab-args '--buffer 50'`. Changing the buffer changes harmonization regions. See the [parameter schema](../nextflow_schema.json) for available options.
 
+### Allow one missing parental genotype (`--miss-as-ref`)
+
+Add `--miss-as-ref` to the run command to score an event when **exactly one parent** has a fully missing genotype (`./.` or `.|.`) or no corresponding input record. The option is off by default and applies to both SM (bcftools, RTG, VBT) and SV (Jasmine, SURVIVOR). All three input VCFs are still required. For example, if the mother and child are both `0/1` and the father has no record, transmission is consistent *assuming* the father is `0/0`. The assumption is used only for scoring: it does not establish coverage, change a GT, override the native tool decision, or add an event the tool did not report.
+
+The child and the other parent must both have complete, traceable genotypes. A missing child, two missing parents, or a partial genotype such as `0/.` is not eligible. The rule applies only to autosomes and confirmed diploid PAR events. Filtered records, ambiguous allele or cluster matches, and events crossing a PAR boundary do not qualify. A verified parental `0/0` or `0|0` is scored as observed, not assumed.
+
+In the scored VCF, `MC_STATUS` is `consistent_assumed_ref` or `violation_assumed_ref`. `MC_ASSUMED_PARENT` identifies the parent (`mother` or `father`); `MC_ASSUMED_SOURCE` distinguishes a fully missing input genotype (`no_call`) from an absent input record (`no_record`). The measured consistency rate is C/(C+V), using only observed consistent (C) and violating (V) events. The combined rate is (C+A)/(C+V+A+B), adding assumed consistent (A) and assumed violating (B) events. A zero denominator gives an unavailable rate.
+
 ### Scalability of three Truvari phab backends
 
-WFA was fastest and MAFFT used the least memory on the public HG002/HG003/HG004 trio. Each backend ran once with Truvari 5.4.0 on the same GRCh38 pbsv inputs and regions, with two logical CPUs and a 64 GiB memory limit. The host CPU frequency was 3384 MHz; memory was configured at 3200 MT/s (1600 MHz DDR clock).
+WFA was fastest and MAFFT used the least memory on the public HG002/HG003/HG004 trio. Each backend ran once with Truvari 5.4.0 on [the same GRCh38 pbsv inputs](https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/analysis/PacBio_HiFi-Revio_20231031/pacbio-wgs-wdl_germline_20231031/) and regions, with two logical CPUs and a 64 GiB memory limit. The host CPU frequency was 3384 MHz; memory was configured at 3200 MT/s (1600 MHz DDR clock).
 | `--phab-align` | PHAB elapsed time | Peak RSS |
 |---|---:|---:|
 | `wfa` | 7 min 28 s | 23.67 GiB |
@@ -72,40 +83,8 @@ Set `--child-sex male` or `--child-sex female` (`child_gender` in the sampleshee
 
 Set `--ypar-masked true` only if calls were made with Y-PAR masking and diploid X-PAR calling. This declaration enables X-PAR evaluation; it does not mask the reference. Y-PAR is always excluded. Without the declaration, eligible nonPAR calls can still be evaluated. In batch mode the declaration applies to every row.
 
-## Count variants by BED region
+## MCR by BED regions
 
-Pass `--stratification strata.tsv` to add one region report per selected tool and trio. Omit this option to skip index preparation and counting.
+Pass `--stratification strata.tsv` to add one region report per selected tool and trio. Omit this option to skip index preparation and counting. For the stratification file format, see the [hap.py documentation](https://github.com/YuanfengZhang/hap.py/blob/master/doc/happy.md#stratification-via-bed-regions).
 
-The manifest is UTF-8 text with no header: one unique, nonempty label, a literal tab, and a plain or gzip-compressed BED path per line. Relative paths resolve against the manifest directory, not the launch directory. Absolute paths are also accepted. For example:
-
-```text
-coding	beds/coding.bed.gz
-benchmark	beds/benchmark.bed
-```
-
-BED coordinates are zero-based, half-open; contig names must match the VCF exactly. BEDs can be unsorted, have extra columns or contain no intervals. Blank lines and `#` comments in BEDs are ignored. Intervals must have a nonnegative start and an end greater than the start. The pipeline validates and merges intervals separately for each label before analysis starts. With `-resume`, changes to BED contents invalidate preparation even if file size and timestamp are unchanged.
-
-The shared LZ4 index is written to `<command-line outdir>/stratification/regions.parquet`. On a later run with the same strata and assembly, pass this file to `--stratification` instead of the TSV; no BED preparation is needed.
-
-## Resources and checks
-
-`--max-cpus` and `--max-memory` cap process resources. RTG and Jasmine require a memory cap of at least 2 GB. The `STRATIFY_PREPARE` and `STRATIFY_COUNT` processes request eight CPUs by default; adjust their `cpus` directives in a Nextflow configuration if needed. Use `-resume` with the same work directory to reuse completed tasks.
-
-Run `nf-test test modules/local/make_ped/tests/main.nf.test --profile local` for the same container-free pedigree test as CI. Use nf-test 0.9.5, Nextflow 26.10.7 and `NXF_SYNTAX_PARSER=v1`. For the complete suite, [build and load the local runtime image](../docker/triomendelian/README.md), make the external PHAB, SURVIVOR and Jasmine images from `conf/containers.config` available to Docker, and run `nf-test test` from the project root. The default test profile is Docker. A stub checks wiring, not the algorithms.
-
-See the [output guide](output.md) to interpret the result for each tool.
-
-## Run nf-test cases in parallel
-
-From the project root, activate the normal nf-test 0.9.5 / Nextflow environment and pre-cache the required runtime and container images. The POSIX scheduler uses Python 3.11+ (standard library); nf-test still owns discovery, assertions, snapshots and JUnit. The project must ignore `/.local/` and track nothing under it.
-
-```sh
-python3 tests/run_nf_tests.py --dry-run                 # list IDs, singleton shards and names
-python3 tests/run_nf_tests.py --case ID                 # replace ID with a listed key; repeat to select more
-python3 tests/run_nf_tests.py --retry RUN/results.json  # retry failed or interrupted cases only
-python3 tests/run_nf_tests.py --jobs 60                 # full suite; opt in only on a suitably sized host
-```
-
-The default is one worker. `--jobs N` (1–60) limits simultaneous cases, not total workflow CPUs or memory. The scheduler limits JVM processor discovery and common numerical thread pools; containers and pipeline tasks still need their declared resources. Wait for other suite runs to finish before requesting 60 workers.
-
-Each invocation prints its directory under `.local/validation/`. `manifest.json` records discovery; `results.json` is replaced after each case. Each case gets a private project copy, launch directory, temporary files, work, framework log and `results.xml`. Use `tail -F RUN/ID/console.log` for live output. The scheduler checks each singleton shard with a native dry run before execution and always passes `--ci`. Ctrl-C terminates its active process groups; pending cases remain retryable. Exit codes: 0 success, 1 failure, 130 interrupted. Remove completed run directories when no longer needed.
+The pipeline first merges intervals from all input BED files by region label into a single Parquet index, then queries the index to calculate MCR for each region label. It writes the LZ4-compressed index to `<command-line outdir>/stratification/regions.parquet`. To reuse it with the same regions and reference assembly, pass `--stratification /path/to/regions.parquet` instead of the TSV.

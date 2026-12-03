@@ -9,7 +9,7 @@ process STRATIFY_COUNT {
     tuple val(meta), path('stratification.tsv'), emit: table
 
     script:
-    def xy = child ? '--child-xy child.xy.vcf' : ''
+    def xy = !child ? '' : (meta.miss_as_ref ? '--child-scored child.xy.vcf' : '--child-xy child.xy.vcf')
     def workers = task.cpus as int
     """
     set -o pipefail

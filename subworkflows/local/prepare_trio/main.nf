@@ -7,6 +7,7 @@ workflow PREPARE_TRIO {
     take:
     samples
     fasta
+    targetBeds
 
     main:
     PREPARE_REFERENCE(fasta)
@@ -16,7 +17,7 @@ workflow PREPARE_TRIO {
         sm: meta.type == 'sm'
         sv: meta.type == 'sv'
     }
-    NORMALIZE_SM(modes.sm, ref)
+    NORMALIZE_SM(modes.sm, ref, targetBeds)
     RENAME_SAMPLE(NORMALIZE_SM.out.vcf.mix(modes.sv))
     ordered = RENAME_SAMPLE.out.vcf
         .map { meta, vcf, index -> tuple(meta.id, meta, vcf, index) }
@@ -29,11 +30,20 @@ workflow PREPARE_TRIO {
             tuple(meta, order.collect { vcfs[it] }, order.collect { indices[it] })
         }
 
+    rawEvidence = PREPARE_SAMPLE.out.raw.map { meta, vcf, idx -> tuple(meta.id, [vcf, idx]) }
+        .groupTuple(by: 0, size: 3)
+
+    smInputs = modes.sm.filter { meta, vcf, idx -> meta.miss_as_ref }
+        .map { meta, vcf, idx -> tuple(meta.id, [vcf, idx]) }.groupTuple(by: 0, size: 3)
+        .join(rawEvidence).map { id, inputs, raw -> tuple(id, inputs.flatten() + raw.flatten()) }
+
     emit:
+    sm_inputs = smInputs
     versions  = PREPARE_SAMPLE.out.versions.mix(NORMALIZE_SM.out.versions, RENAME_SAMPLE.out.versions)
     reference_versions = PREPARE_REFERENCE.out.versions
     reference = ref
     samples   = RENAME_SAMPLE.out.vcf
     trios     = ordered
+    raw = rawEvidence
     mappings  = PREPARE_SAMPLE.out.mapping
 }

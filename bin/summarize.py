@@ -13,6 +13,15 @@ def main() -> None:
         row.pop('strata', None)
         detailed[row['tool']]['native_source_counts'] = row.pop('native_source_counts', {})
         row.pop('xy_evaluation', None)
+        for state in ('consistent_assumed_ref', 'violation_assumed_ref'):
+            row.setdefault(state, 0)
+        combined = row['evaluable'] + row['consistent_assumed_ref'] + row['violation_assumed_ref']
+        row['evaluable_with_assumed_ref'] = combined
+        row['consistency_rate_with_assumed_ref'] = (row['consistent'] + row['consistent_assumed_ref']) / combined if combined else None
+        detailed[row['tool']]['inheritance'] = {key: row[key] for key in (
+            'consistent', 'violation', 'consistent_assumed_ref', 'violation_assumed_ref',
+            'evaluable', 'consistency_rate', 'evaluable_with_assumed_ref', 'consistency_rate_with_assumed_ref',
+        )}
         rows.append(row)
     if not rows:
         raise ValueError('No metrics produced')
@@ -22,14 +31,6 @@ def main() -> None:
         writer.writeheader()
         writer.writerows([{k: 'NA' if v is None else v for k, v in row.items()} for row in rows])
     Path('summary.details.json').write_text(json.dumps(detailed, indent=2) + '\n')
-    Path('summary.md').write_text(
-        '# TrioMendelian\n\nMissing calls stay missing; the consistency rate denominator only includes evaluable records. Forked native SM annotations and independent merger-plus-Python SV evaluation are reported separately. Tool algorithms differ, so values across tools are not directly comparable. Region and exclusion reason strata remain in per-tool metrics.json.\n\n'
-        + '\n'.join(
-            f"- {r['tool']}: consistent={r['consistent']}, violation={r['violation']}, not_evaluable={r['not_evaluable']}, unsupported={r['unsupported']}, rate={r['consistency_rate']}"
-            for r in rows
-        )
-        + '\n'
-    )
 
 
 if __name__ == '__main__':

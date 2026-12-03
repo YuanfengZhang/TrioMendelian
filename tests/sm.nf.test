@@ -48,4 +48,34 @@ nextflow_pipeline {
             assert [adjacent.total, adjacent.evaluable_fraction, adjacent.consistency_rate] == ['0', 'NA', 'NA']
         }
     }
+    test('Exact original calls distinguish absent parents from filtered, partial and decomposed calls') {
+        when {
+            params {
+                mother = "$projectDir/tests/data/mother.assumed.sm.vcf"
+                father = "$projectDir/tests/data/father.assumed.sm.vcf"
+                child = "$projectDir/tests/data/child.assumed.sm.vcf"
+                prepare_view_args = '-f PASS'
+                miss_as_ref = true
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            ['bcftools', 'rtgtools', 'vbt'].each { tool ->
+                def vcf = new File("$outputDir/results/sm/$tool/trio.annotated.vcf.gz")
+                new java.util.zip.GZIPInputStream(vcf.newInputStream()).withReader { reader ->
+                    def rows = reader.readLines().findAll { !it.startsWith('#') }.collect { it.split('\t') }
+                    def inferred = rows.findAll { it[7].contains('MC_ASSUMED_SOURCE=') }
+                    assert inferred.collect { it[1] } == ['100', '200']
+                    assert inferred[0][7].contains('MC_STATUS=consistent_assumed_ref')
+                    assert inferred[0][7].contains('MC_ASSUMED_PARENT=father')
+                    assert inferred[0][7].contains('MC_ASSUMED_SOURCE=no_record')
+                    assert inferred[1][7].contains('MC_STATUS=violation_assumed_ref')
+                    assert inferred[1][7].contains('MC_ASSUMED_PARENT=mother')
+                    assert inferred[1][7].contains('MC_ASSUMED_SOURCE=no_call')
+                    assert rows.find { it[1] == '300' }[7].contains('MC_STATUS=consistent;')
+                }
+            }
+        }
+    }
 }

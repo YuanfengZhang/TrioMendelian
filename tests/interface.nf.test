@@ -28,7 +28,7 @@ nextflow_pipeline {
             }
             assert commands.any { it.contains('bcftools view --min-ac 1 -s') }
             assert commands.any { it.contains('bcftools norm --no-version -c e') }
-            assert commands.any { it.contains("pre.py ") && it.contains("--keep-hom-ref") && it.indexOf("bcftools norm --no-version -m -any -Oz") > it.indexOf("--keep-hom-ref") && it.contains(".pre.vcf.gz primitives.ad.vcf.gz") }
+            assert commands.any { it.contains("pre.py ") && it.contains("--keep-hom-ref") && it.indexOf("bcftools norm --no-version -m -any primitives.ad.vcf.gz") > it.indexOf("--keep-hom-ref") && it.contains("-o mother.pre.vcf.gz") }
             assert commands.any { it.contains('bcftools sort --max-mem 32M -T') }
             assert commands.any { it.contains('bcftools +mendelian2 --targets chr1') && it.contains('-m a --verbosity 3') && it.contains('-m c --verbosity 3') }
             assert provenance.prepare_view_args == '--min-ac 1'

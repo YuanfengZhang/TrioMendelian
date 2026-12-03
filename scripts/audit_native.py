@@ -42,7 +42,6 @@ def required() -> set[str]:
         ids.update(
             (
                 f'bytes:{t}.summary.tsv',
-                f'bytes:{t}.summary.md',
                 f'json:{t}.summary.details',
             )
         )

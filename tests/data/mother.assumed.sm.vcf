@@ -1,0 +1,17 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr1,length=12000>
+##FILTER=<ID=LowQual,Description="Filtered">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	mother
+chr1	100	.	C	A	60	PASS	.	GT	0/1
+chr1	200	.	T	A	60	PASS	.	GT	./.
+chr1	300	.	T	A	60	PASS	.	GT	0/0
+chr1	500	.	G	A	60	PASS	.	GT	0/.
+chr1	600	.	C	A	60	PASS	.	GT	0/1
+chr1	700	.	A	C	60	PASS	.	GT	0/1
+chr1	800	.	G	A	60	PASS	.	GT	0/1
+chr1	900	.	G	A,C	60	PASS	.	GT	0/1
+chr1	1000	.	G	A	60	PASS	.	GT	0/1
+chr1	1100	.	T	A	60	PASS	.	GT	0/1
+chr1	1200	.	T	A	60	PASS	.	GT	0/1
+chr1	1300	.	G	A	60	PASS	.	GT	0/1

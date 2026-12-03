@@ -25,7 +25,14 @@ process MERGE_SM {
     }) error 'Reserved option in bcftools_merge_args; use the pipeline parameter instead'
 
     """
-    bcftools merge ${args} mother.vcf.gz father.vcf.gz child.vcf.gz -Oz -o merged.vcf.gz
+    # Header-only indexed inputs are valid when no normalized record overlaps the BED.
+    counts=()
+    for vcf in mother.vcf.gz father.vcf.gz child.vcf.gz; do counts+=("\$(bcftools index -n "\$vcf")"); done
+    if [[ "\${counts[*]}" == '0 0 0' ]]; then
+        bcftools merge ${args} --print-header mother.vcf.gz father.vcf.gz child.vcf.gz | bcftools view -Oz -o merged.vcf.gz
+    else
+        bcftools merge ${args} mother.vcf.gz father.vcf.gz child.vcf.gz -Oz -o merged.vcf.gz
+    fi
     bcftools index -t merged.vcf.gz
     detected=\$(bcftools --version | sed -n '1s/.* //p' || true)
     [ -n "\$detected" ] || detected=unavailable

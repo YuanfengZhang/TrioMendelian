@@ -9,6 +9,7 @@ process PREPARE_SAMPLE {
 
     output:
     tuple val(meta), path("${meta.role}.input.vcf.gz"), path("${meta.role}.input.vcf.gz.tbi"), emit: vcf
+    tuple val(meta), path("${meta.role}.raw.vcf.gz"), path("${meta.role}.raw.vcf.gz.tbi"), optional: true, emit: raw
     tuple val(meta), path('*.mapping.tsv'),                                                                      emit: mapping
     tuple val(meta), path('task_versions.yml'),                                                                  emit: versions
 
@@ -16,8 +17,8 @@ process PREPARE_SAMPLE {
     def args = task.ext.args ?: ''
     if (args.toString().split(/[\s'"]+/).any { token ->
         [
-            '-s', '--samples', '-S', '--samples-file', '-o', '--output', '-O', '--output-type', '-t',
-            '--targets', '-T', '--targets-file', '--threads', '--force-samples'
+            '-s', '--samples', '-S', '--samples-file', '-o', '--output', '-O', '--output-type',
+            '-T', '--targets-file', '--threads', '--force-samples'
         ].any { option ->
             token == option ||
                 token.startsWith(option + '=') ||
@@ -47,7 +48,6 @@ process PREPARE_SAMPLE {
     }) error 'Reserved option in prepare_sort_args; use the pipeline parameter instead'
     def role   = meta.role
     def sourceTag = meta.type == 'sv' ? '--old-rec-tag TRIO_ORIG' : ''
-    def region = params.regions ? "-t '${params.regions}'" : ''
 
     """
     bcftools query -l ${vcf} > names.txt
@@ -55,6 +55,10 @@ process PREPARE_SAMPLE {
     if [ -z "\$selected" ]; then
         [ "\$(wc -l < names.txt)" -eq 1 ] || { echo 'Each --${role} input must contain exactly one sample; split multi-sample VCFs before running' >&2; exit 1; }
         selected=\$(cat names.txt)
+    fi
+    if [ '${meta.miss_as_ref ?: false}' = true ]; then
+        bcftools view -s "\$selected" ${vcf} -Ou | bcftools sort -T .tmp/raw -Oz -o ${role}.raw.vcf.gz
+        bcftools index -t ${role}.raw.vcf.gz
     fi
     # Drop records on contigs absent from the reference (e.g. chrM/decoy) before
     # bcftools norm -c e, which fails to fetch their reference sequence. The
@@ -64,7 +68,7 @@ for line in sys.stdin:
     c, n = line.split()[:2]
     print(c + "\t0\t" + n)' > keep.bed
     bcftools view ${args} \\
-        -s "\$selected" ${region} ${vcf} \\
+        -s "\$selected" ${vcf} \\
         -Ou \\
         | bcftools view \\
         -T keep.bed \\
