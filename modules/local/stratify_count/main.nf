@@ -12,12 +12,10 @@ process STRATIFY_COUNT {
     def xy = !child ? '' : (meta.miss_as_ref ? '--child-scored child.xy.vcf' : '--child-xy child.xy.vcf')
     def workers = task.cpus as int
     """
-    set -o pipefail
-    bash "${projectDir}/bin/stratify-index" unpack bed-index/* |
-        stratify-count \\
-            --index /dev/stdin \\
-            --vcf ${vcf} ${xy} \\
-            --workers ${workers} \\
-            --output stratification.tsv
+    stratify-count \\
+        --index "${index}" \\
+        --vcf ${vcf} ${xy} \\
+        --workers ${workers} \\
+        --output stratification.tsv
     """
 }

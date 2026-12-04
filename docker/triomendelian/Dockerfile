@@ -43,10 +43,6 @@ RUN cd /src/rtg-tools && ant -Drtg.vcs.commit.revision="$RTG_SHA" rtg-tools.jar 
 # VBT must use headers and libraries from one fixed htslib build.
 RUN cd /src/vbt-htslib && autoreconf -i && ./configure --prefix=/opt/vbt-htslib --disable-libcurl && \
     make -j2 && make install
-COPY --from=stratify-src /count.c /src/stratify-count/count.c
-RUN cc -std=c11 -O3 -Wall -Wextra -Werror -I/opt/vbt-htslib/include /src/stratify-count/count.c \
-    -L/opt/vbt-htslib/lib -lhts -pthread -o /opt/triomendelian/bin/stratify-count-native && \
-    ln -s stratify-count-native /opt/triomendelian/bin/stratify-count
 # The fork builds repo-root vbt against the explicit htslib prefix.
 RUN cd /src/vbt && make -j2 HTSLIB_PREFIX=/opt/vbt-htslib && \
     cp vbt /opt/triomendelian/bin/
@@ -125,3 +121,25 @@ RUN --mount=type=bind,from=wheels,target=/wheels set -eu; \
     /opt/happy-deps/bin/python3 -I -m zipfile -e "$w" /opt/happy-deps/lib/python3.14/site-packages; \
     /opt/happy-deps/bin/python3 -I -c 'import pyarrow.parquet; import pyarrow as pa; assert pa.Codec.is_available("lz4")'; \
     ln -sf /opt/happy-deps/bin/python3 /usr/local/bin/python3
+
+# Compile the GLib bindings against the same Arrow C++ libraries shipped at runtime.
+FROM dependencies AS reader-builder
+RUN apt-get update && apt-get install -y --no-install-recommends meson ninja-build libglib2.0-dev && rm -rf /var/lib/apt/lists/*
+COPY --from=native-arrow /opt/bootstrap-source/.pixi/envs/default/lib/python3.14/site-packages/pyarrow /build/cpp/
+COPY --from=arrow-src /c_glib /src/arrow/c_glib/
+COPY --from=arrow-src /LICENSE.txt /NOTICE.txt /src/arrow/
+COPY build-reader.sh /build/build-reader.sh
+COPY --from=builder /opt/vbt-htslib /opt/vbt-htslib
+COPY --from=stratify-src / /src/stratify-count/
+RUN bash /build/build-reader.sh
+
+FROM native-arrow AS release
+COPY --from=reader-builder /build/runtime/ /opt/arrow-glib/lib/
+COPY --from=reader-builder /src/arrow/LICENSE.txt /src/arrow/NOTICE.txt /opt/triomendelian/licenses/arrow-glib/
+COPY --from=reader-builder /build/stratify-count-native /opt/triomendelian/bin/
+RUN ln -sf stratify-count-native /opt/triomendelian/bin/stratify-count && \
+    ldd -r /opt/triomendelian/bin/stratify-count-native > /work/count-libs && \
+    grep -F libparquet-glib /work/count-libs && ! grep -E 'not found|undefined symbol' /work/count-libs && rm /work/count-libs
+RUN --mount=type=bind,from=stratify-src,target=/checks python3 -I /checks/test_parquet_index.py /opt/triomendelian/bin/stratify-count /work
+LABEL org.opencontainers.image.version="0.1.1"
+LABEL org.triomendelian.arrow-glib.revision="31b4b6c0a0a7e7c117312d285541a21446675ec6"

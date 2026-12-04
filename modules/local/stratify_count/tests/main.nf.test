@@ -1,0 +1,39 @@
+nextflow_process {
+    name 'Module STRATIFY_COUNT'
+    script '../main.nf'
+    process 'STRATIFY_COUNT'
+    tag 'modules'
+    tag 'modules_local'
+    tag 'stratify_count'
+
+    test('Read a prepared index and retain a label with no intervals') {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [label: 'trio', tool: 'bcftools'],
+                    file('$projectDir/tests/data/modules/sm/annotated.vcf.gz'),
+                    file('$projectDir/tests/data/modules/sm/annotated.vcf.gz.tbi'),
+                    []
+                ]
+                input[1] = file('$projectDir/tests/data/modules/sm/regions.parquet')
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def (meta, table) = process.out.table[0]
+            assert meta == [label: 'trio', tool: 'bcftools']
+            def rows = new File(table.toString()).readLines().collect {
+                it.split('\t').toList().take(3)
+            }
+            assert rows == [
+                ['stratum', 'total', 'consistent'],
+                ['first', '1', '1'],
+                ['empty', '0', '0']
+            ]
+        }
+    }
+}

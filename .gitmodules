@@ -10,3 +10,6 @@
 	path = tools/rtg-tools
 	url = https://github.com/YuanfengZhang/rtg-tools
 	branch = XY
+[submodule "tools/arrow"]
+	path = tools/arrow
+	url = https://github.com/apache/arrow.git

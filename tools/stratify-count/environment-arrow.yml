@@ -4,5 +4,7 @@ channels:
 dependencies:
   - pyarrow=24
   - htslib=1.23.1
+  - arrow-c-glib=24.0.0
+  - pkg-config
   - c-compiler
   - util-linux

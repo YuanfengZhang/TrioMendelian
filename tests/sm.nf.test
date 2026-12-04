@@ -48,6 +48,24 @@ nextflow_pipeline {
             assert [adjacent.total, adjacent.evaluable_fraction, adjacent.consistency_rate] == ['0', 'NA', 'NA']
         }
     }
+    test('A prebuilt stratification index is reused without preparation') {
+        when {
+            params {
+                sm_tools = 'bcftools'
+                stratification = "$projectDir/tests/data/modules/sm/regions.parquet"
+                outdir = "$outputDir/results"
+            }
+        }
+        then {
+            assert workflow.success
+            assert !new File("$outputDir/results/stratification/regions.parquet").exists()
+            def table = new File("$outputDir/results/sm/bcftools/stratification.tsv")
+            assert table.readLines().drop(1).collect { it.split('\t').toList().take(3) } == [
+                ['first', '1', '1'], ['empty', '0', '0']
+            ]
+        }
+    }
+
     test('Exact original calls distinguish absent parents from filtered, partial and decomposed calls') {
         when {
             params {

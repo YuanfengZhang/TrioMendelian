@@ -5,7 +5,7 @@ if command -v stratify-count-native >/dev/null; then exec stratify-count-native 
 # Cache inside the shared environment rather than rebuilding per task.
 dir=$(dirname "$(realpath "$0")")/../tools/stratify-count
 prefix=${HTSLIB_PREFIX:-${CONDA_PREFIX:?install stratify-count-native on PATH or set HTSLIB_PREFIX}}
-key=$(cat "$dir/count.c" "$dir/build.sh" | sha256sum | cut -d' ' -f1)
+key=$(cat "$dir/count.c" "$dir/parquet_index.c" "$dir/parquet_index.h" "$dir/build.sh" | sha256sum | cut -d' ' -f1)
 cache=$prefix/var/cache/stratify-count/$key
 exe=$cache/stratify-count-native
 if [[ ! -x $exe ]]; then

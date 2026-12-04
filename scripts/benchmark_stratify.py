@@ -1,7 +1,7 @@
 """Linux stratification benchmark: python benchmark_stratify.py DIR PY_EXE C_EXE [--records 3000000].
 
 Use an empty private DIR, or resume a directory with unchanged inputs/executables.
-Requires pysam, psutil. Files retain every measured result for independent inspection.
+Requires pysam, psutil and PyArrow. Files retain every measured result for independent inspection.
 """
 import argparse
 import hashlib
@@ -12,6 +12,7 @@ import random
 import resource
 import statistics
 import subprocess
+import sys
 import time
 
 import psutil
@@ -86,11 +87,18 @@ def main() -> None:
     a = p.parse_args(); root = a.root.resolve(); root.mkdir(parents=True, exist_ok=True)
     shapes = {s: inputs(root, a.records, s) for s in ('balanced', 'skewed')}
     indexes = {k: index(root, k) for k in (3, 32)}
+    packed: dict[int, Path] = {}
+    wrapper = Path(__file__).resolve().parents[1] / 'bin' / 'stratify-index'
+    for k, tagged in indexes.items():
+        packed[k] = tagged.with_suffix('.parquet')
+        with tagged.open('rb') as stream:
+            subprocess.run(['bash', str(wrapper), 'pack', str(packed[k])], stdin=stream,
+                           env={**os.environ, 'ARROW_PYTHON': sys.executable}, check=True)
     if a.generate_only:
         return
     cpus = sorted(os.sched_getaffinity(0))[:8]
     exes = {'python': a.python.resolve(), 'c': a.c.resolve()}
-    signature = {str(x): digest(x) for x in (*shapes.values(), *indexes.values(), *exes.values())}
+    signature = {str(x): digest(x) for x in (*shapes.values(), *indexes.values(), *packed.values(), *exes.values())}
     signature.update(cpus=cpus, pysam=pysam.__version__, htslib=pysam.__samtools_version__)
     meta = root / 'signature.json'
     if meta.exists() and json.loads(meta.read_text()) != signature:
@@ -108,7 +116,7 @@ def main() -> None:
                         key = dict(shape=shape, labels=k, workers=w, rep=rep, backend=name)
                         if any(all(r[t]==v for t,v in key.items()) for r in rows): continue
                         output = root / f'{shape}-{k}-{w}-{rep}-{name}.tsv'
-                        result = measure([str(exes[name]), '--index', str(idx), '--vcf', str(vcf), '--workers', str(w), '--output', str(output)], cpus[:w])
+                        result = measure([str(exes[name]), '--index', str(packed[k] if name == 'c' else idx), '--vcf', str(vcf), '--workers', str(w), '--output', str(output)], cpus[:w])
                         h = digest(output); hashes.add(h)
                         if len(hashes)!=1: raise ValueError(f'Output mismatch: {output}')
                         row = dict(**key, **result, digest=h); rows.append(row)

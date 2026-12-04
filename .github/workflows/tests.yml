@@ -19,3 +19,17 @@ jobs:
           version: '0.9.5'
       # MAKE_PED only needs Bash. Do not try to pull the locally built image.
       - run: nf-test test modules/local/make_ped/tests/main.nf.test --profile local --ci
+  parquet-reader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: reader
+          environment-file: tools/stratify-count/environment-arrow.yml
+      - name: Build the native reader and verify region counts
+        shell: micromamba-shell {0}
+        run: |
+          mkdir -p .local/validation/reader
+          bash tools/stratify-count/build.sh "$PWD/.local/validation/reader/stratify-count"
+          python -I tools/stratify-count/test_parquet_index.py "$PWD/.local/validation/reader/stratify-count" "$PWD/.local/validation/reader"

@@ -1,4 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
+#include "parquet_index.h"
 #include <ctype.h>
 #include <errno.h>
 #include <htslib/khash.h>
@@ -64,57 +65,46 @@ static int64_t build(Interval *v, size_t a, size_t b) {
   x = x > y ? x : y;
   return v[m].max = x > v[m].end ? x : v[m].end;
 }
-static void load(const char *path) {
-  FILE *f = fopen(path, "r");
-  if (!f)
-    fail(path);
-  regions = kh_init(map);
-  if (!regions)
+KHASH_SET_INIT_STR(label_set)
+static khash_t(label_set) *label_names;
+static int started;
+static void add_label(int64_t id, const char *name) {
+  if (started || id < 0 || (uint64_t)id != nl || !*name || strpbrk(name, "\t\r\n"))
+    fail("invalid index label");
+  GROW(labels, nl, lc);
+  labels[nl] = copy(name);
+  int fresh;
+  kh_put(label_set, label_names, labels[nl++], &fresh);
+  if (fresh < 0) fail("out of memory");
+  if (!fresh) fail("duplicate index label");
+}
+static void add_interval(const char *chrom, int64_t beg, int64_t end, int64_t id) {
+  started = 1;
+  if (!*chrom || strpbrk(chrom, "\t\r\n") || beg < 0 || end <= beg || id < 0 || (uint64_t)id >= nl)
+    fail("invalid interval");
+  Interval z = {.beg = beg, .end = end, .id = (size_t)id};
+  int fresh;
+  khint_t k = kh_put(map, regions, chrom, &fresh);
+  if (fresh < 0)
     fail("out of memory");
-  char *line = NULL;
-  size_t cap = 0;
-  int started = 0;
-  while (getline(&line, &cap, f) >= 0) {
-    line[strcspn(line, "\r\n")] = 0;
-    char *t[5], *p = line;
-    int n = 0;
-    for (;;) {
-      if (n == 5)
-        fail("extra field");
-      t[n++] = p;
-      p = strchr(p, '\t');
-      if (!p)
-        break;
-      *p++ = 0;
-    }
-    if (n == 2 && !strcmp(t[0], "L") && !started && *t[1]) {
-      GROW(labels, nl, lc);
-      labels[nl++] = copy(t[1]);
-      continue;
-    }
-    if (n != 5 || strcmp(t[0], "I") || !*t[1])
-      fail("invalid index row");
-    started = 1;
-    Interval z = {.beg = number(t[2]), .end = number(t[3]), .id = number(t[4])};
-    if (z.end <= z.beg || z.id >= nl)
-      fail("invalid interval");
-    int fresh;
-    khint_t k = kh_put(map, regions, t[1], &fresh);
-    if (fresh < 0)
-      fail("out of memory");
-    if (fresh) {
-      kh_key(regions, k) = copy(t[1]);
-      kh_val(regions, k) = (Contig){0};
-    }
-    Contig *c = &kh_val(regions, k);
-    if (c->n && z.beg < c->v[c->n - 1].beg)
-      fail("unsorted index");
-    GROW(c->v, c->n, c->cap);
-    c->v[c->n++] = z;
+  if (fresh) {
+    kh_key(regions, k) = copy(chrom);
+    kh_val(regions, k) = (Contig){0};
   }
-  if (!feof(f) || ferror(f) || fclose(f))
-    fail("index read error");
-  free(line);
+  Contig *c = &kh_val(regions, k);
+  if (c->n && z.beg < c->v[c->n - 1].beg)
+    fail("unsorted index");
+  GROW(c->v, c->n, c->cap);
+  c->v[c->n++] = z;
+}
+static void load(const char *path) {
+  regions = kh_init(map);
+  label_names = kh_init(label_set);
+  if (!regions || !label_names)
+    fail("out of memory");
+  read_parquet_index(path, add_label, add_interval);
+  kh_destroy(label_set, label_names);
+  if (!nl) fail("index has no labels");
   for (khint_t k = 0; k < kh_end(regions); k++)
     if (kh_exist(regions, k)) {
       Contig c = kh_val(regions, k);
@@ -315,8 +305,10 @@ int main(int argc, char **argv) {
     if (i + 1 >= argc)
       fail("missing option value");
     char *v = argv[i + 1];
-    if (!strcmp(argv[i], "--index"))
+    if (!strcmp(argv[i], "--index")) {
+      if (index) fail("specify exactly one index");
       index = v;
+    }
     else if (!strcmp(argv[i], "--vcf"))
       primary = v;
     else if (!strcmp(argv[i], "--child-xy") || !strcmp(argv[i], "--child-scored")) {
@@ -335,7 +327,7 @@ int main(int argc, char **argv) {
       fail("unknown option");
   }
   if (!index || !primary || !out || workers < 1)
-    fail("required: --index INDEX --vcf FILE [--child-xy FILE] --workers N "
+    fail("required: --index PARQUET --vcf FILE [--child-xy FILE] --workers N "
          "--output TSV");
   load(index);
   if (workers > 1) {

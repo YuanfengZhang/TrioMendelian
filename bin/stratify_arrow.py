@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream sorted C index records to/from project LZ4 Parquet, preserving empty labels."""
+"""Stream sorted C index records to project LZ4 Parquet, preserving empty labels."""
 
 import sys
 from pathlib import Path
@@ -69,28 +69,7 @@ def pack(path: Path) -> None:
             line = src.readline()
 
 
-def unpack(path: Path) -> None:
-    pf = pq.ParquetFile(path)
-    if not pf.schema_arrow.equals(SCHEMA):
-        raise ValueError('Not a project BED Parquet index')
-    opts = csv.WriteOptions(include_header=False, delimiter='\t', quoting_style='none')
-    out = sys.stdout.buffer
-    for batch in pf.iter_batches(batch_size=65536, use_threads=False):
-        tab = pa.Table.from_batches([batch])
-        label_mask = tab['label'].is_valid()
-        labels = tab.filter(label_mask)
-        intervals = tab.filter(tab['label'].is_null())
-        if len(labels):
-            for label in labels['label'].to_pylist():
-                out.write(b'L\t' + label.encode() + b'\n')
-        if len(intervals):
-            cols = intervals.select(['chrom', 'lo', 'hi', 'id']).add_column(
-                0, 'kind', pa.repeat(pa.scalar('I'), len(intervals))
-            )
-            buf = pa.BufferOutputStream()
-            csv.write_csv(cols, buf, write_options=opts)
-            out.write(buf.getvalue())
-
-
 if __name__ == '__main__':
-    {'pack': pack, 'unpack': unpack}[sys.argv[1]](Path(sys.argv[2]))
+    if len(sys.argv) != 3 or sys.argv[1] != 'pack':
+        sys.exit('Usage: stratify_arrow.py pack FILE.parquet')
+    pack(Path(sys.argv[2]))

@@ -1,5 +1,10 @@
 {
-  "image": "triomendelian:v0.1",
+  "image": "triomendelian:v0.1.1",
+  "arrow-glib": {
+    "source": "https://github.com/apache/arrow",
+    "version": "24.0.0",
+    "revision": "31b4b6c0a0a7e7c117312d285541a21446675ec6"
+  },
   "bcftools": {
     "source": "https://github.com/YuanfengZhang/bcftools",
     "version": "1.25",

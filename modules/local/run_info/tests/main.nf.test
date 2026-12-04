@@ -23,6 +23,8 @@ nextflow_process {
 
         then {
             assert process.success
+            def report = new groovy.json.JsonSlurper().parse(new File(process.out.parameters[0][1].toString()))
+            assert report.native_tools_image == 'triomendelian:v0.1.1'
             TrioSnapshot.assertVersions(process.out)
             assert snapshot(TrioSnapshot.project(process.out)).match()
         }
