@@ -27,7 +27,7 @@ To use local linux/amd64 SIF files instead of Docker, keep the filenames listed 
 nextflow run main.nf -profile test,singularity --singularity-image-dir /path/to/images --outdir results/test-sif
 ```
 
-Omit `--singularity-image-dir` to use `.local/singuarity_images/` under the project root.
+The project authors cannot provide prebuilt Singularity images. Build the SIF files from the Docker images listed in `conf/containers.config`. To use the `singularity` profile, pass `--singularity-image-dir /path/to/images` or set `params.singularityImageDir` in `conf/singularity.config` to your image directory.
 
 - [Usage](docs/usage.md): run your own trio or a samplesheet, select tools, and configure sex chromosomes or BED strata.
 - [Output](docs/output.md): locate annotated calls, check exclusions, and interpret the denominators.
