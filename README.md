@@ -103,3 +103,10 @@ All options below are optional strings and default to an empty string. Pass each
 | `--phab-args` | String | Truvari PHAB harmonization; select the backend with `--phab-align` |
 | `--bcftools-mendelian-args` | String | Extra options for the `bcftools +mendelian2` invocation |
 | `--bcftools-mendelian-plugin-args` | String | Extra `mendelian2` plugin options; its parser does not use a `--` separator |
+
+## TODO
+
+- [ ] Accept a gVCF alongside each trio member's VCF. When a VCF genotype is partial or missing, or the site has no VCF record, use that member's gVCF to distinguish evidence for a reference call from insufficient evidence to assign a genotype.
+- [ ] Add a gVCF-only mode to evaluate Mendelian consistency from one gVCF per trio member, without requiring separate variant VCFs.
+
+For both planned modes, users should quality-control each gVCF before running the analysis.
