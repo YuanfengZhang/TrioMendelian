@@ -19,7 +19,7 @@ For example, 90 consistent, 10 violations and 100 not evaluable (with no unsuppo
 
 ## Inspect structural-variant clusters
 
-`sv/<merger>/python/` contains the indexed annotated trio VCF and TSV and JSON metrics. `sv/<merger>/native/` contains the merger output. Consistency describes inheritance of the merged cluster allele: nearby events can cluster without having identical sequences. A sample absent from a cluster has a missing genotype, not a confirmed reference genotype. A violation alone does not establish a de novo event.
+`sv/<merger>/python/` contains the indexed annotated trio VCF and TSV and JSON metrics. `sv/<merger>/native/` contains the merger output. Consistency describes inheritance of the merged cluster allele: nearby events can cluster without having identical sequences. A sample absent from a cluster has a missing genotype.
 
 ## VCF annotations
 

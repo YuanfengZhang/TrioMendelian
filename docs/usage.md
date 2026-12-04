@@ -4,9 +4,9 @@
 
 **Reference genome (required):** Pass the reference FASTA used to call the input VCFs via `--fasta`. Both SM and SV analyses require it. In batch mode, all rows share this reference; run different assemblies separately. Only the bundled test profiles supply a reference by default. The pipeline generates the FASTA index (`.fai`) automatically.
 
-Provide one single-sample VCF per family member, uncompressed or bgzip-compressed. Input VCF indexes are optional. Contigs absent from the FASTA are dropped; a mismatched REF allele stops the run. An absent genotype is not evidence for a reference call.
+Provide one single-sample VCF per family member, uncompressed or bgzip-compressed. Input VCF indexes are optional. Contigs absent from the FASTA are dropped; a mismatched REF allele stops the run.
 
-**Check family roles before running.** For each trio, verify against your sample records that the mother, father, and child VCFs belong to three distinct individuals and that each is assigned to the correct role. The pipeline checks that each VCF contains one sample, but it does not reject the same VCF in two roles. Such a run can finish with misleading Mendelian consistency results.
+**Check family roles before running.** For each trio, verify against your sample records that the mother, father, and child VCFs belong to three distinct individuals and that each is assigned to the correct role. The pipeline checks that each VCF contains one sample, but it does not reject the same VCF in two roles.
 
 ## Running one trio
 
@@ -18,7 +18,7 @@ nextflow run main.nf -profile docker \
   --child inputs/child.vcf.gz --fasta reference.fa --outdir results/family-a
 ```
 
-Small variant analysis is the default. For structural variant VCFs, use the same command with `--type sv`. Use `--regions-bed targets.bed` (or `.bed.gz`) to select normalized records after hap.py preprocessing for SM or after PHAB for SV. BED coordinates are zero-based, half-open; contig names must match the VCF. A record is kept when its reference span, including the anchor base, overlaps any interval. All three family members use the same targets. For a single interval, `--bcftools-view-args '-t chr1:10000-20000'` selects by original VCF position before normalization. If both options are supplied, both filters apply. `--stratification` groups results for reporting without filtering the analysis.
+Small variant analysis is the default. For structural variant VCFs, use the same command with `--type sv`. Use `--regions-bed targets.bed` (or `.bed.gz`) to select normalized records after hap.py preprocessing for SM or after PHAB for SV. BED coordinates are zero-based, half-open; contig names must match the VCF. A record is kept when its reference span, including any padding base, overlaps a target interval. All three family members use the same targets. For a single interval, `--bcftools-view-args '-t chr1:10000-20000'` selects by original VCF position before normalization. If both options are supplied, both filters apply. `--stratification` groups results for reporting without filtering the analysis.
 
 ## Samplesheet input
 
@@ -62,7 +62,7 @@ The hap.py `v0.3.16-beta` container retains explicit reference genotypes at the 
 
 ### Allow one missing parental genotype (`--miss-as-ref`)
 
-Add `--miss-as-ref` to the run command to score an event when **exactly one parent** has a fully missing genotype (`./.` or `.|.`) or no corresponding input record. The option is off by default and applies to both SM (bcftools, RTG, VBT) and SV (Jasmine, SURVIVOR). All three input VCFs are still required. For example, if the mother and child are both `0/1` and the father has no record, transmission is consistent *assuming* the father is `0/0`. The assumption is used only for scoring: it does not establish coverage, change a GT, override the native tool decision, or add an event the tool did not report.
+Add `--miss-as-ref` to the run command to score an event when **exactly one parent** has a fully missing genotype (`./.` or `.|.`) or no corresponding input record. The option is off by default and applies to both SM (bcftools, RTG, VBT) and SV (Jasmine, SURVIVOR). All three input VCFs are still required. For example, if the mother and child are both `0/1` and the father has no record, transmission is consistent *assuming* the father is `0/0`.
 
 The child and the other parent must both have complete, traceable genotypes. A missing child, two missing parents, or a partial genotype such as `0/.` is not eligible. The rule applies only to autosomes and confirmed diploid PAR events. Filtered records, ambiguous allele or cluster matches, and events crossing a PAR boundary do not qualify. A verified parental `0/0` or `0|0` is scored as observed, not assumed.
 
@@ -81,7 +81,7 @@ WFA was fastest and MAFFT used the least memory on the public HG002/HG003/HG004 
 
 Set `--child-sex male` or `--child-sex female` (`child_gender` in the samplesheet) and supply `--par-dir` with assembly-matched BED files for X-PAR, X-nonPAR, Y-PAR, and Y-nonPAR. Without a known child sex or region definitions, X/Y calls are not evaluable. Use `unknown` (the default) when child sex is unavailable. The directory must contain one file ending in each of `chrX_PAR.bed`, `chrX_nonPAR.bed`, `chrY_PAR.bed`, and `chrY_nonPAR.bed`; `.bed.gz` is also accepted.
 
-Set `--ypar-masked true` only if calls were made with Y-PAR masking and diploid X-PAR calling. This declaration enables X-PAR evaluation; it does not mask the reference. Y-PAR is always excluded. Without the declaration, eligible nonPAR calls can still be evaluated. In batch mode the declaration applies to every row.
+Set `--ypar-masked true` only if calls were made with Y-PAR masking and diploid X-PAR calling. This declaration enables X-PAR evaluation. Y-PAR is always excluded. Without the declaration, eligible nonPAR calls can still be evaluated. In batch mode the declaration applies to every row.
 
 ## MCR by BED regions
 

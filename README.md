@@ -11,8 +11,6 @@ TrioMendelian checks whether a child's whole-genome variant calls are compatible
 | Small variants (`sm`) | Normalize calls against the reference. VBT compares haplotypes; bcftools mendelian2 and RTG mendelian assess merged trio records. |
 | Structural variants (`sv`) | Harmonize sequence-resolved insertions and deletions with Truvari phab. Cluster the harmonized calls with SURVIVOR, Jasmine, or both, then assess inheritance separately for each merger. |
 
-Either route can report counts by BED region. Methods can assess different records, so compare the number evaluable as well as the consistency rate. With `--miss-as-ref`, a second rate includes traceable events scored by assuming one missing parent is `0/0`. GTs are unchanged; `no_record` does not imply coverage. A violation is not proof of a de novo mutation.
-
 ## Try the pipeline
 
 Install Nextflow 25.10 or later and Docker, then [build the runtime image](docker/triomendelian/README.md). Run the bundled small-variant trio from the repository root:
@@ -21,7 +19,7 @@ Install Nextflow 25.10 or later and Docker, then [build the runtime image](docke
 nextflow run main.nf -profile test,docker --outdir results/test-sm
 ```
 
-Open `results/test-sm/summary.tsv` for one row per evaluator. The synthetic trio tests the workflow, not whole-genome performance or clinical accuracy.
+Open `results/test-sm/summary.tsv` for one row per evaluator.
 
 - [Usage](docs/usage.md): run your own trio or a samplesheet, select tools, and configure sex chromosomes or BED strata.
 - [Output](docs/output.md): locate annotated calls, check exclusions, and interpret the denominators.
@@ -48,9 +46,9 @@ Supply `--fasta` and choose **one** input mode. For one trio, pass `--mother`, `
 | `--type` | Single choice | `sm` | Single-trio analysis route: `sm` or `sv`. Does not separate a mixed VCF. |
 | `--sm-tools` | Multiple choice (comma-separated) | `vbt,bcftools,rtgtools` | Comma-separated subset of small-variant evaluators. |
 | `--sv-merge` | Multiple choice (comma-separated) | `survivor,jasmine` | Comma-separated subset of SV mergers. Each yields a separate assessment. |
-| `--regions-bed` | String (path) | No restriction | Keep normalized records whose reference span overlaps a target in a `.bed` or `.bed.gz` file (including the anchor base). |
+| `--regions-bed` | String (path) | No restriction | Keep normalized records whose reference span, including any padding base, overlaps a target in a `.bed` or `.bed.gz` file. |
 | `--stratification` | String (path) | Off | Report MCR by BED region using a stratification TSV or a reusable `regions.parquet` index. Unlike `--regions-bed`, this groups results rather than restricting the input. |
-| `--miss-as-ref` | Boolean | `false` | For eligible diploid events, score exactly one missing parental GT as `0/0` for transmission only. `true` enables separate assumed-reference states; it does not replace a GT or imply coverage. |
+| `--miss-as-ref` | Boolean | `false` | For eligible diploid events, score exactly one missing parental GT as `0/0` for transmission only. Results use separate assumed-reference states. |
 | `--outdir` | String (path) | `results` | Single trio: analysis output directory. Batch: run reports and shared stratification index; each row's `outdir` controls its analysis outputs. A relative CLI path resolves against the launch directory. |
 | `--help` | Boolean | `false` | Print command-line help and exit without analysing inputs. |
 
@@ -61,7 +59,7 @@ Supply `--fasta` and choose **one** input mode. For one trio, pass `--mother`, `
 | `--child-sex` | Single choice | `unknown` | `female`, `male` or `unknown` for a single trio. Known sex and matching region definitions are needed to assess X/Y. In batch mode use the `child_gender` column. |
 | `--gender` | Single choice | Unset | Alias for `--child-sex`. Conflicting explicit values are rejected. |
 | `--par-dir` | String (path) | Unset | Directory containing the four assembly-matched X/Y PAR and nonPAR BED files. See [sex chromosome analysis](docs/usage.md#sex-chromosome-analysis) for filenames. |
-| `--ypar-masked` | Boolean | `false` | Set `true` only for calls made with Y-PAR masking and diploid X-PAR calling. Requires `--par-dir`; does not mask the reference. |
+| `--ypar-masked` | Boolean | `false` | Set `true` only for calls made with Y-PAR masking and diploid X-PAR calling. Requires `--par-dir`. |
 
 ### Structural variants
 
@@ -103,6 +101,17 @@ All options below are optional strings and default to an empty string. Pass each
 | `--phab-args` | String | Truvari PHAB harmonization; select the backend with `--phab-align` |
 | `--bcftools-mendelian-args` | String | Extra options for the `bcftools +mendelian2` invocation |
 | `--bcftools-mendelian-plugin-args` | String | Extra `mendelian2` plugin options; its parser does not use a `--` separator |
+
+## MC_STATUS annotations
+
+| `MC_STATUS` | Meaning |
+| --- | --- |
+| `consistent` | Compatible with Mendelian inheritance |
+| `violation` | Incompatible with Mendelian inheritance |
+| `not_evaluable` | Insufficient information to score; see `MC_REASON` |
+| `unsupported` | Record type or context not supported by the method |
+| `consistent_assumed_ref` | Compatible assuming one missing parental genotype is `0/0` |
+| `violation_assumed_ref` | Incompatible assuming one missing parental genotype is `0/0` |
 
 ## TODO
 
