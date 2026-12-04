@@ -1,5 +1,9 @@
 name: nf-test
-on: [push, pull_request]
+# For a release, update RELEASE_VERSION to the release tag in the master push.
+on:
+  push:
+    branches: [master]
+    paths: [RELEASE_VERSION]
 jobs:
   make-ped:
     runs-on: ubuntu-latest
