@@ -21,6 +21,14 @@ nextflow run main.nf -profile test,docker --outdir results/test-sm
 
 Open `results/test-sm/summary.tsv` for one row per evaluator.
 
+To use local linux/amd64 SIF files instead of Docker, keep the filenames listed in `conf/singularity.config` and select the `singularity` profile:
+
+```bash
+nextflow run main.nf -profile test,singularity --singularity-image-dir /path/to/images --outdir results/test-sif
+```
+
+Omit `--singularity-image-dir` to use `.local/singuarity_images/` under the project root.
+
 - [Usage](docs/usage.md): run your own trio or a samplesheet, select tools, and configure sex chromosomes or BED strata.
 - [Output](docs/output.md): locate annotated calls, check exclusions, and interpret the denominators.
 - [Citations](CITATIONS.md): cite Nextflow and the software used for your analysis.

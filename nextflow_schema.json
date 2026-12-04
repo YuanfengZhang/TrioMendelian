@@ -6,6 +6,10 @@
     "fasta"
   ],
   "properties": {
+    "singularity-image-dir": {
+      "type": "string",
+      "description": "Absolute path to the directory containing the five linux/amd64 SIF files named in conf/singularity.config."
+    },
     "mother": {
       "type": "string",
       "description": "Path to the mother VCF or VCF.gz file."

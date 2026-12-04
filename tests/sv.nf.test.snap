@@ -5,13 +5,17 @@
                 {
                     "tool": "jasmine",
                     "total": 5,
-                    "consistent": 1,
-                    "violation": 1,
-                    "not_evaluable": 3,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
                     "unsupported": 0,
-                    "evaluable": 2,
+                    "consistent_assumed_ref": 0,
+                    "violation_assumed_ref": 0,
+                    "evaluable": 4,
                     "consistency_rate": 0.5,
-                    "evaluable_fraction": 0.4,
+                    "evaluable_fraction": 0.8,
+                    "evaluable_with_assumed_ref": 4,
+                    "consistency_rate_with_assumed_ref": 0.5,
                     "missing_policy": "preserve",
                     "evaluation_method": "independent_python_sitewise_after_sv_merge",
                     "policy_version": "xy-native-v1",
@@ -19,26 +23,26 @@
                     "count_unit": "records",
                     "strata": {
                         "region:autosome": {
-                            "not_evaluable": 3,
-                            "violation": 1,
-                            "consistent": 1
+                            "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "reason:transmission": {
-                            "consistent": 1,
-                            "violation": 1
-                        },
-                        "reason:missing_GT": {
-                            "not_evaluable": 3
-                        },
-                        "chr1": {
-                            "not_evaluable": 3,
-                            "consistent": 1,
-                            "violation": 1
+                            "consistent": 2,
+                            "violation": 2
                         },
                         "type:INS": {
-                            "violation": 1,
-                            "not_evaluable": 3,
-                            "consistent": 1
+                            "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:missing_GT": {
+                            "not_evaluable": 1
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
                     },
                     "xy_evaluation": {
@@ -53,13 +57,17 @@
                 {
                     "tool": "survivor",
                     "total": 5,
-                    "consistent": 1,
-                    "violation": 1,
-                    "not_evaluable": 3,
+                    "consistent": 2,
+                    "violation": 2,
+                    "not_evaluable": 1,
                     "unsupported": 0,
-                    "evaluable": 2,
+                    "consistent_assumed_ref": 0,
+                    "violation_assumed_ref": 0,
+                    "evaluable": 4,
                     "consistency_rate": 0.5,
-                    "evaluable_fraction": 0.4,
+                    "evaluable_fraction": 0.8,
+                    "evaluable_with_assumed_ref": 4,
+                    "consistency_rate_with_assumed_ref": 0.5,
                     "missing_policy": "preserve",
                     "evaluation_method": "independent_python_sitewise_after_sv_merge",
                     "policy_version": "xy-native-v1",
@@ -67,26 +75,26 @@
                     "count_unit": "records",
                     "strata": {
                         "region:autosome": {
-                            "not_evaluable": 3,
-                            "violation": 1,
-                            "consistent": 1
+                            "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
                         },
                         "reason:transmission": {
-                            "consistent": 1,
-                            "violation": 1
-                        },
-                        "reason:missing_GT": {
-                            "not_evaluable": 3
-                        },
-                        "chr1": {
-                            "not_evaluable": 3,
-                            "consistent": 1,
-                            "violation": 1
+                            "consistent": 2,
+                            "violation": 2
                         },
                         "type:INS": {
-                            "violation": 1,
-                            "not_evaluable": 3,
-                            "consistent": 1
+                            "violation": 2,
+                            "not_evaluable": 1,
+                            "consistent": 2
+                        },
+                        "reason:missing_GT": {
+                            "not_evaluable": 1
+                        },
+                        "chr1": {
+                            "not_evaluable": 1,
+                            "violation": 2,
+                            "consistent": 2
                         }
                     },
                     "xy_evaluation": {

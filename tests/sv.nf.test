@@ -24,9 +24,27 @@ nextflow_pipeline {
                 assert new File("$outputDir/results/sv/$tool/python/trio.annotated.vcf.gz").exists()
                 def metrics = new groovy.json.JsonSlurper().parse(new File("$outputDir/results/sv/$tool/python/metrics.json"))
                 assert metrics.total == 5
-                assert metrics.consistent == 1
-                assert metrics.violation == 1
-                assert metrics.not_evaluable == 3
+                assert metrics.consistent == 2
+                assert metrics.violation == 2
+                assert metrics.not_evaluable == 1
+                def rows = TrioSnapshot.stable(new File("$outputDir/results/sv/$tool/python/trio.annotated.vcf.gz")).records
+                def samples = rows.find { it.startsWith('#CHROM') }.split('\t').drop(9)
+                assert samples.toList() == ['mother', 'father', 'child']
+                def sites = rows.findAll { !it.startsWith('#') }.collectEntries { row ->
+                    def f = row.split('\t')
+                    def info = f[7].split(';').findAll { it.contains('=') }.collectEntries { it.split('=', 2).toList() }
+                    def gt = f[8].split(':').toList().indexOf('GT')
+                    assert gt >= 0
+                    def trio = f.drop(9).collect { it.split(':')[gt].replace('|', '/') }
+                    [(f[0] + ':' + f[1]): [info.MC_STATUS, info.MC_REASON, info.SV_REF_VEC, trio]]
+                }
+                assert sites == [
+                    'chr1:4000':  ['consistent', 'transmission', '010', ['0/1', '0/0', '0/1']],
+                    'chr1:5499':  ['violation', 'transmission', '110', ['0/0', '0/0', '0/1']],
+                    'chr1:7000':  ['consistent', 'transmission', null, ['1/1', '0/1', '0/1']],
+                    'chr1:8500':  ['not_evaluable', 'missing_GT', null, ['0/1', '0/1', './.']],
+                    'chr1:10000': ['violation', 'transmission', null, ['1/1', '1/1', '0/1']]
+                ]
             }
         }
     }
